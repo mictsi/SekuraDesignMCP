@@ -9,8 +9,8 @@
  *     compiler quietly transfers that risk to them.
  *
  *  2. **Supported Node LTS lines only.** The explicit window below is reviewed
- *     when Node changes release phase. Node 25 never entered LTS; Node 26 is
- *     still Current on 17 October 2026. The release policy changes with Node 27,
+ *     when Node changes release phase. Node 26 is active LTS on
+ *     10 December 2026. The release policy changes with Node 27,
  *     so odd/even arithmetic is not a timeless substitute for the window.
  *
  * It also checks that every place the project names a Node version agrees —
@@ -25,21 +25,11 @@ import { join, resolve } from 'node:path';
 
 const ROOT = process.cwd();
 
-/**
- * The supported Node LTS majors reviewed on 17 October 2026.
+/** Node 26 is the sole supported runtime, reviewed on 10 December 2026.
  * Source: https://nodejs.org/en/about/previous-releases
- *
- * The window needs a deliberate review in either direction:
- *
- *  - **Floor.** Node 20 (Iron) left maintenance in 2026, so a build still
- *    sitting on it is running unsupported.
- *  - **Ceiling.** Node 26 is Current on 17 October 2026, and
- *    `@types/node@26` is already on npm. A floor-only check would wave it
- *    through before the project supports that runtime.
- *
- * Revising the list requires checking the current Node release schedule.
+ * Node 27 is Alpha and must not enter the build or declared runtime window.
  */
-const SUPPORTED_LTS = [22, 24] as const; // Jod (maintenance), Krypton (active)
+const SUPPORTED_LTS = [26] as const; // Lithium (active LTS)
 
 /** npm dist-tags and version suffixes that mean "not finished". */
 const PRERELEASE = /-(?:alpha|beta|rc|canary|next|dev|insiders|experimental|nightly|pre)\b/i;
@@ -174,8 +164,13 @@ if (nvmrc) {
   if (Number.isFinite(major)) addRef('.nvmrc', major);
 }
 
-/* engines.node — a floor, so only the floor itself must be an LTS line. */
+/* engines.node — constrain the application to its reviewed Node 26 runtime. */
 const enginesRange = pkg.engines?.node;
+if (enginesRange !== '>=26.15.0 <27') findings.push({
+  where: 'package.json → engines.node',
+  text: 'The application must require patched Node 26 only',
+  fix: 'Use >=26.15.0 <27 and review the minimum when updating the runtime.',
+});
 if (enginesRange) {
   const m = /(\d+)/.exec(enginesRange);
   if (m) addRef('package.json → engines.node', Number(m[1]), false);
@@ -198,10 +193,10 @@ for (const ref of nodeRefs) {
   }
 }
 
-/* Angular has a separate LTS maintenance line. Review against angular.dev/reference/releases. */
+/* Angular follows the latest reviewed stable major. Review against angular.dev/reference/releases. */
 for (const name of ['@angular/core', '@angular/compiler', '@angular/common', '@angular/platform-browser', '@angular/platform-server']) {
   const range = pkg.devDependencies?.[name];
-  if (range && Number(/(\d+)/.exec(range)?.[1]) !== 21) findings.push({ where: `package.json → ${name}`, text: 'Angular must track the selected LTS 21 line', fix: 'Use the latest stable 21.x patch, or review the upstream LTS schedule.' });
+  if (range && Number(/(\d+)/.exec(range)?.[1]) !== 22) findings.push({ where: `package.json → ${name}`, text: 'Angular must track the selected stable 22 line', fix: 'Use the latest stable 22.x patch, or review the upstream support schedule.' });
 }
 
 /* The runtime the image builds on must be one the workflows actually test. */

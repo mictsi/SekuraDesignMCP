@@ -7,8 +7,11 @@ The version in `package.json` is the single source of truth — the server, the
 documentation site, the behaviours bundle and the container tag all derive from
 it, and `npm run check:version` fails the build if a literal drifts back in.
 
-## Unreleased
+## [3.2.3] — 2026-12-10
 
+- Update every direct dependency to its latest stable release, including Angular 22.3.3, parse5, Figma typings, React typings, Vue, Svelte, axe-core and Playwright. Refresh transitive dependencies, resolving the cross-spawn Windows injection advisories.
+- Require Node 26 only: pin Docker and `.nvmrc` to 26.15.0 LTS, align Node types and the local launcher, and run CI/release jobs exclusively on Node 26. Document the runtime and Angular toolchain upgrade.
+- Wait for responsive media-query updates before checking mobile actions in the latest WebKit regression tests.
 - Remove GitHub Pages deployment and its dedicated site upload from the release workflow. Keep the verified documentation archive and container-served documentation.
 
 ## [3.2.2] — 2026-11-06

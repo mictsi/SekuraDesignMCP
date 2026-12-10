@@ -93,9 +93,12 @@ have_docker() { command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1
 
 need_node() {
   command -v node >/dev/null 2>&1 || die "node is not installed."
-  local major
-  major="$(node -p 'process.versions.node.split(".")[0]')"
-  (( major >= 22 )) || die "Node 22 or newer is required (found $(node -v))."
+  node <<'NODE' || die "Node $(cat .nvmrc) or newer on the same major is required (found $(node -v))."
+const fs = require('node:fs');
+const [requiredMajor, requiredMinor, requiredPatch] = fs.readFileSync('.nvmrc', 'utf8').trim().split('.').map(Number);
+const [major, minor, patch] = process.versions.node.split('.').map(Number);
+process.exit(major === requiredMajor && (minor > requiredMinor || (minor === requiredMinor && patch >= requiredPatch)) ? 0 : 1);
+NODE
 }
 
 deps_match_lock() {

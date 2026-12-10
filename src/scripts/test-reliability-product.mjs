@@ -172,6 +172,8 @@ try {
         await page.goto(base + '/example-workspace.html');
         await page.setViewportSize({ width: 320, height: 800 });
         await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+        // Media-query change handlers run asynchronously after a resize.
+        await page.locator('.docs-workspace-more > summary').waitFor({ state: 'visible' });
         for (const direction of ['ltr', 'rtl']) {
           await page.evaluate(dir => document.documentElement.dir = dir, direction);
           assert.equal(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth + 1), true, `${direction}: whole-page overflow`);

@@ -36,11 +36,11 @@ try {
   let result = check();
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const ci = readFileSync(join(policy, '.github/workflows/ci.yml'), 'utf8');
-  writeFileSync(join(policy, '.github/workflows/ci.yml'), ci.replace(/node:\s*\[22,\s*24\]/g, 'node: [22]').replace(/node-version:\s*24/g, 'node-version: 22'));
+  writeFileSync(join(policy, '.github/workflows/ci.yml'), ci.replace(/node:\s*\[26\]/g, 'node: []').replace(/node-version:\s*26/g, 'node-version: ${{ matrix.node }}'));
   result = check();
   assert.equal(result.status, 1, 'Node type packages and release setup must not count as CI runtime coverage');
-  assert.match(result.stdout, /builds on Node 24, which CI never runs/);
-  console.log('PASS dependency policy: Node 24 types, engine declarations and release setup cannot mask missing CI runtime coverage');
+  assert.match(result.stdout, /builds on Node 26, which CI never runs/);
+  console.log('PASS dependency policy: Node 26 types, engine declarations and release setup cannot mask missing CI runtime coverage');
 
   const workflow = readFileSync('.github/workflows/release.yml', 'utf8');
   const jobs = Object.fromEntries([...workflow.matchAll(/^  ([a-z]+):\n([\s\S]*?)(?=^  [a-z]+:\n|$(?![\s\S]))/gm)].map(match => [match[1], match[2]]));

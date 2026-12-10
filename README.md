@@ -21,16 +21,11 @@ explains it with live demos, a full colour guide and worked examples.
 
 ## Integration and migration
 
-**Sekura 3.2.2** updates the dependency tree and Node 24 runtime, including
-security fixes for body-parser and fast-uri. It includes the 3.2.1 changes,
-which remove inherited Workspace labels from examples and runtime
-UI, strengthen MCP guidance and add upgrade checks for existing applications.
-It includes the 3.2.0 changes, which address the reliability and product issues found in the
-3.1 review: locale-aware input commitment, shared date validation, keyboard
-suggestions, predictable overlay and toast cleanup, safer HTTP boundaries,
-correct token exports, framework lifecycle integration and consistent release
-artifacts. The [3.2 review record](./SYSTEM-REVIEW-3.2.0.md) maps each finding to
-its implementation and verification scope.
+**Sekura 3.2.3** updates every direct package to its latest stable release,
+refreshes transitive dependencies and uses Node 26 exclusively. Docker and
+`.nvmrc` pin Node 26.15.0; Angular reference checks use 22.3.3. Review the
+[dependency record](./DEPENDENCIES.md) and [migration guide](./MIGRATION.md)
+before updating the server or build environment.
 
 Navigation keeps the fixed system width with **no width control in the UI**.
 The Documents sample has its own app frame, scoped page search and mobile
@@ -195,7 +190,7 @@ table:
 
 [mcp_servers.sekura-design]
 command = "docker"
-args = ["run", "-i", "--rm", "-e", "SEKURA_MCP_TRANSPORT=stdio", "sekura-design-mcp:3.2.2"]
+args = ["run", "-i", "--rm", "-e", "SEKURA_MCP_TRANSPORT=stdio", "sekura-design-mcp:3.2.3"]
 
 # The first call builds a 5,900-line overview, so allow a little headroom.
 startup_timeout_sec = 30
@@ -214,7 +209,7 @@ Recent Codex versions can add it for you:
 
 ```bash
 codex mcp add sekura-design -- docker run -i --rm \
-  -e SEKURA_MCP_TRANSPORT=stdio sekura-design-mcp:3.2.2
+  -e SEKURA_MCP_TRANSPORT=stdio sekura-design-mcp:3.2.3
 
 codex mcp list          # confirm it registered
 ```
@@ -249,7 +244,7 @@ to start, but these help:
     "sekura-design": {
       "command": "docker",
       "args": ["run", "-i", "--rm", "-e", "SEKURA_MCP_TRANSPORT=stdio",
-               "sekura-design-mcp:3.2.2"]
+               "sekura-design-mcp:3.2.3"]
     }
   }
 }
@@ -426,7 +421,7 @@ non-zero, so a change that breaks a promise cannot merge green:
 
 **`release.yml`** runs on a `v*` tag and publishes artifacts.
 
-The 3.2.2 source patch already sets the release version. Commit and push the
+The 3.2.3 source patch already sets the release version. Commit and push the
 reviewed source on `main` first. When ready to publish that committed version,
 tag it without running another version bump:
 
@@ -456,7 +451,7 @@ Stable releases also publish a multi-arch image to GHCR, tagged `1.2.3`, `1.2`,
 `latest`. After publishing the release:
 
 ```bash
-docker run -d -p 8080:8080 ghcr.io/mictsi/sekuradesignmcp:3.2.2
+docker run -d -p 8080:8080 ghcr.io/mictsi/sekuradesignmcp:3.2.3
 ```
 
 Releases package the documentation as a downloadable archive and serve it in the
@@ -464,7 +459,7 @@ container. The release workflow does not deploy to GitHub Pages.
 
 For an existing release whose tagged workflow still contains the removed Pages
 job, start **Actions → Release → Run workflow**, select **main**, and enter the
-existing tag (for example `v3.2.2`). This uses the current workflow while resolving
+existing tag (for example `v3.2.3`). This uses the current workflow while resolving
 and verifying the original tagged source. Re-running the old tag-triggered run
 uses its original workflow and retains the blocked Pages job.
 
@@ -559,13 +554,13 @@ read-only filesystem and all capabilities dropped.
 
 ## Supported runtimes
 
-Node **22 (Jod)** and **24 (Krypton)** — the two Node LTS lines currently in
-support. The container builds on 24; CI runs every gate on both, so
-`engines: >=22` is a verified claim rather than an aspiration.
+Node **26 (Lithium)** is the only supported runtime. Use **26.15.0 or newer
+within 26.x**; Docker and `.nvmrc` pin 26.15.0. CI and release jobs use Node 26,
+and the package engine range excludes other majors. `./run.sh` checks the same
+minimum as `.nvmrc` before starting a local source build.
 
-Node 25 did not become LTS, and Node 26 is still Current on 2 October 2026.
-`npm run check:deps` enforces the currently supported LTS window. The window
-must be reviewed as Node's release policy changes with version 27.
+`npm run check:deps` enforces the supported Node line, package engine requirement
+and CI runtime coverage. Runtime major changes require an explicit review.
 
 ### What the build actually needs
 
@@ -577,7 +572,7 @@ so the host toolchain is never involved:
 ./run.sh build --image      # or plain: docker build -t sekura-design-mcp .
 ```
 
-The source-build path is self-contained. For 3.2.2, local checks cover the
+The source-build path is self-contained. For 3.2.3, local checks cover the
 Docker/release policy and the HTTP readiness contract; an actual image build,
 container probe and live workflow run remain release acceptance steps.
 
@@ -657,7 +652,7 @@ location /design-system/ {
 docker run -d -p 127.0.0.1:8080:8080 \
   -e SEKURA_BASE_PATH=/design-system \
   -e SEKURA_EXTERNAL_URL=https://example.com/design-system \
-  sekura-design-mcp:3.2.2
+  sekura-design-mcp:3.2.3
 ```
 
 **If the proxy strips the prefix**, the app still listens at the root but has no
@@ -673,7 +668,7 @@ location /design-system/ {
 ```bash
 docker run -d -p 8080:8080 \
   -e SEKURA_EXTERNAL_URL=https://example.com/design-system \
-  sekura-design-mcp:3.2.2
+  sekura-design-mcp:3.2.3
 ```
 
 **With Traefik or ingress-nginx**, pin `SEKURA_EXTERNAL_URL` when the public URL
@@ -851,4 +846,4 @@ Run `npm run test:integration` for structured MCP contracts and `npm run test:re
 
 The build embeds declarations and migration content in `dist/data/mcp-reference.json`, so stdio and HTTP installations work without source files or the original working directory. Rebuild after changing behavior APIs or migration documentation. `npm run test:mcp` checks all component specifications, every recipe format, public APIs and resources through an MCP client.
 
-Dependency policy: maintain the reviewed Node 24 LTS runtime and Angular 21 LTS on their latest patches; use the latest supported stable releases for other packages. See [the release dependency record](./DEPENDENCIES.md) for verified versions and source links. Angular packages validate templates, wrapper code and an actual server-render/hydration fixture; a consuming Angular application must use its own supported Angular/TypeScript toolchain. These checks are not a complete `ngc` application build. The package version is `3.2.2`; component maturity does not mean the manual acceptance record is complete.
+Dependency policy: use the latest stable package releases and Node 26 LTS exclusively. See [the release dependency record](./DEPENDENCIES.md) for verified versions and source links. Angular packages validate templates, wrapper code and an actual server-render/hydration fixture; a consuming Angular application must use its own supported Angular/TypeScript toolchain. These checks are not a complete `ngc` application build. The package version is `3.2.3`; component maturity does not mean the manual acceptance record is complete.
