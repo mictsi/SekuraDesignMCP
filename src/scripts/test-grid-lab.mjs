@@ -125,6 +125,14 @@ try {
   assert.deepEqual(updates[1], { ids: ['svc-102'], failed: [] });
   assert.equal(await grid.locator('.sk-data-grid__flag').count(), 6);
 
+  const owner = button('Edit Owner for Atlas billing, Jo Lim');
+  await owner.focus();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await grid.locator('.sk-data-grid__cards').waitFor();
+  assert.equal(await owner.evaluate(el => el === document.activeElement), true, 'Keep the focused record through card reflow');
+  await page.setViewportSize({ width: 1280, height: 980 });
+  await grid.locator('[role="grid"]').waitFor();
+  assert.equal(await owner.evaluate(el => el === document.activeElement), true, 'Keep the focused record through table reflow');
   await page.setViewportSize({ width: 320, height: 800 });
   await grid.locator('.sk-data-grid__cards').waitFor();
   assert.equal(await grid.getByRole('listitem').count(), 6);

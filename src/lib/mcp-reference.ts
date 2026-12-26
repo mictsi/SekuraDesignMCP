@@ -70,9 +70,9 @@ export const migrationSchema = z.object({
 export function migrationReference(componentId?: string, fromVersion?: MigrationSource) {
   if (componentId && !components.some(component => component.id === componentId)) return null;
   const reference = mcpReference().migration;
-  const baseline = fromVersion?.startsWith('3.2') ? reference.baselines?.['3.2']
-    : fromVersion?.startsWith('3.1') ? reference.baselines?.['3.1']
-    : fromVersion?.startsWith('3.0') ? reference.baselines?.['3.0'] : reference.baseline;
+  const baseline = fromVersion && fromVersion !== '2.x'
+    ? reference.baselines?.[fromVersion.split('.').slice(0, 2).join('.')]
+    : reference.baseline;
   if (!baseline) throw new Error('Migration baseline missing. Rebuild the package.');
   const applies = (change: typeof migrationChanges[number]) => !fromVersion || (change.fromVersions ?? ['2.x']).includes(fromVersion)
     || (fromVersion.startsWith('3.0') && ['navigation-hierarchy', 'field-alignment'].includes(change.id));
@@ -80,6 +80,6 @@ export function migrationReference(componentId?: string, fromVersion?: Migration
     markdown: reference.markdown,
     changes: migrationChanges.filter(change => applies(change) && (!componentId || !change.components.length || change.components.includes(componentId))),
     upgradePaths: upgradePaths.filter(path => !fromVersion || path.fromVersion === fromVersion).map(path => ({ ...path, toVersion: VERSION })),
-    compatibility: { sourceCommit: String(baseline.sourceCommit), baseline, geometryCss: legacyGeometryCss(), limit: 'The selected baseline protects public names, not arbitrary consumer overrides or complete behavioral equivalence. The optional v2 geometry bridge preserves a documented subset and is not needed for a v3.0 upgrade; it does not recreate the old palette, markup or behavior. Roll back matching CSS and behavior artifacts together.' },
+    compatibility: { sourceCommit: String(baseline.sourceCommit), baseline, geometryCss: legacyGeometryCss(), limit: 'The selected baseline protects public names. Test consumer overrides and behavior in your application. The optional geometry bridge is for v2 consumers only. Roll back matching CSS and behavior artifacts together.' },
   });
 }

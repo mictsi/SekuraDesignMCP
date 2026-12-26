@@ -373,6 +373,39 @@
   .docs-preview-controls { align-items: end; margin-block-end: var(--sk-space-12); }
   .docs-preview-controls label { display: grid; gap: var(--sk-space-4); font-size: var(--sk-font-size-body-sm); }
   [data-docs-component-preview] { inline-size: 100%; min-inline-size: 0; padding: var(--sk-space-16); border-radius: var(--sk-radius-md); background: var(--sk-color-surface-base); color: var(--sk-color-text-primary); }
+  [data-docs-component-preview]:has(> :is(.sk-field, .sk-cluster, .sk-grid, .sk-stack, .sk-tabs, .sk-breadcrumbs, .sk-button-group) ~ :not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sk-space-16);
+  }
+  [data-docs-component-preview]:has(> .sk-button + .sk-button) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sk-space-8);
+  }
+  [data-docs-component-preview="button"], [data-docs-component-preview="menu"], [data-docs-component-preview="split-button"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--sk-space-12);
+  }
+  .docs-action-result { flex-basis: 100%; margin: 0; overflow-wrap: anywhere; }
+  .docs-action-result:empty { display: none; }
+  [data-docs-component-preview]:has(> .sk-link--standalone) {
+    display: grid;
+    justify-items: start;
+    gap: var(--sk-space-12);
+  }
+  /* The specimen stays in the preview. Application notifications still float. */
+  [data-docs-component-preview] > .sk-toast-region { position: static; max-inline-size: 100%; }
+  [data-docs-component-preview] > .sk-toast-region .sk-toast { flex-wrap: wrap; gap: var(--sk-space-6); }
+  [data-docs-component-preview] > .sk-toast-region .sk-toast__message { flex: 1 1 5rem; overflow-wrap: anywhere; }
+  [data-docs-component-preview] > .sk-toast-region .sk-toast__dismiss { margin-inline-start: auto; }
+  @media (max-width: 30rem) {
+    .docs-demo__preview:has(> [data-docs-component-preview]) { padding: var(--sk-space-8); }
+    [data-docs-component-preview] { padding: var(--sk-space-8); }
+  }
   @media print {
     body:has(#workflow-print-report) .docs-article > :not(#workflow-print-report),
     #workflow-print-report > :not(.sk-print-report) { display: none; }

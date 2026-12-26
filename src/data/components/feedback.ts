@@ -101,12 +101,11 @@ export const feedbackComponents: ComponentSpec[] = [
   <div class="sk-alert__content">
     <h2 class="sk-alert__title">Invitations not yet accepted</h2>
     <p class="sk-alert__body">
-      Two members have not accepted their invitation yet. They cannot be assigned work
-      inconsistent for up to 24 hours.
+      Two people have pending invitations. You can assign work to them once they join the team.
     </p>
     <div class="sk-alert__actions">
       <button type="button" class="sk-button sk-button--secondary sk-button--sm">Check again</button>
-      <a class="sk-link" href="/docs/invitations">How invitations work</a>
+      <a class="sk-link" href="example-onboarding.html">Review the invitation steps</a>
     </div>
   </div>
 </div>
@@ -263,13 +262,13 @@ export const feedbackComponents: ComponentSpec[] = [
       'Do not show more than three at once.',
       'Do not place toasts where they cover the primary action.',
     ],
-    html: `<!-- The region exists on page load, empty. Toasts are appended into it. -->
+    html: `<!-- Mount the region empty before showing this example notification. -->
 <div class="sk-toast-region" role="status" aria-live="polite" aria-label="Notifications">
   <div class="sk-toast sk-toast--success" data-state="visible">
     <svg class="sk-toast__icon" aria-hidden="true" focusable="false" width="20" height="20"><use href="#sk-icon-check-circle" /></svg>
     <p class="sk-toast__message">Project Website redesign deleted.</p>
-    <button type="button" class="sk-button sk-button--ghost sk-button--sm sk-toast__action">Undo</button>
-    <button type="button" class="sk-icon-button sk-icon-button--sm sk-toast__dismiss">
+    <button type="button" class="sk-button sk-button--ghost sk-button--sm sk-toast__action" data-sk-toast-action>Undo</button>
+    <button type="button" class="sk-icon-button sk-icon-button--sm sk-toast__dismiss" data-sk-toast-dismiss>
       <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-close" /></svg>
       <span class="sk-visually-hidden">Dismiss notification</span>
     </button>
@@ -884,13 +883,13 @@ export const feedbackComponents: ComponentSpec[] = [
   <h2 class="sk-empty-state__heading">No projects match your filters</h2>
   <p class="sk-empty-state__body">
     No projects match <strong>“roadmap”</strong> in the <strong>Product</strong> team.
-    Try a different search term, or clear the environment filter.
+    Try a different search term, or clear the team filter.
   </p>
   <div class="sk-empty-state__actions">
     <button type="button" class="sk-button sk-button--secondary">Clear all filters</button>
   </div>
 </div>
-<p class="sk-visually-hidden" role="status">0 results for cdn.</p>`,
+<p class="sk-visually-hidden" role="status">No results for roadmap in the Product team.</p>`,
     css: `.sk-empty-state {
   display: flex;
   flex-direction: column;
@@ -1317,15 +1316,14 @@ export const feedbackComponents: ComponentSpec[] = [
     html: `<div class="sk-loading" aria-busy="true">
   <span class="sk-spinner sk-spinner--lg" aria-hidden="true"></span>
   <p class="sk-loading__label">Loading projects…</p>
-  <!-- One polite announcement, not one per frame. -->
-  <p class="sk-visually-hidden" role="status">Loading projects</p>
-
   <!-- Appears after ~5s. Silence past that point reads as a hang. -->
   <div class="sk-loading__slow" hidden data-slow-notice>
     <p class="sk-loading__slow-text">Still working — larger requests take longer.</p>
     <button type="button" class="sk-button sk-button--secondary sk-button--sm">Cancel</button>
   </div>
-</div>`,
+</div>
+<!-- Keep announcements outside the busy content. -->
+<p class="sk-visually-hidden" role="status">Loading projects</p>`,
     css: `.sk-loading {
   display: flex;
   flex-direction: column;
@@ -1489,8 +1487,8 @@ export const feedbackComponents: ComponentSpec[] = [
   </p>
 
   <div class="sk-error-page__actions">
-    <a class="sk-button sk-button--primary" href="/projects">Back to projects</a>
-    <a class="sk-link" href="/search">Search instead</a>
+    <a class="sk-button sk-button--primary" href="example-list.html">Back to projects</a>
+    <a class="sk-link" href="example-list.html#project-q">Search instead</a>
   </div>
 
   <!-- Real, selectable text. An image of a reference cannot be copied or read out. -->

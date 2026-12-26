@@ -703,7 +703,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
     status: 'stable',
     summary:
       'A small label marking a category, count or attribute. Not interactive — a badge you can click is a Chip or a Button wearing the wrong style.',
-    whenToUse: ['Categorising: environment, record type, plan tier.', 'Counts beside a label.', 'Attributes such as "Beta" or "Deprecated".'],
+    whenToUse: ['Categorising: environment, record type, plan tier.', 'Counts beside a label.', 'Attributes such as "Default" or "Deprecated".'],
     whenNotToUse: ['Resource state — use Status indicator, which is built for it.', 'Anything clickable — use a Chip or Button.', 'Long text. A badge holds one or two words.'],
     anatomy: [
       { part: 'Container', required: true, description: 'Compact rectangle with 4px corners.' },
@@ -715,7 +715,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
       { name: 'Neutral', className: 'sk-badge--neutral', description: 'Grey.', use: 'Default categorisation.' },
       { name: 'Brand', className: 'sk-badge--brand', description: 'Cobalt.', use: 'Highlighting the current or default item.' },
       { name: 'Success', className: 'sk-badge--success', description: 'Jade.', use: 'Positive attributes.' },
-      { name: 'Warning', className: 'sk-badge--warning', description: 'Amber.', use: 'Attention-worthy attributes: Beta, Expiring.' },
+      { name: 'Warning', className: 'sk-badge--warning', description: 'Amber.', use: 'Attention-worthy attributes: Expiring, Review due.' },
       { name: 'Danger', className: 'sk-badge--danger', description: 'Crimson.', use: 'Deprecated, Blocked.' },
       { name: 'Solid', className: 'sk-badge--solid', description: 'Filled rather than tinted.', use: 'Counts on icons and maximum prominence.' },
     ],
@@ -748,7 +748,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
     dos: ['Keep badges short.', 'Use the same badge for the same concept everywhere.', 'Give tinted badges a border.'],
     donts: ['Do not make badges clickable.', 'Do not use more than three on one item.', 'Do not use a badge for resource state.'],
     html: `<span class="sk-badge sk-badge--neutral">Production</span>
-<span class="sk-badge sk-badge--warning">Beta</span>
+<span class="sk-badge sk-badge--warning">Review due</span>
 <span class="sk-badge sk-badge--brand sk-badge--solid">Default</span>`,
     css: `.sk-badge {
   display: inline-flex;
@@ -867,20 +867,23 @@ export const dataDisplayComponents: ComponentSpec[] = [
     content: ['Use full names in accessible text.', 'Two initials maximum.', 'Group overflow reads "+3" visually and "and 3 others" in text.'],
     dos: ['Mark decorative avatars aria-hidden.', 'Derive fallback colours from the audited chart palette.', 'Always pair an avatar with a visible name where space allows.'],
     donts: ['Do not use initials as the accessible name.', 'Do not rely on an avatar alone to identify someone.', 'Do not use fixed hex fallback colours.'],
-    html: `<!-- Name is visible, so the avatar is decorative -->
+    html: `<div class="sk-cluster">
+<!-- Name is visible, so the avatar is decorative -->
 <span class="sk-avatar-with-name">
   <span class="sk-avatar" data-fallback aria-hidden="true">AK</span>
   <span class="sk-avatar-with-name__label">Andre Kim</span>
 </span>
 
-<!-- Standalone: needs alt text -->
-<img class="sk-avatar" src="/avatars/ak.jpg" alt="Andre Kim" width="40" height="40" />
+<!-- Standalone image with alt text. Replace this embedded illustration with the person's photo. -->
+<img class="sk-avatar" alt="Andre Kim" width="40" height="40"
+  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='teal' d='M0 0h40v40H0z'/%3E%3Ccircle cx='20' cy='15' r='8' fill='white'/%3E%3Cpath fill='white' d='M4 40a16 14 0 0 1 32 0'/%3E%3C/svg%3E" />
 
 <div class="sk-avatar-group">
   <span class="sk-avatar sk-avatar--sm" aria-hidden="true">AK</span>
   <span class="sk-avatar sk-avatar--sm" aria-hidden="true">AS</span>
   <span class="sk-avatar sk-avatar--sm sk-avatar--overflow" aria-hidden="true">+3</span>
   <span class="sk-visually-hidden">Andre Kim, Ana Silva and 3 others</span>
+</div>
 </div>`,
     css: `.sk-avatar {
   display: inline-flex;

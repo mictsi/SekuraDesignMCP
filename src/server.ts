@@ -47,7 +47,7 @@ import { MARKUP_CHECK_SCOPE, MARKUP_LIMITS, summariseFindings, validateMarkup } 
 import { densityEntries, scaleEntries } from './lib/token-registry.js';
 
 import { behaviorReference, behaviorSchema, migrationReference, migrationSchema, mcpReference } from './lib/mcp-reference.js';
-import { MIGRATION_SOURCES } from './data/migration.js';
+import { MIGRATION_SOURCES, PATCH_SOURCE } from './data/migration.js';
 import { VERSION } from './lib/version.js';
 import { componentRecipe, recipeSchema, integrationInput, integrationResultSchema, validateIntegration } from './lib/integration.js';
 
@@ -301,7 +301,7 @@ Start with \`get_overview\` for the map. Then:
 - \`get_foundation\` — the reasoning (colour, dark mode, responsive layout, accessibility, …)
 - \`get_component\` / \`get_component_code\` — ${components.length} components with reference recipes in ${FRAMEWORKS.length} formats
 - \`get_behavior\` — complete runtime signatures, supporting types, events and lifecycle ownership
-- \`get_migration_guide\` — v2 through v3.2 upgrade paths, behavior changes and compatibility baselines
+- \`get_migration_guide\` — v2 through v${PATCH_SOURCE} upgrade paths, behavior changes and compatibility baselines
 - \`get_layout\` — full page blueprints
 - \`get_pattern\` — recurring UX problems and their answers
 - \`export_tokens\` — CSS, Tailwind, W3C DTCG, Swift, Android
@@ -451,7 +451,7 @@ dark mode — it lists the nine things that break silently.`);
   });
   server.registerTool('get_migration_guide', {
     title: 'Get migration plan and behavior changes',
-    description: 'Upgrade to the current release from v2 through v3.2 with the full canonical plan, source-specific steps, rollout/rollback guidance, behavior changes, compatibility baseline and optional legacy geometry CSS. componentId filters behavior changes; fromVersion selects the upgrade source while preserving the complete guide.',
+    description: `Upgrade to the current release from v2 through v${PATCH_SOURCE} with the full canonical plan, source-specific steps, rollout/rollback guidance, behavior changes, compatibility baseline and optional legacy geometry CSS. componentId filters behavior changes. fromVersion selects the upgrade source while preserving the complete guide.`,
     inputSchema: { componentId: z.string().min(1).optional(), fromVersion: z.enum(MIGRATION_SOURCES).optional() }, outputSchema: migrationSchema,
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ componentId, fromVersion }) => {
@@ -1199,6 +1199,7 @@ which artefacts are actually present in this deployment.`);
     ['migration', 'sekura://migration/v2-to-v3', 'Full migration plan, behavior changes, compatibility baseline and bridge CSS.', () => JSON.stringify(migrationReference(), null, 2)],
     ['migration-3.1-alias', 'sekura://migration/v3.1', 'Compatibility alias for the current migration guide.', () => JSON.stringify(migrationReference(), null, 2)],
     ['migration-current', 'sekura://migration/v3.3', 'Current upgrade paths, behavior changes and compatibility guidance.', () => JSON.stringify(migrationReference(), null, 2)],
+    ['migration-v3.3-patch', `sekura://migration/from/v${PATCH_SOURCE}`, `Upgrade from v${PATCH_SOURCE} to the current release.`, () => JSON.stringify(migrationReference(undefined, PATCH_SOURCE), null, 2)],
     ['migration-v3.2-current', 'sekura://migration/v3.2-to-v3.3', 'Upgrade from v3.2 to the current release.', () => JSON.stringify(migrationReference(undefined, '3.2.x'), null, 2)],
     ['migration-3.2-alias', 'sekura://migration/v3.2', 'Current migration guide with v2, v3.0 and v3.1 upgrade paths.', () => JSON.stringify(migrationReference(), null, 2)],
     ['migration-v3.0-current', 'sekura://migration/v3.0-to-v3.2', 'Upgrade to the current version from v3.0.', () => JSON.stringify(migrationReference(undefined, migrationSource('3.0.0')), null, 2)], // version-check-ignore: historical migration source, not the current product version.

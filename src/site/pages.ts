@@ -33,6 +33,7 @@ import { layouts } from '../data/layouts.js';
 import { contrastRatio, evaluateContrast } from '../lib/color.js';
 import { escapeHtml, slugify } from '../lib/markdown.js';
 import { Page, callout, demo, doDont, icon, themeCompare } from './shell.js';
+import { PATCH_SOURCE } from '../data/migration.js';
 import { VERSION } from '../lib/version.js';
 import { scaleEntries, densityEntries } from '../lib/token-registry.js';
 
@@ -202,7 +203,7 @@ export function overviewPage(): Page {
     <a class="docs-card" href="workbench.html"><span class="docs-card__title">Design a screen</span><span class="docs-card__body">Compare states, themes and control sizes, then explore the document example.</span></a>
     <a class="docs-card" href="support.html"><span class="docs-card__title">Build with a framework</span><span class="docs-card__body">Choose a native package or editable recipe and check its integration responsibilities.</span></a>
     <a class="docs-card" href="develop.html"><span class="docs-card__title">Connect MCP</span><span class="docs-card__body">Set up the server, discover components and retrieve implementation guidance.</span></a>
-    <a class="docs-card" href="migration.html"><span class="docs-card__title">Upgrade to ${VERSION}</span><span class="docs-card__body">Choose the path from v2 through v3.2. Install a matching set of artifacts.</span></a>
+    <a class="docs-card" href="migration.html"><span class="docs-card__title">Upgrade to ${VERSION}</span><span class="docs-card__body">Choose the path from v2 through v${PATCH_SOURCE}. Install a matching set of artifacts.</span></a>
     </div><p class="docs-para"><a class="sk-link" href="example-workspace.html">Explore the document example</a> or <a class="sk-link" href="components.html">browse the component catalog</a>.</p>`);
 
   p.add(`<p class="docs-para">Learn how to <a class="sk-link" href="patterns.html#form-choices">choose a form control</a>,
@@ -1984,7 +1985,7 @@ export function componentPage(id: string): Page {
     <div><dt>Design kit</dt><dd>${c.implementation!.designKit ? 'Included in the Figma starter' : 'Not included in the Figma starter'}</dd></div>
   </dl><p class="docs-para"><a class="sk-link" href="support.html#verification-scope">Review verification scope</a> and <a class="sk-link" href="workbench.html">composed state examples</a>. Application code owns data, permissions and action outcomes.</p>`);
   // Some examples are whole-page scaffolds — app shell, skip link, side
-  // navigation, page header, command palette. Rendering those live inside a
+  // navigation, page header, error page, document canvas. Rendering those live inside a
   // page that already has <main>, an <h1> and a nav would duplicate ids and
   // landmarks, so they are shown as code only.
   const isScaffold =
@@ -1998,7 +1999,7 @@ export function componentPage(id: string): Page {
       <label>Preview theme <select class="sk-select" data-docs-preview-theme><option value="">Page theme</option>${THEMES.map(theme => `<option value="${theme}">${escapeHtml(themeInfo[theme].label)}</option>`).join('')}</select></label>
       <label>Preview density <select class="sk-select" data-docs-preview-density><option value="comfortable">Comfortable</option><option value="compact">Compact</option><option value="dense">Dense</option></select></label>
       ${['button', 'text-field', 'textarea', 'checkbox', 'switch', 'select'].includes(c.id) ? '<label>Preview state <select class="sk-select" data-docs-preview-state><option value="rest">Rest</option><option value="disabled">Disabled</option></select></label>' : ''}
-    </div>`) + demo(isScaffold ? '' : `<div data-docs-component-preview>${c.html}</div>`, c.html, {
+    </div>`) + demo(isScaffold ? '' : `<div data-docs-component-preview="${c.id}">${c.html}</div>`, c.html, {
       id: `component-${c.id}-example`,
       expanded: isScaffold,
       lang: 'html',
@@ -2006,6 +2007,14 @@ export function componentPage(id: string): Page {
     })
   );
 
+  if (isScaffold) {
+    const example = id === 'document-canvas' ? 'workspace' : id === 'error-page' ? 'states' : 'detail';
+    const label = id === 'document-canvas' ? 'document example' : id === 'error-page' ? 'error and recovery examples' : 'project detail example';
+    p.add(`<p class="docs-para">Explore the <a class="sk-link" href="example-${example}.html">${label}</a> in a full page.</p>`);
+  }
+  if (['button', 'button-group', 'menu', 'split-button'].includes(id)) {
+    p.add(`<p class="docs-para">Actions use local sample data. Reload the page to reset the preview. In your application, connect the controls to your own data and permissions.</p>`);
+  }
   if (['form-field', 'combobox', 'user-picker', 'select', 'tag-input', 'checkbox', 'radio-group'].includes(id)) {
     p.add(`<p class="docs-para">For searchable choices, prefer <a class="sk-link" href="patterns.html#form-choices">Combobox for one and Multi-select for many</a>.
       <a class="sk-link" href="example-form.html">Assign people in a project</a> or

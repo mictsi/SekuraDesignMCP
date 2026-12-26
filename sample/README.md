@@ -180,7 +180,7 @@ secondary mobile actions. Navigation uses the system width. Search covers
 document pages.
 
 Run `npm run test:review` after building the site, React package and design kit.
-See the [review checklist](../SYSTEM-REVIEW-3.3.0.md) for the application flows
+See the [example audit](../SYSTEM-REVIEW-3.3.1.md) and [review checklist](../SYSTEM-REVIEW-3.3.0.md) for the application flows
 and the [manual steps](../MANUAL-VALIDATION.md) for assistive technology and
 design-tool checks.
 

@@ -5,7 +5,7 @@
 > with [the migration plan](MIGRATION.md) before upgrading an application.
 
 
-**Version 3.3.0** · A design and UX specification for accessible, dark-mode-first
+**Version 3.3.1** · A design and UX specification for accessible, dark-mode-first
 product interfaces.
 
 This document is the human-readable specification. The same content is served

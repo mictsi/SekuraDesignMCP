@@ -287,7 +287,7 @@ const saveBar: Setup = ({ find, signal, button, status, on }) => {
     find('[data-recovery] p').textContent = message;
     button('resume').textContent = label;
     pending = reason;
-    status(message);
+    status('Save paused. Choose how to continue.');
     button('resume').focus();
   }
   draft.addEventListener('input', refresh, { signal });
@@ -302,14 +302,15 @@ const saveBar: Setup = ({ find, signal, button, status, on }) => {
     status('Changes saved to the simulated service.');
     draft.focus();
   });
-  on('discard', () => {
+  function discard() {
     if (conflict) saved = latest;
     conflict = false;
     pending = '';
     draft.value = saved;
     refresh();
     draft.focus();
-  });
+  }
+  on('discard', discard);
   on('resume', () => {
     if (conflict) saved = latest;
     service.selectedIndex = 0;
@@ -320,7 +321,7 @@ const saveBar: Setup = ({ find, signal, button, status, on }) => {
     status(draft.value === saved ? 'Up to date.' : 'Your draft is ready. Review it and save again.');
     draft.focus();
   });
-  on('latest', () => { button('discard').click(); service.selectedIndex = 0; status('Latest revision loaded.'); });
+  on('latest', () => { discard(); service.selectedIndex = 0; status('Latest revision loaded.'); });
 };
 
 const preview: Setup = ({ find, signal, status }) => {
@@ -622,10 +623,11 @@ const review: Setup = ({ find, signal, on, status, button }) => {
     button('generate').focus();
   }
   function interrupt(message: string) {
+    const focused = document.activeElement === button('stop');
     end();
     button('generate').textContent = 'Retry draft';
     log(message);
-    button('generate').focus();
+    if (focused) button('generate').focus();
   }
   on('generate', () => {
     complete = false;
@@ -644,12 +646,13 @@ const review: Setup = ({ find, signal, on, status, button }) => {
         return;
       }
       text.value += ' for 16 July.';
+      const focused = document.activeElement === button('stop');
       end();
       complete = true;
       button('approve').disabled = false;
       button('generate').disabled = true;
       log('Draft ready. Compare it with the published summary before approval.');
-      text.focus();
+      if (focused) text.focus();
     }, 1100);
   });
   text.addEventListener('input', () => { button('approve').disabled = !complete || !text.value.trim(); }, { signal });

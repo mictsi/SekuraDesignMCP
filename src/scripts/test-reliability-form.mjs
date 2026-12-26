@@ -63,6 +63,33 @@ async function edit(page) {
 }
 
 try {
+  await test('narrow layouts keep hints above inputs and errors below controls', async page => {
+    await page.setViewportSize({ width: 320, height: 850 });
+    await page.locator('#lab-language').selectOption('de');
+    for (const id of ['name', 'owner', 'transport', 'outcome']) {
+      const ordered = await page.locator('#lab-' + id).evaluate(control => {
+        const label = control.labels[0];
+        const hint = document.getElementById(control.id + '-hint');
+        return control.getAttribute('aria-describedby').split(' ').includes(hint.id)
+          && label.getBoundingClientRect().bottom <= hint.getBoundingClientRect().top
+          && hint.getBoundingClientRect().bottom <= control.getBoundingClientRect().top;
+      });
+      assert.ok(ordered, id + ' hint order');
+    }
+    await page.locator('#lab-name').fill('Taken');
+    await page.locator('#lab-save').click();
+    await text(page, 'lab-name-status', 'already in use');
+    assert.equal(await page.locator('#lab-name-status').getAttribute('class'), 'sk-field__error');
+    assert.equal(await page.locator('#lab-summary').evaluate(el =>
+      el.querySelector('h3').getBoundingClientRect().bottom <= el.querySelector('ul').getBoundingClientRect().top), true);
+    await page.locator('#lab-errors a').click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'lab-name');
+    await page.locator('#lab-name').fill('Another project');
+    assert.equal(await page.locator('#lab-summary').isHidden(), true);
+    await text(page, 'lab-name-status', 'Name is available');
+    assert.equal(await page.locator('#lab-name-status').getAttribute('class'), 'sk-field__hint');
+    assert.equal(await page.locator('#lab-name').getAttribute('aria-invalid'), null);
+  });
   for (const transport of ['local', 'http']) {
     await test(`${transport}: lost acknowledgment is checked, confirmed and never automatically retried`, async (page, base, writes) => {
       await useTransport(page, transport); await edit(page);

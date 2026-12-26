@@ -9,13 +9,17 @@ import { components } from '../data/components/index.js';
 import { FRAMEWORKS } from '../lib/codegen.js';
 import { recipeSchema } from '../lib/integration.js';
 import { behaviorSchema, migrationSchema, mcpReference } from '../lib/mcp-reference.js';
-import { MIGRATION_SOURCES } from '../data/migration.js';
+import { MIGRATION_SOURCES, PATCH_SOURCE } from '../data/migration.js';
 import { VERSION } from '../lib/version.js';
 
 const migration = readFileSync('MIGRATION.md', 'utf8');
 const baseline = JSON.parse(readFileSync('compatibility/v2-contract.json', 'utf8'));
 const v3Baseline = JSON.parse(readFileSync('compatibility/v3.0-contract.json', 'utf8'));
 const v32Baseline = JSON.parse(readFileSync('compatibility/v3.2-contract.json', 'utf8'));
+const v33Baseline = JSON.parse(readFileSync('compatibility/v3.3-contract.json', 'utf8'));
+assert.equal(v33Baseline.sourceVersion, PATCH_SOURCE);
+assert.equal(v33Baseline.sourceRef, 'v3.3.0');
+assert.equal(v33Baseline.sourceCommit, '1708cec278986b43ef504cabdc0f5cc648d4e43b');
 const v31Baseline = JSON.parse(readFileSync('compatibility/v3.1-contract.json', 'utf8'));
 const originalCwd = process.cwd();
 process.chdir(tmpdir()); // Packaged resources must not depend on a source checkout cwd.
@@ -41,6 +45,7 @@ try {
   assert.match(JSON.stringify(identityWarning), /default-workspace-label/);
   for (const component of components) {
     assert.equal(component.status, 'stable', component.id);
+    assert.ok(component.implementation!.design.migration.includes(PATCH_SOURCE), component.id);
     const spec = await client.callTool({ name: 'get_component', arguments: { id: component.id } });
     assert.deepEqual((spec.structuredContent as { component: unknown })?.component, component);
     for (const framework of FRAMEWORKS) {
@@ -65,6 +70,7 @@ try {
   for (const name of ['ComboboxOptions', 'ComboboxItem', 'PositionOptions', 'Cleanup']) assert.ok(combo.api.some(a => a.name === name), name);
   const full = migrationSchema.parse((await client.callTool({ name: 'get_migration_guide', arguments: {} })).structuredContent);
   assert.equal(full.markdown, migration);
+  assert.deepEqual(full.upgradePaths!.map(path => path.fromVersion).sort(), [...MIGRATION_SOURCES].sort());
   assert.ok(full.changes.some(change => change.id === 'application-identity'));
   assert.deepEqual(full.compatibility.baseline, baseline);
   assert.ok(full.compatibility.geometryCss.includes('--sk-'));
@@ -83,15 +89,27 @@ try {
     assert.equal(result.upgradePaths?.length, 1);
     assert.equal(result.upgradePaths?.[0]?.fromVersion, fromVersion);
     assert.equal(result.upgradePaths?.[0]?.toVersion, VERSION);
-    const expectedBaseline = fromVersion.startsWith('3.2') ? v32Baseline : fromVersion.startsWith('3.1') ? v31Baseline : fromVersion.startsWith('3.0') ? v3Baseline : baseline;
+    const patch = fromVersion === PATCH_SOURCE;
+    const expectedBaseline = patch ? v33Baseline : fromVersion.startsWith('3.2') ? v32Baseline : fromVersion.startsWith('3.1') ? v31Baseline : fromVersion.startsWith('3.0') ? v3Baseline : baseline;
     assert.deepEqual(result.compatibility.baseline, expectedBaseline);
     assert.equal(result.compatibility.sourceCommit, expectedBaseline.sourceCommit);
     const ids = new Set(result.changes.map(change => change.id));
     assert.ok(ids.has('application-identity'), `${fromVersion}: identity cleanup applies to every upgrade source`);
     assert.ok(result.upgradePaths![0]!.steps.some(step => step.includes('Remove inherited Workspace UI labels')), `${fromVersion}: identity cleanup is an explicit upgrade step`);
-    for (const id of ['theme-and-alignment', 'opt-in-actions', 'grid-and-product-workflows', 'searchable-choices', 'live-filtering']) assert.ok(ids.has(id));
-    for (const id of reliabilityChanges) assert.equal(ids.has(id), !fromVersion.startsWith('3.2'), `${fromVersion}: missing ${id}`);
-    for (const id of navigation31Changes) assert.equal(ids.has(id), !/^3\.[12]/.test(fromVersion), `${fromVersion}: intervening 3.1 change ${id}`);
+    for (const id of ['theme-and-alignment', 'opt-in-actions', 'grid-and-product-workflows', 'searchable-choices', 'live-filtering']) assert.equal(ids.has(id), !patch, `${fromVersion}: intervening 3.3 change ${id}`);
+    for (const id of reliabilityChanges) assert.equal(ids.has(id), !patch && !fromVersion.startsWith('3.2'), `${fromVersion}: intervening 3.2 change ${id}`);
+    for (const id of navigation31Changes) assert.equal(ids.has(id), fromVersion === '2.x' || fromVersion.startsWith('3.0'), `${fromVersion}: intervening 3.1 change ${id}`);
+    for (const id of ['patch-visual-states', 'checkbox-group-selection', 'patch-workflow-focus']) assert.ok(ids.has(id), `${fromVersion}: missing ${id}`);
+    if (patch) {
+      assert.match(result.upgradePaths![0]!.summary, /patch/);
+      for (const componentId of ['checkbox', 'data-grid', 'text-field']) {
+        const scoped = migrationSchema.parse((await client.callTool({ name: 'get_migration_guide', arguments: { fromVersion, componentId } })).structuredContent);
+        assert.deepEqual(scoped.compatibility.baseline, v33Baseline);
+        assert.deepEqual(scoped.changes, result.changes.filter(change => !change.components.length || change.components.includes(componentId)));
+        assert.equal(scoped.changes.some(change => change.id === 'checkbox-group-selection'), componentId === 'checkbox');
+        assert.equal(scoped.changes.some(change => change.id === 'patch-workflow-focus'), componentId === 'data-grid');
+      }
+    }
     if (fromVersion.startsWith('3.')) assert.ok(!ids.has('shared-geometry'), `${fromVersion}: v2 geometry is not required`);
     if (fromVersion.startsWith('3.1')) {
       for (const id of ['navigation-hierarchy', 'field-alignment', 'tree-selection']) assert.ok(!ids.has(id), `${fromVersion}: previously adopted ${id}`);
@@ -139,6 +157,7 @@ try {
     ['sekura://migration/v3.0-to-v3.1', '3.0.0'], // version-check-ignore: resource source version is deliberately historical.
     ['sekura://migration/v3.2', undefined],
     ['sekura://migration/v3.3', undefined],
+    ['sekura://migration/from/v3.3.0', PATCH_SOURCE],
     ['sekura://migration/v3.2-to-v3.3', '3.2.x'],
     ['sekura://migration/v3.0-to-v3.2', '3.0.0'], // version-check-ignore: resource source version is deliberately historical.
     ['sekura://migration/v3.1-to-v3.2', '3.1.0'], // version-check-ignore: resource source version is deliberately historical.

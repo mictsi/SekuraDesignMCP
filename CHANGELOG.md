@@ -7,6 +7,14 @@ The version in `package.json` is the single source of truth — the server, the
 documentation site, the behaviours bundle and the container tag all derive from
 it, and `npm run check:version` fails the build if a literal drifts back in.
 
+## [3.3.1] — 2026-12-26
+
+- Keep date ranges, segmented labels, field hints, status messages and action rows readable at narrow widths. Correct invalid and disabled styles, broken images and preview links.
+- Connect component previews to local actions, including keyboard menus, file downloads, undo, validation, pagination, retries and slow loading. Separate preview notifications from application notifications.
+- Preserve focus during responsive grid changes and asynchronous updates. Fix recovery, validation and state transitions across the ten application examples, grid, workbench, form lab and product workflows.
+- Test the 103 component pages in the review suite. Exercise 97 live previews at two widths with four themes and three densities. Check the six page-level scaffolds as markup.
+- Add a tagged 3.3.0 compatibility baseline and MCP migration path. Update the transitive Hono dependency to 4.13.28.
+
 ## [3.3.0] — 2026-12-26
 
 - Document searchable form choices, live filtering and ownership in UI copy across the site and MCP. Try the owner and reviewer fields in the form lab and refine project results while the filters stay open.

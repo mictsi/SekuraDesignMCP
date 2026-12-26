@@ -43,7 +43,7 @@ export const componentEvents: Record<string, EventContract[]> = {
   'date-picker': [event('sk:datepicker:open'), event('sk:datepicker:close'), event('change', {}, true)],
   'date-range-picker': [event('change', {}, true)],
   'text-field': [event('input', {}, true)], textarea: [event('input', {}, true)],
-  select: [event('change', {}, true)], checkbox: [event('change', {}, true)],
+  select: [event('change', {}, true)], checkbox: [event('change', {}, true), change('sk:selection:change', 'count', 'number')],
   'radio-group': [event('change', {}, true)], switch: [event('change', {}, true)],
 };
 

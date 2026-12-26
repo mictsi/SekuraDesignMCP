@@ -1,6 +1,10 @@
-# Dependency baseline for Sekura 3.3.0
+# Dependency baseline for Sekura 3.3.1
 
-The dependency versions and Node 26 requirement carry forward from 3.2.3. The review below records when they were last selected.
+The direct dependency versions and Node 26 requirement carry forward from 3.2.3.
+On 26 December 2026 the lockfile moved the transitive Hono dependency from
+4.13.24 to 4.13.28 within the existing MCP SDK range. The full `npm audit`
+then reported zero vulnerabilities. The direct dependency review below
+records when those packages were last selected.
 
 Reviewed on **10 December 2026**. Use `npm ci` to reproduce this release's
 `package-lock.json`. Registry metadata was checked for all 23 direct packages.

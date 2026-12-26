@@ -235,7 +235,7 @@
 
   var sampleToaster;
   function toast(opts) {
-    var region = $('.sk-toast-region');
+    var region = $('body > .sk-toast-region');
     if (!region) return;
     if (!sampleToaster) sampleToaster = Sekura.createToaster(region);
     return sampleToaster.show(opts.message, {

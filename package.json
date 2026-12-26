@@ -1,6 +1,6 @@
 {
   "name": "sekura-design-mcp",
-  "version": "3.3.0",
+  "version": "3.3.1",
   "description": "Sekura Design System \u2014 MCP server exposing the complete design, UX, accessibility and dark-mode specification as machine-readable tools.",
   "type": "module",
   "main": "dist/index.js",
@@ -54,6 +54,10 @@
     "test:reliability:form": "node src/scripts/test-reliability-form.mjs",
     "test:consumers": "node src/scripts/test-consumer-regressions.mjs && node src/scripts/test-angular-consumer.mjs && node src/scripts/test-blazor-consumer.mjs",
     "test:release-policy": "node src/scripts/test-release-policy.mjs",
+    "test:preview-links": "node src/scripts/test-preview-links.mjs",
+    "test:component-visual": "node src/scripts/test-component-visual-audit.mjs",
+    "test:component-actions": "node src/scripts/test-component-actions.mjs",
+    "test:component-previews": "node src/scripts/test-component-previews.mjs",
     "test:visual": "node src/scripts/test-visual-states.mjs",
     "test:choices": "node src/scripts/test-form-choices.mjs",
     "test:projects": "node src/scripts/test-project-flows.mjs",
@@ -61,7 +65,7 @@
     "test:workflows": "node src/scripts/test-product-tools.mjs",
     "test:react-kit": "node src/scripts/test-react-kit.mjs",
     "test:dependencies": "node src/scripts/test-dependencies.mjs",
-    "test:review": "npm run test:visual && npm run test:choices && npm run test:projects && npm run test:grid && npm run test:workflows && npm run test:react-kit && npm run test:dependencies"
+    "test:review": "npm run test:visual && npm run test:preview-links && npm run test:component-visual && npm run test:component-actions && npm run test:component-previews && npm run test:choices && npm run test:projects && npm run test:grid && npm run test:workflows && npm run test:react-kit && npm run test:dependencies"
   },
   "keywords": [
     "mcp",
@@ -118,7 +122,8 @@
     "compatibility",
     "DESIGN-HANDOFF.md",
     "SYSTEM-REVIEW-3.2.0.md",
-    "SYSTEM-REVIEW-3.3.0.md"
+    "SYSTEM-REVIEW-3.3.0.md",
+    "SYSTEM-REVIEW-3.3.1.md"
   ],
   "repository": {
     "type": "git",

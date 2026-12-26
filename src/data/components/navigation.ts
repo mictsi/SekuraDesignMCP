@@ -635,27 +635,27 @@ export const navigationComponents: ComponentSpec[] = [
     donts: ['Do not link the current page to itself.', 'Do not use breadcrumbs as history.', 'Do not put separators in the DOM as text.'],
     html: `<nav class="sk-breadcrumbs" aria-label="Breadcrumb">
   <ol class="sk-breadcrumbs__list">
-    <li class="sk-breadcrumbs__item"><a class="sk-link sk-link--quiet" href="/projects">Projects</a></li>
-    <li class="sk-breadcrumbs__item"><a class="sk-link sk-link--quiet" href="/projects/website-redesign">Website redesign</a></li>
-    <li class="sk-breadcrumbs__item"><a class="sk-link sk-link--quiet" href="/projects/website-redesign/tasks">Records</a></li>
-    <li class="sk-breadcrumbs__item"><span aria-current="page">www A record</span></li>
+    <li class="sk-breadcrumbs__item"><a class="sk-link sk-link--quiet" href="example-list.html">Projects</a></li>
+    <li class="sk-breadcrumbs__item"><a class="sk-link sk-link--quiet" href="example-detail.html?project=website">Website redesign</a></li>
+    <li class="sk-breadcrumbs__item"><a class="sk-link sk-link--quiet" href="example-detail.html?project=website#panel-tasks">Tasks</a></li>
+    <li class="sk-breadcrumbs__item"><span aria-current="page">Pricing table variants</span></li>
   </ol>
 </nav>
 
 <nav class="sk-breadcrumbs sk-breadcrumbs--collapsed" aria-label="Condensed breadcrumb">
   <ol class="sk-breadcrumbs__list">
-    <li class="sk-breadcrumbs__item"><a class="sk-link sk-link--quiet" href="/projects">Projects</a></li>
+    <li class="sk-breadcrumbs__item"><a class="sk-link sk-link--quiet" href="example-list.html">Projects</a></li>
     <li class="sk-breadcrumbs__item">
       <details class="sk-breadcrumbs__overflow" data-sk-breadcrumb-overflow>
         <summary aria-label="Show two ancestor levels">…</summary>
         <ol class="sk-breadcrumbs__ancestors" aria-label="Ancestor pages">
-          <li><a class="sk-link sk-link--quiet" href="/projects/engineering">Engineering</a></li>
-          <li><a class="sk-link sk-link--quiet" href="/projects/engineering/website-redesign">Website redesign</a></li>
+          <li><a class="sk-link sk-link--quiet" href="example-list.html?team=Product">Product</a></li>
+          <li><a class="sk-link sk-link--quiet" href="example-detail.html?project=website">Website redesign</a></li>
         </ol>
       </details>
     </li>
-    <li class="sk-breadcrumbs__item"><a class="sk-link sk-link--quiet" href="/projects/website-redesign/tasks">Records</a></li>
-    <li class="sk-breadcrumbs__item"><span aria-current="page">www A record</span></li>
+    <li class="sk-breadcrumbs__item"><a class="sk-link sk-link--quiet" href="example-detail.html?project=website#panel-tasks">Tasks</a></li>
+    <li class="sk-breadcrumbs__item"><span aria-current="page">Pricing table variants</span></li>
   </ol>
 </nav>`,
     css: `.sk-breadcrumbs { min-inline-size: 0; }
@@ -810,19 +810,19 @@ export const navigationComponents: ComponentSpec[] = [
             aria-selected="true" aria-controls="panel-overview" tabindex="0">Overview</button>
     <button class="sk-tabs__tab" role="tab" id="tab-records"
             aria-selected="false" aria-controls="panel-records" tabindex="-1">
-      Tasks <span class="sk-tabs__count">34</span>
+      Tasks <span class="sk-tabs__count">2</span>
     </button>
   </div>
 
-  <div class="sk-tabs__panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0"> ... </div>
-  <div class="sk-tabs__panel" role="tabpanel" id="panel-records" aria-labelledby="tab-records" tabindex="0" hidden> ... </div>
+  <div class="sk-tabs__panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">Website redesign is owned by Ana Silva. Two tasks are open.</div>
+  <div class="sk-tabs__panel" role="tabpanel" id="panel-records" aria-labelledby="tab-records" tabindex="0" hidden><ul><li>Pricing table variants</li><li>Navigation on small screens</li></ul></div>
 </div>
 
 <!-- Routed: links, aria-current, no tab roles -->
 <nav class="sk-tabs sk-tabs--routed" aria-label="Project views">
   <div class="sk-tabs__list">
-    <a class="sk-tabs__tab" href="/projects/website-redesign" aria-current="page">Overview</a>
-    <a class="sk-tabs__tab" href="/projects/website-redesign/tasks">Tasks <span class="sk-tabs__count">34</span></a>
+    <a class="sk-tabs__tab" href="example-detail.html?project=website#panel-details" aria-current="page">Details</a>
+    <a class="sk-tabs__tab" href="example-detail.html?project=website#panel-tasks">Tasks</a>
   </div>
 </nav>`,
     css: `.sk-tabs { display: flex; flex-direction: column; min-inline-size: 0; }
@@ -987,7 +987,7 @@ export const navigationComponents: ComponentSpec[] = [
     dos: ['Keep page state in the URL.', 'Announce the new range after navigation.', 'Render nothing when there is only one page.'],
     donts: ['Do not remove boundary controls; disable them.', 'Do not use infinite scroll for data users must reach precisely.', 'Do not reset to page 1 on an unrelated filter change without saying so.'],
     html: `<nav class="sk-pagination" aria-label="Pagination">
-  <p class="sk-pagination__status" role="status">Showing 21–40 of 128 projects</p>
+  <p class="sk-pagination__status" role="status">Showing 3–4 of 6 projects</p>
 
   <ul class="sk-pagination__list">
     <li><a class="sk-pagination__control" href="?page=1" rel="prev">
@@ -995,7 +995,6 @@ export const navigationComponents: ComponentSpec[] = [
       Previous
     </a></li>
     <li><a class="sk-pagination__page" href="?page=1"><span class="sk-visually-hidden">Go to page </span>1</a></li>
-    <li><span class="sk-pagination__ellipsis" aria-hidden="true">…</span></li>
     <li><a class="sk-pagination__page" href="?page=2" aria-current="page"><span class="sk-visually-hidden">Current page, page </span>2</a></li>
     <li><a class="sk-pagination__page" href="?page=3"><span class="sk-visually-hidden">Go to page </span>3</a></li>
     <li><a class="sk-pagination__control" href="?page=3" rel="next">
@@ -1174,7 +1173,7 @@ export const navigationComponents: ComponentSpec[] = [
     html: `<nav class="sk-stepper" aria-label="Progress">
   <ol class="sk-stepper__list">
     <li class="sk-stepper__step" data-complete>
-      <a class="sk-stepper__link" href="#step-1">
+      <a class="sk-stepper__link" href="example-form.html">
         <span class="sk-stepper__indicator" aria-hidden="true">
           <svg width="14" height="14"><use href="#sk-icon-check" /></svg>
         </span>
@@ -1650,22 +1649,25 @@ a.sk-stepper__link:focus-visible {
       <input class="sk-command-palette__input" type="text" role="combobox"
              aria-expanded="true" aria-controls="command-example-results" aria-autocomplete="list"
              aria-activedescendant="command-example-item-0" autocomplete="off"
-             placeholder="Search projects, tasks and actions" aria-label="Search commands" />
+             placeholder="Search pages" aria-label="Search commands" />
       <button type="button" class="sk-button sk-button--ghost sk-button--sm" data-sk-palette-close aria-label="Close command palette">Close</button>
     </div>
 
     <div class="sk-command-palette__results" id="command-example-results" role="listbox" aria-label="Results">
       <div role="group" aria-label="Navigation">
         <p class="sk-command-palette__group-label" aria-hidden="true">Navigation</p>
-        <div class="sk-command-palette__item" id="command-example-item-0" role="option" aria-selected="true" data-active>
+        <div class="sk-command-palette__item" id="command-example-item-0" data-value="projects" role="option" aria-selected="true" data-active>
           <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-globe" /></svg>
           <span class="sk-command-palette__label">Projects</span>
-          <span class="sk-command-palette__context">128 projects</span>
+          <span class="sk-command-palette__context">Browse projects</span>
+        </div>
+        <div class="sk-command-palette__item" role="option" aria-selected="false" data-value="settings">
+          <span class="sk-command-palette__label">Settings</span>
         </div>
       </div>
     </div>
 
-    <p class="sk-visually-hidden" role="status">6 results.</p>
+    <p class="sk-visually-hidden" role="status">2 results.</p>
   </div>
 </div>`,
     css: `.sk-command-palette {

@@ -132,14 +132,19 @@ export function validateIntegration(input: z.input<typeof integrationInput>) {
     if (roots.some(node => attr(node, 'data-sk-demo') !== undefined || attr(node, 'data-grid-demo') !== undefined)) {
       issue('simulated-outcome', `${id} uses a local simulation.`, 'Remove demo markers and connect the operation to an authorized service before release.', 'warning');
     }
+    let hasSelection = false;
     if (impl.runtime.requirements) {
       for (const requirement of impl.runtime.requirements) {
-        const matched = nodes.filter(node => within(node, roots)
-          && (!requirement.when.className || hasClass(node, requirement.when.className))
+        // Selection is owned by a wrapper around the checkbox labels or table.
+        // A separate group elsewhere in the fragment cannot supply this behavior.
+        const selection = requirement.controller === 'createSelection';
+        const matched = nodes.filter(node => (!requirement.when.className || hasClass(node, requirement.when.className))
           && (!requirement.when.attribute || (requirement.when.value === undefined
             ? attr(node, requirement.when.attribute) !== undefined
-            : attr(node, requirement.when.attribute) === requirement.when.value)));
+            : attr(node, requirement.when.attribute) === requirement.when.value))
+          && (within(node, roots) || (selection && roots.some(root => within(root, [node])))));
         if (!matched.length) continue;
+        if (selection) hasSelection = true;
         controllers.add(requirement.controller);
         if (args.initialization === 'none') issue('missing-behavior', `${id} needs ${requirement.controller} for the supplied markup.`, requirement.description);
         if (args.initialization === 'manual' && !args.controllers.includes(requirement.controller)) issue('missing-controller', `${requirement.controller} was not declared.`, requirement.description);
@@ -195,7 +200,7 @@ export function validateIntegration(input: z.input<typeof integrationInput>) {
       if (items.filter(item => attr(item, 'aria-current') === 'page').length > 1) issue('multiple-current-tree-items', 'A navigation tree has more than one current page.', 'Set aria-current="page" only on the active destination.');
     }
     for (const event of impl.events.filter(event => event.applicationRequired)) {
-      if (id === 'table' && event.name === 'sk:selection:change' && !controllers.has('createSelection')) continue;
+      if (event.name === 'sk:selection:change' && !hasSelection) continue;
       if (id === 'tree-view' && event.name === 'sk:tree:select' && roots.length > 0 && roots.every(root => attr(root, 'data-sk-tree-navigation') !== undefined)) continue;
       if (!args.handledEvents.includes(`${id}:${event.name}`)) issue('unhandled-action', `${id}:${event.name} has no declared application handler.`, 'Wire an outcome, or explicitly document why local/native state is sufficient.', 'warning');
     }

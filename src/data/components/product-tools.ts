@@ -46,6 +46,11 @@ ${selector} :where([data-feedback]:empty) { position: absolute; }
 ${selector} :where([data-feedback]:not(:empty)) { font-size: var(--sk-font-size-body-sm); }
 ${selector} :where([data-panel]) { padding: var(--sk-space-12); border: var(--sk-border-width-hairline) solid var(--sk-color-border-default); border-radius: var(--sk-radius-md); }
 ${selector} :where([data-panel], li) { min-inline-size: 0; }
+${selector} ol { margin: 0; padding-inline-start: var(--sk-space-32); }
+${selector} ol[data-panel] { padding-inline-start: var(--sk-space-40); }
+${selector} li + li { margin-block-start: var(--sk-space-8); }
+${selector} summary { cursor: pointer; min-block-size: var(--sk-control-height-sm); }
+${selector} button[aria-pressed="true"] { border-color: var(--sk-color-border-brand); background-color: var(--sk-color-surface-selected); text-decoration: underline; }
 ${selector} :where([data-proposal], [data-recovery], [data-confirm]):not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -206,8 +211,7 @@ const tools: Tool[] = [
     html: actions(action('new', 'New document'), action('close', 'Close document')) +
       '<div data-documents class="sk-cluster sk-cluster--gap-8"></div>' + editor('document-body', 'Notes') +
       `<div data-panel hidden data-confirm><p>Discard unsaved notes and close this document?</p>${actions(action('keep', 'Keep editing'), action('remove', 'Discard and close'))}</div>`,
-    css: `.sk-open-documents [aria-pressed="true"] { border-color: var(--sk-color-border-brand); background-color: var(--sk-color-surface-selected); text-decoration: underline; }
-.sk-open-documents [data-confirm] { border-inline-start: var(--sk-space-4) solid var(--sk-color-status-warning-border); }`,
+    css: '.sk-open-documents [data-confirm] { border-inline-start: var(--sk-space-4) solid var(--sk-color-status-warning-border); }',
     related: ['document-canvas', 'side-nav'],
   },
   {
@@ -215,8 +219,17 @@ const tools: Tool[] = [
     purpose: 'Compare counts across named categories with exact values available.',
     rule: 'Provide units, a plain-language takeaway and the same values in a table.',
     avoid: 'Do not require hover, hue discrimination or visual estimation.',
-    html: '<figure><figcaption>Completed tasks per team. Design completed twice as many as Research.</figcaption><div aria-hidden="true">Design <meter max="24" value="24"></meter> 24<br>Research <meter max="24" value="12"></meter> 12</div></figure><details><summary>View data table</summary><div class="sk-table" role="region" aria-label="Task counts" tabindex="0"><table><caption>Completed tasks</caption><thead><tr><th scope="col">Team</th><th scope="col">Tasks</th></tr></thead><tbody><tr><th scope="row">Design</th><td>24</td></tr><tr><th scope="row">Research</th><td>12</td></tr></tbody></table></div></details>',
-    css: '.sk-chart meter { inline-size: min(45%, 22rem); }', related: ['table', 'meter', 'stat-tile'],
+    html: '<figure><figcaption>Completed tasks per team. Design completed twice as many as Research.</figcaption><div aria-hidden="true" data-bars><span>Design</span><meter max="24" value="24"></meter><span>24</span><span>Research</span><meter max="24" value="12"></meter><span>12</span></div></figure><details><summary>View data table</summary><div class="sk-table" role="region" aria-label="Task counts" tabindex="0"><table><caption>Completed tasks</caption><thead><tr><th scope="col">Team</th><th scope="col">Tasks</th></tr></thead><tbody><tr><th scope="row">Design</th><td>24</td></tr><tr><th scope="row">Research</th><td>12</td></tr></tbody></table></div></details>',
+    css: `.sk-chart [data-bars] {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--sk-space-8);
+  max-inline-size: 32rem;
+  margin-block-start: var(--sk-space-12);
+  font-variant-numeric: tabular-nums;
+}
+.sk-chart meter { inline-size: 100%; }`, related: ['table', 'meter', 'stat-tile'],
   },
   {
     id: 'audit-log', name: 'Audit log', category: 'data-display',

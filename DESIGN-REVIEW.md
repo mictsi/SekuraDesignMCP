@@ -1,6 +1,6 @@
 # Design review after implementation
 
-See [the 3.3.0 review and acceptance checks](SYSTEM-REVIEW-3.3.0.md) for current scope. The previous findings and test results below describe their original releases.
+See [the 3.3.1 example audit](SYSTEM-REVIEW-3.3.1.md) and [the 3.3.0 review and acceptance checks](SYSTEM-REVIEW-3.3.0.md) for current scope. The previous findings and test results below describe their original releases.
 
 6 September 2026 · original review at version 2.0.0; follow-ups at version 2.1.0
 

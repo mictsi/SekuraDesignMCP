@@ -10,10 +10,11 @@
     2. Progress is stated in words, not only in a row of circles.
     3. Nothing is committed until the final step, and the final step says so.
 -->
-      <div class="sk-form-page">
+      <div class="sk-form-page sk-break">
         <header class="sk-page-header">
           <p class="sk-document__eyebrow">Get started</p>
           <h1 class="sk-page-header__title">Set up your team</h1>
+          <p class="sk-field__hint" data-setup-plan hidden></p>
           <p class="sk-page-header__description">
             Three steps, about two minutes. Nothing is created until you confirm on the
             last one.
@@ -86,7 +87,7 @@
               <div class="sk-field">
                 <label class="sk-field__label" for="invite-role">Role for everyone invited</label>
                 <p class="sk-field__hint" id="invite-role-hint">
-                  You can change any individual's role afterwards.
+                  This role applies to all addresses above.
                 </p>
                 <div class="sk-select-wrapper">
                   <select class="sk-select" id="invite-role" name="inviteRole"

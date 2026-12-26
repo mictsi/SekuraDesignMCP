@@ -154,7 +154,7 @@
             <legend class="sk-fieldset__legend">Who can see this project</legend>
             <div class="sk-fieldset__body">
               <p class="sk-field__hint" id="visibility-hint">
-                You can change this later, but existing links keep working either way.
+                This demo records your choice in this tab. It does not enforce permissions or send email.
               </p>
 
               <!-- A radio group is the component; a lone radio is always a bug.
@@ -167,8 +167,7 @@
                   <span class="sk-radio__content">
                     <span class="sk-radio__label">Everyone on the team</span>
                     <span class="sk-radio__description" id="workspace-desc">
-                      Anyone signed in can find and read it. Only members can edit.
-                      Recommended.
+                      Team members can find and read the project. Project members can edit it.
                     </span>
                   </span>
                 </label>
@@ -180,8 +179,7 @@
                   <span class="sk-radio__content">
                     <span class="sk-radio__label">Invited people only</span>
                     <span class="sk-radio__description" id="private-desc">
-                      Invisible in search and in the project list. People you invite get
-                      an email; nobody else can request access.
+                      Only project members can find and open it. As the creator, you keep access.
                     </span>
                   </span>
                 </label>
@@ -242,7 +240,7 @@
               <span class="sk-field__optional">Optional</span>
             </label>
             <p class="sk-field__hint" id="summary-hint">
-              Shown under the project name in lists. Up to 500 characters.
+              Shown in project details and overview cards. Up to 500 characters.
             </p>
             <textarea class="sk-textarea" id="summary" name="summary" rows="3" maxlength="500"
                       aria-describedby="summary-hint"></textarea>

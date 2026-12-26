@@ -47,14 +47,13 @@
             </a>
           </div>
         </div>
-        <button type="button" class="sk-icon-button sk-icon-button--sm sk-alert__dismiss"
-                onclick="this.closest('.sk-alert').remove()">
+        <button type="button" class="sk-icon-button sk-icon-button--sm sk-alert__dismiss">
           <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-close"></use></svg>
           <span class="sk-visually-hidden">Dismiss deadline warning</span>
         </button>
       </div>
 
-      <section class="sk-grid sk-grid--min-12 docs-metrics" aria-label="Key metrics">
+      <section class="sk-grid sk-grid--min-12 docs-metrics" aria-label="Key metrics" tabindex="-1">
         <div class="sk-stat" role="group" aria-labelledby="m-projects">
           <p class="sk-stat__label" id="m-projects">Active projects</p>
           <p class="sk-stat__value"></p>
@@ -84,14 +83,14 @@
             <div class="sk-card__header">
               <h2 class="sk-card__title">Task completions</h2>
               <button type="button" class="sk-button sk-button--ghost sk-button--sm"
-                      data-sk-toggle-target="#volume-table" aria-expanded="false">
+                      data-sk-toggle-target="#volume-table" aria-controls="volume-table" aria-expanded="false">
                 Show data table
               </button>
             </div>
             <div class="sk-card__body">
               <figure style="margin:0">
                 <div class="demo-chart" role="img" aria-labelledby="chart-caption"></div>
-                <figcaption class="sk-field__hint" id="chart-caption" role="status"></figcaption>
+                <figcaption class="sk-field__hint" id="chart-caption" aria-live="polite" aria-atomic="true"></figcaption>
               </figure>
               <div id="volume-table" hidden>
                 <div class="sk-table" role="region" aria-label="Tasks completed" tabindex="0">

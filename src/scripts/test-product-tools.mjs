@@ -24,6 +24,17 @@ page.setDefaultTimeout(4500);
 try {
   await go('workflows');
   await page.locator('#scheduled').waitFor();
+  await page.locator('#start-time').fill('13:40');
+  assert.equal(await page.locator('#start-time').inputValue(), '13:40');
+  await page.locator('#start-time').fill('');
+  assert.equal(await page.locator('#start-time').evaluate(el => el.checkValidity()), false);
+  await tool('contextual-help').locator('summary').press('Enter');
+  assert.equal(await tool('contextual-help').locator('details p').isVisible(), true);
+  await tool('contextual-help').locator('summary').press('Space');
+  assert.equal(await tool('contextual-help').locator('details p').isVisible(), false);
+  await tool('chart').locator('summary').press('Enter');
+  assert.deepEqual(await tool('chart').locator('tbody td').allTextContents(), ['24', '12']);
+  await tool('chart').locator('summary').press('Enter');
   assert.equal(await page.locator('#occurrence option').count(), 3);
   assert.equal(await page.locator('#occurrence').evaluate(el => el.checkValidity()), false);
   await page.locator('#occurrence').selectOption({ index: 2 });
@@ -74,6 +85,18 @@ try {
   await page.locator('#draft').fill('Uncommitted');
   await save('discard');
   assert.equal(await page.locator('#draft').inputValue(), 'Retain draft for Service unavailable');
+  await page.locator('#draft').fill('Another revision');
+  await page.locator('#connection').selectOption('Newer revision');
+  await save('save');
+  await page.evaluate(() => {
+    window.recoveryActions = [];
+    document.addEventListener('sk:product:action', e => {
+      if (e.detail.tool === 'save-bar') window.recoveryActions.push(e.detail.action);
+    });
+  });
+  await save('latest');
+  assert.equal(await page.locator('#draft').inputValue(), 'Review the revised plan on 16 July.');
+  assert.deepEqual(await page.evaluate(() => window.recoveryActions), ['latest'], 'One recovery command per user action');
   await page.locator('#document-body').fill('Do not lose this');
   await tool('open-documents').getByRole('button', { name: 'Launch plan', exact: true }).click();
   await tool('open-documents').getByRole('button', { name: 'Meeting notes (unsaved)', exact: true }).click();
@@ -107,10 +130,14 @@ try {
   await ai('reject');
   await tool('ai-review').locator('[data-fail]').check();
   await ai('generate');
+  await page.locator('#note-source').focus();
   await tool('ai-review').getByText(/Incomplete response/).first().waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'note-source', 'A delayed interruption leaves the user in their current field');
   assert.equal(await action('ai-review', 'approve').isDisabled(), true);
   await ai('generate');
+  await page.locator('#note-source').focus();
   await tool('ai-review').locator('[data-action=approve]:enabled').waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'note-source', 'An arriving proposal must not redirect typing');
   await page.locator('#proposal').fill('Human reviewed.');
   assert.equal(await published.textContent(), original);
   await ai('approve');
@@ -144,6 +171,12 @@ try {
   await click('command-history', 'clear');
   await action('shortcuts', 'next').press('Alt+j');
   assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Design');
+  await click('shortcuts', 'shortcuts');
+  await action('shortcuts', 'next').press('Alt+j');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.action), 'next');
+  await click('shortcuts', 'shortcuts');
+  await action('shortcuts', 'next').press('Alt+j');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Research');
   await action('reorder-list', 'down').press('Enter');
   assert.equal(await tool('reorder-list').locator('li span').first().textContent(), 'Publish');
   assert.match(await feedback('reorder-list'), /position 2/);
@@ -170,6 +203,17 @@ try {
   assert.deepEqual(await page.evaluate(() => window.observed), { tool: 'sensitive-value', action: 'reveal' });
   assert.equal(await page.locator('#private-reference').getAttribute('type'), 'password');
   await page.setViewportSize({ width: 320, height: 860 });
+  for (const dir of ['ltr', 'rtl']) {
+    await page.evaluate(dir => document.documentElement.dir = dir, dir);
+    const bars = await tool('chart').locator('meter').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect()));
+    assert.equal(bars[0].x, bars[1].x, dir + ' chart bar origins');
+    assert.equal(bars[0].width, bars[1].width, dir + ' chart meter scales');
+    for (const id of ['notification-center', 'audit-log', 'comment-thread']) {
+      const padding = await tool(id).locator('ol').evaluate(list => parseFloat(getComputedStyle(list).paddingInlineStart));
+      assert.ok(padding >= 32, id + ' needs space for numbered markers inside the border');
+    }
+  }
+  await page.evaluate(() => document.documentElement.dir = 'ltr');
   assert.ok(await page.getByRole('link', { name: 'Sekura design system home', exact: true }).isVisible());
   await tool('overflow-actions').locator('summary').click();
   await action('overflow-actions', 'print').press('Escape');
@@ -185,6 +229,40 @@ try {
   await page.reload();
   await tool('background-jobs').locator('[data-download]').waitFor();
   assert.equal(await feedback('notification-center'), '1 unread.');
+  await go('workbench');
+  const state = page.locator('#bench-state');
+  const row = page.locator('[data-sk-size-row="md"]');
+  await state.selectOption('busy');
+  assert.equal(await row.locator(':enabled').count(), 0, 'Busy preview locks steppers and fields');
+  await state.selectOption('invalid');
+  assert.equal(await row.locator('[aria-invalid=true]').count(), 3);
+  assert.equal(await row.locator('[aria-describedby="bench-md-help"]').count(), 3);
+  await page.waitForFunction(() => {
+    const row = document.querySelector('[data-sk-size-row="md"]');
+    const borders = [...row.querySelectorAll(':scope > :is(input, select, .sk-input-group)')].map(el => getComputedStyle(el).borderTopColor);
+    return borders.length === 3 && new Set(borders).size === 1;
+  });
+  await state.selectOption('rest');
+  await row.locator('input').first().fill('Production review');
+  await row.locator('[data-sk-bench-button]').click();
+  assert.match(await page.locator('#bench-md-help').textContent(), /Production review/);
+  const filters = page.locator('[data-sk-alignment-filters]');
+  const visible = page.locator('[data-bench-runs] tr:visible');
+  await page.locator('#bench-run-query').fill('Production');
+  await filters.locator('[type=submit]').click();
+  assert.equal(await visible.count(), 1);
+  assert.match(await visible.textContent(), /run-002/);
+  await page.locator('#bench-run-from').fill('2026-07-16');
+  await filters.locator('[type=submit]').click();
+  assert.equal(await visible.count(), 0);
+  await filters.locator('[type=reset]').click();
+  assert.equal(await visible.count(), 3);
+  const compare = page.locator('[data-sk-alignment-compare] [type=submit]');
+  await compare.click();
+  assert.match(await page.locator('[data-sk-alignment-compare-state]').textContent(), /\+7/);
+  await page.locator('#bench-candidate').fill('run-001');
+  await compare.click();
+  assert.match(await page.locator('[data-sk-alignment-compare-state]').textContent(), /later/);
   await go('example-detail');
   await page.goto(base + 'example-detail.html?project=accessibility');
   assert.equal(await page.locator('.docs-product-open li').count(), 2);

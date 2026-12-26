@@ -27,7 +27,11 @@ explains it with live demos, a full colour guide and worked examples.
 
 ## Integration and migration
 
-**Sekura 3.3.0** adds an [interactive grid](src/site/grid-tools.ts),
+**Sekura 3.3.1** fixes layout, contrast, keyboard focus and example actions.
+The [example audit](SYSTEM-REVIEW-3.3.1.md) describes the coverage and remaining
+manual checks. The patch also adds an MCP upgrade path from 3.3.0.
+
+**Sekura 3.3.0** introduced an [interactive grid](src/site/grid-tools.ts),
 [product workflows](src/site/workflows.ts), responsive project examples and
 machine-readable design guidance. The [review checklist](SYSTEM-REVIEW-3.3.0.md)
 maps changes to the screens and checks that exercise them. Node 26 remains the
@@ -43,9 +47,9 @@ API maturity, native framework support, design-kit coverage and verification.
 The Form integration lab demonstrates draft retention and revision comparison
 after a conflict or uncertain save acknowledgment.
 
-The [migration plan](MIGRATION.md) covers v2 through v3.2, matching asset
+The [migration plan](MIGRATION.md) covers v2 through v3.3.0, matching asset
 rollout and rollback. Public-name checks cover the recorded 2.1.0, 3.0.0,
-3.1.0 and 3.2.3 baselines. Use the [design handoff](DESIGN-HANDOFF.md)
+3.1.0, 3.2.3 and 3.3.0 baselines. Use the [design handoff](DESIGN-HANDOFF.md)
 for new design files and application acceptance.
 
 Existing applications also need the [example-identity cleanup](./MIGRATION.md#remove-inherited-example-identity):
@@ -197,7 +201,7 @@ table:
 
 [mcp_servers.sekura-design]
 command = "docker"
-args = ["run", "-i", "--rm", "-e", "SEKURA_MCP_TRANSPORT=stdio", "sekura-design-mcp:3.3.0"]
+args = ["run", "-i", "--rm", "-e", "SEKURA_MCP_TRANSPORT=stdio", "sekura-design-mcp:3.3.1"]
 
 # The first call builds a 5,900-line overview, so allow a little headroom.
 startup_timeout_sec = 30
@@ -216,7 +220,7 @@ Recent Codex versions can add it for you:
 
 ```bash
 codex mcp add sekura-design -- docker run -i --rm \
-  -e SEKURA_MCP_TRANSPORT=stdio sekura-design-mcp:3.3.0
+  -e SEKURA_MCP_TRANSPORT=stdio sekura-design-mcp:3.3.1
 
 codex mcp list          # confirm it registered
 ```
@@ -251,7 +255,7 @@ to start, but these help:
     "sekura-design": {
       "command": "docker",
       "args": ["run", "-i", "--rm", "-e", "SEKURA_MCP_TRANSPORT=stdio",
-               "sekura-design-mcp:3.3.0"]
+               "sekura-design-mcp:3.3.1"]
     }
   }
 }
@@ -282,7 +286,7 @@ to start, but these help:
 | `list_components` | The catalogue, filterable by category and maturity. |
 | `get_component` | Full spec: anatomy, variants, sizes, states, props, tokens, dark-mode behaviour, complete accessibility contract, do/don't. |
 | `get_behavior` | Runtime declarations, events, initialization, cleanup and application ownership. |
-| `get_migration_guide` | Upgrade paths from v2 and v3.0, behavior changes, source-specific compatibility baselines and the optional v2 geometry bridge. |
+| `get_migration_guide` | Upgrade paths from v2 through v3.3.0, behavior changes, source-specific compatibility baselines and the optional v2 geometry bridge. |
 | `get_component_code` | Paste-ready code in `html`, `css`, `react`, `vue`, `svelte`, `angular`, `blazor` or `web-component`. |
 | `get_layout` | A complete page blueprint with markup and CSS. |
 | `get_pattern` | A recurring UX problem, its solution, and the anti-patterns. |
@@ -411,6 +415,8 @@ non-zero, so a change that breaks a promise cannot merge green:
 | `test:reliability:inputs` | Locale drafts, shared date validation, keyboard suggestions, nested cleanup and focused toast queue |
 | `test:reliability:product` | Storage failure, filtered contents, dedicated Workspace and component preview behavior |
 | `test:choices` | Single and multiple ID submission, wrapping chips, keyboard navigation, short screens and touch targets |
+| `test:component-visual`, `test:preview-links` | All component pages, theme and density combinations, inline preview links and control references |
+| `test:component-actions`, `test:component-previews` | Live actions, downloads, history, validation, focus and recovery |
 | `test:projects` | Project assignments, live filters, history, saved views and bulk actions |
 | `test:reliability:form` | Conflict comparison, uncertain save outcomes and explicit recovery without draft loss |
 | `test:consumers` | Packed ESM/CJS, strict declarations, real Angular SSR/hydration and Blazor Server cleanup |
@@ -430,7 +436,7 @@ non-zero, so a change that breaks a promise cannot merge green:
 
 **`release.yml`** runs on a `v*` tag and publishes artifacts.
 
-The 3.3.0 source patch already sets the release version. Commit and push the
+The 3.3.1 source patch already sets the release version. Commit and push the
 reviewed source on `main` first. When ready to publish that committed version,
 tag it without running another version bump:
 
@@ -460,7 +466,7 @@ Stable releases also publish a multi-arch image to GHCR, tagged `1.2.3`, `1.2`,
 `latest`. After publishing the release:
 
 ```bash
-docker run -d -p 8080:8080 ghcr.io/mictsi/sekuradesignmcp:3.3.0
+docker run -d -p 8080:8080 ghcr.io/mictsi/sekuradesignmcp:3.3.1
 ```
 
 Releases package the documentation as a downloadable archive and serve it in the
@@ -468,7 +474,7 @@ container. The release workflow does not deploy to GitHub Pages.
 
 For an existing release whose tagged workflow still contains the removed Pages
 job, start **Actions → Release → Run workflow**, select **main**, and enter the
-existing tag (for example `v3.3.0`). This uses the current workflow while resolving
+existing tag (for example `v3.3.1`). This uses the current workflow while resolving
 and verifying the original tagged source. Re-running the old tag-triggered run
 uses its original workflow and retains the blocked Pages job.
 
@@ -581,7 +587,7 @@ so the host toolchain is never involved:
 ./run.sh build --image      # or plain: docker build -t sekura-design-mcp .
 ```
 
-The source-build path is self-contained. For 3.3.0, local checks cover the
+The source-build path is self-contained. For 3.3.1, local checks cover the
 Docker/release policy and the HTTP readiness contract; an actual image build,
 container probe and live workflow run remain release acceptance steps.
 
@@ -661,7 +667,7 @@ location /design-system/ {
 docker run -d -p 127.0.0.1:8080:8080 \
   -e SEKURA_BASE_PATH=/design-system \
   -e SEKURA_EXTERNAL_URL=https://example.com/design-system \
-  sekura-design-mcp:3.3.0
+  sekura-design-mcp:3.3.1
 ```
 
 **If the proxy strips the prefix**, the app still listens at the root but has no
@@ -677,7 +683,7 @@ location /design-system/ {
 ```bash
 docker run -d -p 8080:8080 \
   -e SEKURA_EXTERNAL_URL=https://example.com/design-system \
-  sekura-design-mcp:3.3.0
+  sekura-design-mcp:3.3.1
 ```
 
 **With Traefik or ingress-nginx**, pin `SEKURA_EXTERNAL_URL` when the public URL
@@ -853,9 +859,9 @@ Run `npm run test:integration` for structured MCP contracts and `npm run test:re
 - `get_component({ id })` returns the complete specification as text and structured data. `sekura://components` contains all 103 stable components.
 - `get_component_code({ id, framework })` includes CSS dependencies, primary controller, all runtime factories, automatic selectors, manual-only APIs, events and application responsibilities.
 - `get_behavior({ id })` accepts a component ID or any public behavior export name. It returns generated TypeScript declarations with supporting types, initialization and cleanup instructions. Omit `id` for the complete API catalogue; `sekura://behaviors` exposes the same catalogue as a resource.
-- `get_migration_guide({ componentId, fromVersion })` returns the complete canonical plan and source-specific steps. `fromVersion` accepts `2.x`, `3.0.0`, `3.0.x`, `3.1.0`, `3.1.x`, `3.2.0`, `3.2.x` or `3.2.3`. Omitting it preserves the complete legacy response. Public-name baselines cover v2.1, v3.0.0, v3.1.0 and v3.2.3. The legacy `sekura://migration/v2-to-v3` resource remains available alongside `sekura://migration/v3.3`, `sekura://migration/v3.2-to-v3.3`, `sekura://migration/v3.2`, `sekura://migration/v3.1-to-v3.2` and `sekura://migration/v3.0-to-v3.2`. Older v3.1 URIs remain aliases.
+- `get_migration_guide({ componentId, fromVersion })` returns the complete canonical plan and source-specific steps. `fromVersion` accepts `2.x`, `3.0.0`, `3.0.x`, `3.1.0`, `3.1.x`, `3.2.0`, `3.2.x`, `3.2.3` or `3.3.0`. Omitting it preserves the complete legacy response. Public-name baselines cover v2.1, v3.0.0, v3.1.0, v3.2.3 and v3.3.0. The legacy `sekura://migration/v2-to-v3` resource remains available alongside `sekura://migration/from/v3.3.0`, `sekura://migration/v3.3`, `sekura://migration/v3.2-to-v3.3`, `sekura://migration/v3.2`, `sekura://migration/v3.1-to-v3.2` and `sekura://migration/v3.0-to-v3.2`. Older v3.1 URIs remain aliases.
 - `search` supports `behavior` and `migration` kinds as well as the existing design records.
 
 The build embeds declarations and migration content in `dist/data/mcp-reference.json`, so stdio and HTTP installations work without source files or the original working directory. Rebuild after changing behavior APIs or migration documentation. `npm run test:mcp` checks all component specifications, every recipe format, public APIs and resources through an MCP client.
 
-Dependency policy: use the latest stable package releases and Node 26 LTS exclusively. See [the release dependency record](./DEPENDENCIES.md) for verified versions and source links. Angular packages validate templates, wrapper code and an actual server-render/hydration fixture; a consuming Angular application must use its own supported Angular/TypeScript toolchain. These checks are not a complete `ngc` application build. The package version is `3.3.0`; component maturity does not mean the manual acceptance record is complete.
+Dependency policy: use the latest stable package releases and Node 26 LTS exclusively. See [the release dependency record](./DEPENDENCIES.md) for verified versions and source links. Angular packages validate templates, wrapper code and an actual server-render/hydration fixture; a consuming Angular application must use its own supported Angular/TypeScript toolchain. These checks are not a complete `ngc` application build. The package version is `3.3.1`; component maturity does not mean the manual acceptance record is complete.

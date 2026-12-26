@@ -92,7 +92,8 @@ export const runtimeContracts: Record<string, RuntimeContract> = {
   dialog: entry(['createDialog'], ['[data-sk-dialog]']),
   drawer: entry(['createDrawer'], ['[data-sk-drawer]'], ['Modal drawers make the background inert; docked drawers preserve normal page interaction. Destroy restores owned state.']),
   popover: entry(['createPopover'], ['[data-sk-popover-trigger]']),
-  tooltip: entry(['createTooltip'], ['[data-sk-tooltip-target]', '[data-sk-tooltip]']),
+  tooltip: entry(['createTooltip', 'enhance'], ['[data-sk-tooltip-target]', '[data-sk-tooltip]'], ['Copy triggers opt in with data-sk-copy-text and point aria-controls at selectable text.']),
+  checkbox: entry(['createSelection'], ['[data-sk-selection]'], ['Single checkboxes are native. For a group use data-sk-select-all on the parent checkbox and data-sk-select-row on each choice. The parent reflects a mixed selection.']),
   table: entry(['createSelection', 'installTableSort'], ['[data-sk-selection]', '[data-sk-sort-table]'], ['Shift-click or Shift-Space selects a range of enabled visible rows. Local sorting uses data-sk-sort buttons and optional data-sk-sort-value on cells. Keep server sorting and pagination application-owned.']),
   switch: entry(['createAsyncSwitch'], [], ['Native checkbox/switch form state works without a controller. Persisted changes require an explicit onToggle callback.'], ['createAsyncSwitch']),
   toast: entry(['createToaster'], [], ['Create the toaster on the named live region and call show(). The application owns action outcomes.'], ['createToaster']),
@@ -103,6 +104,9 @@ export const runtimeContracts: Record<string, RuntimeContract> = {
   'content-header': entry([], [], ['Native context/actions composition; sticky offset and scroll padding must account for fixed application bars.']),
 };
 
+runtimeContracts.checkbox!.requirements = [
+  { controller: 'createSelection', when: { attribute: 'data-sk-selection' }, description: 'The optional checkbox group keeps the select-all state synchronized with enabled visible choices.' },
+];
 runtimeContracts.table!.requirements = [
   { controller: 'createSelection', when: { attribute: 'data-sk-selection' }, description: 'The selection wrapper coordinates visible checkboxes and the linked bulk bar.' },
   { controller: 'installTableSort', when: { attribute: 'data-sk-sort-table' }, description: 'Local sort uses the data-sk-sort-table owner and data-sk-sort header buttons.' },

@@ -83,19 +83,29 @@ export const layoutComponents: ComponentSpec[] = [
     donts: ['Do not use more than one <main>.', 'Do not let the page scroll horizontally at 320px.', 'Do not nest landmarks of the same type.'],
     html: `<!-- data-sk-theme is set by the theme script before first paint to avoid a flash -->
 <html lang="en" data-sk-theme="dark" data-sk-density="comfortable">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Projects</title></head>
 <body class="sk-app-shell">
   <a class="sk-skip-link" href="#main">Skip to main content</a>
 
-  <header class="sk-top-bar sk-top-bar--sticky sk-app-shell__header"> ... </header>
+  <header class="sk-top-bar sk-top-bar--sticky sk-app-shell__header"><a class="sk-link" href="example-dashboard.html">Dashboard</a></header>
 
   <div class="sk-app-shell__body">
-    <nav class="sk-side-nav sk-app-shell__nav" aria-label="Primary"> ... </nav>
+    <nav class="sk-side-nav sk-app-shell__nav" aria-label="Primary">
+      <a class="sk-side-nav__item" href="example-list.html" aria-current="page">Projects</a>
+      <a class="sk-side-nav__item" href="example-settings.html">Settings</a>
+    </nav>
 
     <main class="sk-app-shell__main" id="main" tabindex="-1">
-      <div class="sk-app-shell__content"> ... </div>
+      <div class="sk-app-shell__content">
+        <h1>Projects</h1>
+        <a class="sk-link" href="example-detail.html?project=website">Website redesign</a>
+      </div>
     </main>
 
-    <aside class="sk-drawer sk-drawer--inline sk-app-shell__detail" aria-labelledby="detail-title"> ... </aside>
+    <aside class="sk-drawer sk-drawer--inline sk-app-shell__detail" aria-labelledby="detail-title">
+      <h2 id="detail-title">Details</h2>
+      <p>Website redesign is due on 18 March.</p>
+    </aside>
   </div>
 
   <div class="sk-toast-region" role="status" aria-live="polite" aria-label="Notifications"></div>
@@ -235,7 +245,12 @@ export const layoutComponents: ComponentSpec[] = [
     dos: ['One h1 per page.', 'Keep the title, breadcrumb leaf and document title consistent.', 'Limit to one primary action.'],
     donts: ['Do not use more than one h1.', 'Do not put a paragraph of prose in the header.', 'Do not stack more than three actions; overflow into a menu.'],
     html: `<header class="sk-page-header sk-page-header--detail">
-  <nav class="sk-breadcrumbs" aria-label="Breadcrumb"> ... </nav>
+  <nav class="sk-breadcrumbs" aria-label="Breadcrumb">
+    <ol class="sk-breadcrumbs__list">
+      <li class="sk-breadcrumbs__item"><a class="sk-link" href="example-list.html">Projects</a></li>
+      <li class="sk-breadcrumbs__item"><span aria-current="page">Website redesign</span></li>
+    </ol>
+  </nav>
 
   <div class="sk-page-header__main">
     <div class="sk-page-header__titles">
@@ -247,16 +262,21 @@ export const layoutComponents: ComponentSpec[] = [
           <span class="sk-status__label">Applied</span>
         </span>
       </div>
-      <p class="sk-page-header__description">128 records across 3 record sets.</p>
+      <p class="sk-page-header__description">Track tasks for the new website.</p>
     </div>
 
     <div class="sk-page-header__actions">
-      <button type="button" class="sk-button sk-button--secondary">Export</button>
-      <button type="button" class="sk-button sk-button--primary">Add task</button>
+      <a class="sk-button sk-button--secondary" href="example-list.html">All projects</a>
+      <a class="sk-button sk-button--primary" href="example-form.html?project=website">Edit project</a>
     </div>
   </div>
 
-  <nav class="sk-tabs sk-tabs--routed" aria-label="Project views"> ... </nav>
+  <nav class="sk-tabs sk-tabs--routed" aria-label="Project views">
+    <div class="sk-tabs__list">
+      <a class="sk-tabs__tab" href="example-detail.html?project=website#panel-details" aria-current="page">Details</a>
+      <a class="sk-tabs__tab" href="example-detail.html?project=website#panel-tasks">Tasks</a>
+    </div>
+  </nav>
 </header>`,
     css: `.sk-page-header {
   display: flex;
@@ -402,19 +422,26 @@ export const layoutComponents: ComponentSpec[] = [
       'Use the semantic element (ul, ol, dl) as the Stack when the content is a list.',
     ],
     donts: ['Do not add margins to Stack children.', 'Do not use a Stack for two-dimensional layout.', 'Do not use order or row-reverse to change visual sequence.'],
-    html: `<div class="sk-stack sk-stack--gap-24">
-  <div class="sk-field"> ... </div>
-  <div class="sk-field"> ... </div>
-  <div class="sk-cluster">
-    <button type="button" class="sk-button sk-button--primary">Save</button>
-    <button type="button" class="sk-button sk-button--secondary">Cancel</button>
+    html: `<form id="stack-project" class="sk-stack sk-stack--gap-24">
+  <div class="sk-field">
+    <label class="sk-field__label" for="stack-name">Project name</label>
+    <input class="sk-input" id="stack-name" name="name" value="Website redesign" required />
   </div>
-</div>
+  <div class="sk-field">
+    <label class="sk-field__label" for="stack-owner">Owner</label>
+    <input class="sk-input" id="stack-owner" name="owner" value="Ana Silva" required />
+  </div>
+  <div class="sk-cluster">
+    <button type="submit" class="sk-button sk-button--primary">Save</button>
+    <button type="reset" class="sk-button sk-button--secondary">Cancel</button>
+  </div>
+  <p id="stack-result" role="status">Edits stay in this example.</p>
+</form>
 
-<!-- Divided settings list -->
-<ul class="sk-stack sk-stack--divided sk-stack--gap-0">
-  <li class="sk-switch"> ... </li>
-  <li class="sk-switch"> ... </li>
+<!-- Divided project links -->
+<ul class="sk-stack sk-stack--divided sk-stack--gap-8">
+  <li><a class="sk-link" href="example-detail.html?project=website">Project details</a></li>
+  <li><a class="sk-link" href="example-list.html">All projects</a></li>
 </ul>`,
     css: `.sk-stack {
   display: flex;
@@ -517,22 +544,28 @@ export const layoutComponents: ComponentSpec[] = [
     ],
     html: `<div class="sk-cluster">
   <span class="sk-badge sk-badge--neutral">Production</span>
-  <span class="sk-badge sk-badge--warning">Beta</span>
+  <span class="sk-badge sk-badge--warning">Review due</span>
   <span class="sk-badge sk-badge--neutral">eu-west-1</span>
 </div>
 
-<!-- Footer: cancel and save pushed to the end, wrapping cleanly on narrow screens -->
-<div class="sk-cluster sk-cluster--end sk-cluster--gap-8">
-  <button type="button" class="sk-button sk-button--secondary">Cancel</button>
-  <button type="submit" class="sk-button sk-button--primary">Save changes</button>
-</div>
+<!-- Footer actions wrap at the end of the form. -->
+<form class="sk-stack sk-stack--gap-12" action="example-list.html" method="get">
+  <div class="sk-field">
+    <label for="cluster-project" class="sk-field__label">Project name</label>
+    <input class="sk-input" id="cluster-project" name="q" type="search" placeholder="Website redesign" />
+  </div>
+  <div class="sk-cluster sk-cluster--end sk-cluster--gap-8">
+    <button type="reset" class="sk-button sk-button--secondary">Reset</button>
+    <button type="submit" class="sk-button sk-button--primary">Find projects</button>
+  </div>
+</form>
 
 <!-- Title left, actions right, stacking when there is not room for both -->
 <div class="sk-cluster sk-cluster--between sk-cluster--gap-16">
-  <h2 class="sk-cluster__grow">Records</h2>
+  <h2 class="sk-cluster__grow">Website redesign</h2>
   <div class="sk-cluster sk-cluster--gap-8">
-    <button type="button" class="sk-button sk-button--secondary sk-button--sm">Filter</button>
-    <button type="button" class="sk-button sk-button--primary sk-button--sm">Add task</button>
+    <a class="sk-button sk-button--secondary sk-button--sm" href="example-list.html#project-q">Filters</a>
+    <a class="sk-button sk-button--primary sk-button--sm" href="example-detail.html?project=website#panel-tasks">View tasks</a>
   </div>
 </div>`,
     css: `.sk-cluster {
@@ -635,13 +668,25 @@ export const layoutComponents: ComponentSpec[] = [
       'Keep DOM order equal to reading order.',
     ],
     donts: ['Do not set a fixed width on the sidebar.', 'Do not use `order` to swap columns visually.', 'Do not add a media query — this pattern does not need one.'],
-    html: `<div class="sk-sidebar-layout">
-  <aside class="sk-sidebar-layout__sidebar" aria-label="Filters">
-    <div class="sk-stack sk-stack--gap-16"> ... </div>
+    html: `<div class="sk-sidebar-layout sk-sidebar-layout--narrow">
+  <aside class="sk-sidebar-layout__sidebar" aria-label="Project links">
+    <div class="sk-stack sk-stack--gap-16">
+      <a class="sk-link" href="example-list.html">All projects</a>
+      <a class="sk-link" href="example-detail.html?project=website">Website redesign</a>
+    </div>
   </aside>
 
   <div class="sk-sidebar-layout__content">
-    <div class="sk-table"> ... </div>
+    <div class="sk-table" tabindex="0" role="region" aria-label="Project milestones">
+      <table>
+        <caption>Website redesign</caption>
+        <thead><tr><th scope="col">Milestone</th><th scope="col">Owner</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Design review</th><td>Ana Silva</td></tr>
+          <tr><th scope="row">Launch</th><td>Kim Lee</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>`,
     css: `/* This is the whole responsive mechanism, and it uses no media query:
@@ -749,16 +794,16 @@ export const layoutComponents: ComponentSpec[] = [
       'Do not hard-code column counts without a single-column fallback.',
     ],
     html: `<ul class="sk-grid sk-grid--min-18">
-  <li><article class="sk-card"> ... </article></li>
-  <li><article class="sk-card"> ... </article></li>
-  <li><article class="sk-card"> ... </article></li>
+  <li><article class="sk-card"><div class="sk-card__body">Open tasks <strong>12</strong></div></article></li>
+  <li><article class="sk-card"><div class="sk-card__body">In review <strong>4</strong></div></article></li>
+  <li><article class="sk-card"><div class="sk-card__body">Completed <strong>18</strong></div></article></li>
 </ul>
 
 <!-- Two-column form that collapses to one below md -->
 <div class="sk-grid sk-grid--cols-2 sk-grid--gap-24">
-  <div class="sk-field"> ... </div>
-  <div class="sk-field"> ... </div>
-  <div class="sk-field sk-grid__span-full"> ... </div>
+  <div class="sk-field"><label class="sk-field__label" for="grid-name">Task</label><input id="grid-name" class="sk-input" value="Check navigation" /></div>
+  <div class="sk-field"><label class="sk-field__label" for="grid-owner">Owner</label><input id="grid-owner" class="sk-input" value="Ana Silva" /></div>
+  <div class="sk-field sk-grid__span-full"><label class="sk-field__label" for="grid-description">Description</label><textarea class="sk-textarea" id="grid-description">Review the mobile menu and keyboard shortcuts.</textarea></div>
 </div>`,
     css: `.sk-grid {
   display: grid;

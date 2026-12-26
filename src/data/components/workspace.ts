@@ -60,7 +60,7 @@ export const workspaceComponents: ComponentSpec[] = [
     sizes: [{ name: 'Compact', className: '', height: 'layout-content-header-height', typeStyle: 'body-sm', description: 'Minimum height, grows with wrapped content and text enlargement.' }],
     props: [{ name: 'stickyOffset', type: 'CSS length', default: '0px', description: 'Set --sk-layout-content-header-offset and matching scroll-padding-block-start on the scroller so focused content remains visible.' }],
     html: `<header class="sk-content-header">
-  <nav class="sk-breadcrumbs sk-content-header__context" aria-label="Content location"><ol class="sk-breadcrumbs__list"><li class="sk-breadcrumbs__item"><a class="sk-link" href="example-workspace.html">Handbook</a></li><li class="sk-breadcrumbs__item"><span aria-current="page">Working together</span></li></ol></nav>
+  <nav class="sk-breadcrumbs sk-content-header__context" aria-label="Content location"><ol class="sk-breadcrumbs__list"><li class="sk-breadcrumbs__item"><a class="sk-link" href="example-workspace.html#page=handbook">Handbook</a></li><li class="sk-breadcrumbs__item"><span aria-current="page">Working together</span></li></ol></nav>
   <div class="sk-content-header__actions"><a class="sk-button sk-button--secondary sk-button--sm" href="example-workspace.html">Open document example</a></div>
 </header>`,
     css: `.sk-content-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sk-space-8) var(--sk-space-16); min-block-size: var(--sk-layout-content-header-height); padding: var(--sk-control-padding-block) var(--sk-space-24); border-block-end: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle); background: var(--sk-color-surface-base); min-inline-size: 0; }

@@ -1,6 +1,6 @@
-# Sekura 3.3.0 design handoff
+# Sekura 3.3.1 design handoff
 
-Use this guide with the matching 3.3.0 web assets, component manifest and generated
+Use this guide with the matching 3.3.1 web assets, component manifest and generated
 Figma starter. Record the package version in the design file before reviewing or
 sharing changes. This release has 103 web components, 13 native React exports and
 13 Figma component sets.

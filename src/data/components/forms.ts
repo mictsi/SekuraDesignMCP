@@ -99,19 +99,21 @@ export const formComponents: ComponentSpec[] = [
     <span class="sk-field__optional">Optional</span>
   </label>
   <p class="sk-field__hint" id="reminder-hint">Days before the due date to send a reminder. Between 1 and 30.</p>
-  <input class="sk-input" id="reminder" name="reminder" type="number" inputmode="numeric"
+  <input class="sk-input" id="reminder" name="reminder" type="number" inputmode="numeric" min="1" max="30" step="1"
          aria-describedby="reminder-hint" />
+  <p class="sk-field__error" id="reminder-error" aria-live="polite" hidden>Enter a whole number from 1 to 30.</p>
 </div>
 
 <!-- Invalid: error id appended to aria-describedby, aria-invalid set -->
 <div class="sk-field" data-invalid>
   <label class="sk-field__label" for="hostname">Hostname</label>
-  <p class="sk-field__hint" id="hostname-hint">Lowercase letters, digits and hyphens.</p>
-  <input class="sk-input" id="hostname" name="hostname" type="text"
+  <p class="sk-field__hint" id="hostname-hint">Use lowercase letters, digits and internal hyphens.</p>
+  <input class="sk-input" id="hostname" name="hostname" type="text" required
+         value="Web-01" pattern="[a-z0-9]+(?:-+[a-z0-9]+)*" maxlength="63"
          aria-invalid="true" aria-describedby="hostname-hint hostname-error" />
-  <p class="sk-field__error" id="hostname-error">
+  <p class="sk-field__error" id="hostname-error" aria-live="polite">
     <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-warning" /></svg>
-    Remove the uppercase letters. Hostnames must be lowercase.
+    Enter a lowercase hostname such as web-01.
   </p>
 </div>
 
@@ -158,7 +160,8 @@ export const formComponents: ComponentSpec[] = [
 .sk-field-row__actions > * { justify-self: start; }
 /* One control-track cell owns the whole action group. Flex aligns button boxes
    and centres text links, while wrapping safely within the available column. */
-.sk-field-row__actions > .sk-field-row__action-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sk-space-8); justify-self: stretch; }
+.sk-field-row__action-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sk-space-8); min-inline-size: 0; }
+.sk-field-row__actions > .sk-field-row__action-group { justify-self: stretch; }
 .sk-field-row__action-group > button { flex: 0 1 auto; align-self: stretch; }
 .sk-field-row > .sk-field > .sk-field__support { grid-row: 4; }
 .sk-field__support { display: flex; flex-direction: column; gap: var(--sk-space-6); min-inline-size: 0; }
@@ -216,12 +219,12 @@ export const formComponents: ComponentSpec[] = [
   font-variant-numeric: tabular-nums;
 }
 
-.sk-field[data-invalid] .sk-input,
+.sk-field[data-invalid] .sk-input:not(.sk-input-group > *, .sk-combobox__field > *),
+.sk-field[data-invalid] .sk-input-group,
+.sk-field[data-invalid] .sk-combobox__field,
 .sk-field[data-invalid] .sk-select,
 .sk-field[data-invalid] .sk-textarea {
   border-color: var(--sk-color-field-border-error);
-  /* A second inset ring so the invalid state survives forced-colours mode,
-     where our border colour is discarded. */
   box-shadow: inset 0 0 0 1px var(--sk-color-field-border-error);
 }
 
@@ -491,6 +494,14 @@ input.sk-input { line-height: normal; }
 }
 .sk-input-group > .sk-input:focus-visible { outline: none; }
 
+/* Preserve the focus outline while marking the visible field boundary.
+   Adorned and multi-select fields draw that boundary on the wrapper. */
+.sk-input[aria-invalid="true"]:not(.sk-input-group > *, .sk-combobox__field > *),
+.sk-input-group:has(> .sk-input[aria-invalid="true"]) {
+  border-color: var(--sk-color-field-border-error);
+  box-shadow: inset 0 0 0 1px var(--sk-color-field-border-error);
+}
+
 .sk-input-group__prefix,
 .sk-input-group__suffix {
   flex: 0 0 auto;
@@ -529,6 +540,13 @@ input.sk-input { line-height: normal; }
 .sk-input-group__action[aria-pressed="true"] { background-color: var(--sk-color-surface-selected); color: var(--sk-color-text-brand); border-inline-start-color: currentColor; }
 .sk-input-group__action:focus-visible { outline: var(--sk-focus-ring-width) solid var(--sk-color-focus-ring); outline-offset: -3px; }
 .sk-input-group__action > svg { fill: currentColor; }
+@media (pointer: coarse) {
+  .sk-input-group__action {
+    min-inline-size: var(--sk-layout-touch-target);
+    min-block-size: var(--sk-layout-touch-target);
+    margin-block: calc(-1 * var(--sk-border-width-hairline));
+  }
+}
 
 /* Native datalist indicators may appear only on hover. Paint a permanent,
    theme-aware affordance for datalists and editable comboboxes. Keep the native
@@ -658,6 +676,10 @@ input.sk-input { line-height: normal; }
   outline-offset: var(--sk-focus-ring-offset);
   border-color: var(--sk-color-border-interactive);
 }
+.sk-textarea[aria-invalid="true"]:not(:disabled) {
+  border-color: var(--sk-color-field-border-error);
+  box-shadow: inset 0 0 0 1px var(--sk-color-field-border-error);
+}
 .sk-textarea:disabled {
   background-color: var(--sk-color-field-bg-disabled);
   border-color: var(--sk-color-border-disabled);
@@ -784,16 +806,16 @@ input.sk-input { line-height: normal; }
       'Do not put interactive content in an option; it is text only.',
     ],
     html: `<div class="sk-field">
-  <label class="sk-field__label" for="rtype">Record type</label>
+  <label class="sk-field__label" for="rtype">DNS record type</label>
   <div class="sk-select-wrapper">
     <select class="sk-select" id="rtype" name="rtype">
-      <optgroup label="Address">
+      <optgroup label="IP addresses">
         <option value="A">A — IPv4 address</option>
         <option value="AAAA">AAAA — IPv6 address</option>
       </optgroup>
-      <optgroup label="Recurring">
+      <optgroup label="Zone administration">
         <option value="NS">NS — Name server</option>
-        <option value="weekly">Weekly — every Monday</option>
+        <option value="SOA">SOA — Start of authority</option>
       </optgroup>
     </select>
   </div>
@@ -848,10 +870,10 @@ input.sk-input { line-height: normal; }
   cursor: not-allowed;
 }
 .sk-select[data-placeholder] { color: var(--sk-color-text-placeholder); }
-.sk-select[aria-invalid="true"] { border-color: var(--sk-color-field-border-error); }
 
 .sk-select--quiet { border-color: transparent; background-color: transparent; }
 .sk-select--quiet:hover:not(:disabled) { background-color: var(--sk-color-surface-hover); border-color: var(--sk-color-border-subtle); }
+.sk-select[aria-invalid="true"]:not(:disabled) { border-color: var(--sk-color-field-border-error); }
 
 .sk-select--sm { --sk-control-size: var(--sk-control-height-sm); min-block-size: var(--sk-control-height-sm); font-size: var(--sk-font-size-body-sm); padding-inline: var(--sk-space-8) var(--sk-space-28); }
 .sk-select--lg { --sk-control-size: var(--sk-control-height-lg); min-block-size: var(--sk-control-height-lg); }
@@ -954,11 +976,18 @@ input.sk-input { line-height: normal; }
       'Do not apply a change immediately if the surrounding form has a Save button — mixed models confuse.',
       'Do not use a checkbox for a mutually exclusive choice.',
     ],
-    html: `<fieldset class="sk-fieldset">
+    html: `<fieldset class="sk-fieldset" data-sk-selection="notifications">
   <legend class="sk-fieldset__legend">Notifications</legend>
 
+  <!-- The selection controller derives the mixed state from the two choices. -->
   <label class="sk-checkbox">
-    <input type="checkbox" class="sk-checkbox__input" name="notify" value="deploy" checked />
+    <input type="checkbox" class="sk-checkbox__input" data-sk-select-all />
+    <span class="sk-checkbox__box" aria-hidden="true"></span>
+    <span class="sk-checkbox__content"><span class="sk-checkbox__label">All notifications</span></span>
+  </label>
+
+  <label class="sk-checkbox">
+    <input type="checkbox" class="sk-checkbox__input" name="notify" value="deploy" data-sk-select-row checked />
     <span class="sk-checkbox__box" aria-hidden="true"></span>
     <span class="sk-checkbox__content">
       <span class="sk-checkbox__label">Deployment results</span>
@@ -967,21 +996,13 @@ input.sk-input { line-height: normal; }
   </label>
 
   <label class="sk-checkbox">
-    <input type="checkbox" class="sk-checkbox__input" name="notify" value="drift" />
+    <input type="checkbox" class="sk-checkbox__input" name="notify" value="drift" data-sk-select-row />
     <span class="sk-checkbox__box" aria-hidden="true"></span>
     <span class="sk-checkbox__content">
       <span class="sk-checkbox__label">Configuration drift</span>
     </span>
   </label>
-</fieldset>
-
-<!-- Tri-state select-all -->
-<label class="sk-checkbox">
-  <input type="checkbox" class="sk-checkbox__input" id="select-all" />
-  <span class="sk-checkbox__box" aria-hidden="true"></span>
-  <span class="sk-checkbox__content"><span class="sk-visually-hidden">Select all rows</span></span>
-</label>
-<script>document.getElementById('select-all').indeterminate = true;</script>`,
+</fieldset>`,
     css: `.sk-checkbox {
   position: relative;
   display: flex;
@@ -1685,6 +1706,10 @@ input.sk-input { line-height: normal; }
 .sk-combobox--multi .sk-combobox__field:focus-within {
   outline: var(--sk-focus-ring-width) solid var(--sk-color-focus-ring);
   outline-offset: var(--sk-focus-ring-offset);
+}
+.sk-combobox--multi .sk-combobox__field:has(.sk-input[aria-invalid="true"]) {
+  border-color: var(--sk-color-field-border-error);
+  box-shadow: inset 0 0 0 1px var(--sk-color-field-border-error);
 }
 /* The input takes at least 6rem but shares the row with tokens, wrapping as needed. */
 .sk-combobox--multi .sk-input {
@@ -2391,12 +2416,20 @@ input.sk-search__input { line-height: normal; }
       'Do not use a fieldset purely for visual boxing.',
       'Do not apply display:flex directly to a fieldset in older browsers — wrap the contents in a div instead, since legacy engines mishandle it.',
     ],
-    html: `<fieldset class="sk-fieldset sk-fieldset--section" aria-describedby="net-desc">
-  <legend class="sk-fieldset__legend">Network settings</legend>
-  <p class="sk-fieldset__description" id="net-desc">Applies to every task in this project.</p>
+    html: `<fieldset class="sk-fieldset sk-fieldset--section" aria-describedby="defaults-desc">
+  <legend class="sk-fieldset__legend">Task defaults</legend>
+  <p class="sk-fieldset__description" id="defaults-desc">Applies to new tasks in this project.</p>
   <div class="sk-fieldset__body">
-    <div class="sk-field"> ... </div>
-    <div class="sk-field"> ... </div>
+    <div class="sk-field">
+      <label class="sk-field__label" for="default-priority">Priority</label>
+      <select class="sk-select" id="default-priority" name="priority">
+        <option>Low</option><option selected>Normal</option><option>High</option>
+      </select>
+    </div>
+    <div class="sk-field">
+      <label class="sk-field__label" for="default-reviewer">Reviewer</label>
+      <input class="sk-input" id="default-reviewer" name="reviewer" value="Kim Lee" />
+    </div>
   </div>
 </fieldset>`,
     css: `.sk-fieldset {
@@ -2606,6 +2639,12 @@ input.sk-search__input { line-height: normal; }
 .sk-number--grouped .sk-input { font-variant-numeric: tabular-nums; }
 
 .sk-number--sm .sk-number__step { inline-size: 1.5rem; min-block-size: 1.5rem; }
+@media (pointer: coarse) {
+  .sk-number .sk-number__step {
+    inline-size: var(--sk-layout-touch-target);
+    min-block-size: var(--sk-layout-touch-target);
+  }
+}
 
 @media (forced-colors: active) {
   .sk-number__steppers { border-inline-start-color: CanvasText; }
@@ -2745,6 +2784,8 @@ input.sk-search__input { line-height: normal; }
 
 .sk-tag-input__token {
   display: inline-flex;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: var(--sk-space-4);
   padding-block: var(--sk-space-2);
@@ -2764,6 +2805,7 @@ input.sk-search__input { line-height: normal; }
 
 .sk-tag-input__remove {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   inline-size: 1.5rem;
@@ -2812,6 +2854,10 @@ input.sk-search__input { line-height: normal; }
 }
 
 .sk-tag-input--sm { min-block-size: var(--sk-control-height-sm); }
+@media (pointer: coarse) {
+  .sk-tag-input__input, .sk-tag-input__option, .sk-tag-input__remove { min-block-size: var(--sk-layout-touch-target); }
+  .sk-tag-input__remove { min-inline-size: var(--sk-layout-touch-target); }
+}
 
 @media (forced-colors: active) {
   .sk-tag-input { border-color: CanvasText; }
@@ -3004,12 +3050,16 @@ input.sk-search__input { line-height: normal; }
 }
 .sk-calendar__month {
   margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
   font-size: var(--sk-font-size-label-md);
   font-weight: var(--sk-font-weight-semibold);
   color: var(--sk-color-text-primary);
 }
 .sk-calendar__nav {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   inline-size: 2rem;
@@ -3028,6 +3078,7 @@ input.sk-search__input { line-height: normal; }
 }
 
 .sk-calendar__grid { border-collapse: collapse; }
+.sk-calendar__grid td { padding: 0; }
 .sk-calendar__weekday {
   padding-block-end: var(--sk-space-4);
   font-size: var(--sk-font-size-body-xs);
@@ -3081,6 +3132,12 @@ input.sk-search__input { line-height: normal; }
   background-color: var(--sk-color-surface-selected);
   border-block: 1px solid var(--sk-color-border-brand);
   border-radius: 0;
+}
+@media (pointer: coarse) {
+  .sk-date-picker__trigger, .sk-calendar__nav {
+    min-inline-size: var(--sk-layout-touch-target);
+    min-block-size: var(--sk-layout-touch-target);
+  }
 }
 
 @media (forced-colors: active) {
@@ -3211,8 +3268,15 @@ input.sk-search__input { line-height: normal; }
   background-color: var(--sk-color-surface-base);
   border: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
   border-radius: var(--sk-radius-lg);
-  inline-size: max-content;
+  /* Seven equal columns must also fit a narrow form or a split pane. */
+  inline-size: calc(7 * 2rem + 2 * var(--sk-space-12) + 2 * var(--sk-border-width-hairline));
   max-inline-size: 100%;
+}
+.sk-date-range__calendar .sk-calendar__grid { table-layout: fixed; inline-size: 100%; }
+.sk-date-range__calendar .sk-calendar__day {
+  inline-size: 100%;
+  min-inline-size: 1.5rem;
+  padding: 0;
 }
 
 /* Presets sit beside the grid on a wide container and above it on a narrow

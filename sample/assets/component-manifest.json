@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "3.3.0",
+  "version": "3.3.1",
   "base": [
     "tokens.css",
     "base.css"
@@ -134,7 +134,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-button.html",
-        "migration": "get_migration_guide({ componentId: \"button\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"button\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -300,7 +300,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-icon-button.html",
-        "migration": "get_migration_guide({ componentId: \"icon-button\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"icon-button\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -467,7 +467,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-button-group.html",
-        "migration": "get_migration_guide({ componentId: \"button-group\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"button-group\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -585,7 +585,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-split-button.html",
-        "migration": "get_migration_guide({ componentId: \"split-button\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"split-button\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -705,7 +705,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-link.html",
-        "migration": "get_migration_guide({ componentId: \"link\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"link\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -805,7 +805,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-toolbar.html",
-        "migration": "get_migration_guide({ componentId: \"toolbar\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"toolbar\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -949,7 +949,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-segmented-control.html",
-        "migration": "get_migration_guide({ componentId: \"segmented-control\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"segmented-control\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -1068,7 +1068,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-form-field.html",
-        "migration": "get_migration_guide({ componentId: \"form-field\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"form-field\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -1234,7 +1234,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-text-field.html",
-        "migration": "get_migration_guide({ componentId: \"text-field\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"text-field\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -1374,7 +1374,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-textarea.html",
-        "migration": "get_migration_guide({ componentId: \"textarea\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"textarea\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -1495,7 +1495,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-select.html",
-        "migration": "get_migration_guide({ componentId: \"select\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"select\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -1701,15 +1701,28 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-checkbox.html",
-        "migration": "get_migration_guide({ componentId: \"checkbox\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"checkbox\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
-        "controllers": [],
-        "autoSelectors": [],
-        "notes": [
-          "Native markup and CSS provide presentation. Application code owns any data changes, navigation and persistence."
+        "controllers": [
+          "createSelection"
         ],
-        "manualOnly": []
+        "autoSelectors": [
+          "[data-sk-selection]"
+        ],
+        "notes": [
+          "Single checkboxes are native. For a group use data-sk-select-all on the parent checkbox and data-sk-select-row on each choice. The parent reflects a mixed selection."
+        ],
+        "manualOnly": [],
+        "requirements": [
+          {
+            "controller": "createSelection",
+            "when": {
+              "attribute": "data-sk-selection"
+            },
+            "description": "The optional checkbox group keeps the select-all state synchronized with enabled visible choices."
+          }
+        ]
       },
       "rootClass": "sk-checkbox",
       "cssDependencies": [
@@ -1726,6 +1739,14 @@
           "name": "change",
           "detail": {},
           "source": "native",
+          "applicationRequired": true
+        },
+        {
+          "name": "sk:selection:change",
+          "detail": {
+            "count": "number"
+          },
+          "source": "controller",
           "applicationRequired": true
         }
       ],
@@ -1883,7 +1904,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-radio-group.html",
-        "migration": "get_migration_guide({ componentId: \"radio-group\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"radio-group\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -2021,7 +2042,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-switch.html",
-        "migration": "get_migration_guide({ componentId: \"switch\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"switch\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -2185,7 +2206,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "form-lab.html#searchable-choices",
-        "migration": "get_migration_guide({ componentId: \"combobox\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"combobox\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -2338,7 +2359,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "example-list.html",
-        "migration": "get_migration_guide({ componentId: \"search-field\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"search-field\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -2461,7 +2482,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-slider.html",
-        "migration": "get_migration_guide({ componentId: \"slider\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"slider\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -2658,7 +2679,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-file-upload.html",
-        "migration": "get_migration_guide({ componentId: \"file-upload\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"file-upload\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -2789,7 +2810,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-fieldset.html",
-        "migration": "get_migration_guide({ componentId: \"fieldset\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"fieldset\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -2801,7 +2822,9 @@
       },
       "rootClass": "sk-fieldset",
       "cssDependencies": [
-        "form-field"
+        "form-field",
+        "text-field",
+        "select"
       ],
       "svgSymbols": [],
       "controller": null,
@@ -2893,7 +2916,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-number-input.html",
-        "migration": "get_migration_guide({ componentId: \"number-input\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"number-input\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -3038,7 +3061,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-tag-input.html",
-        "migration": "get_migration_guide({ componentId: \"tag-input\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"tag-input\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -3199,7 +3222,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-date-picker.html",
-        "migration": "get_migration_guide({ componentId: \"date-picker\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"date-picker\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -3328,7 +3351,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "component-date-range-picker.html",
-        "migration": "get_migration_guide({ componentId: \"date-range-picker\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"date-range-picker\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -3432,7 +3455,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-skip-link.html",
-        "migration": "get_migration_guide({ componentId: \"skip-link\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"skip-link\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -3551,7 +3574,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-top-bar.html",
-        "migration": "get_migration_guide({ componentId: \"top-bar\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"top-bar\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -3716,7 +3739,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-side-nav.html",
-        "migration": "get_migration_guide({ componentId: \"side-nav\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"side-nav\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -3891,7 +3914,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-breadcrumbs.html",
-        "migration": "get_migration_guide({ componentId: \"breadcrumbs\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"breadcrumbs\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -4035,7 +4058,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-tabs.html",
-        "migration": "get_migration_guide({ componentId: \"tabs\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"tabs\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -4178,7 +4201,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-pagination.html",
-        "migration": "get_migration_guide({ componentId: \"pagination\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"pagination\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -4290,7 +4313,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-stepper.html",
-        "migration": "get_migration_guide({ componentId: \"stepper\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"stepper\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -4413,7 +4436,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-menu.html",
-        "migration": "get_migration_guide({ componentId: \"menu\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"menu\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -4627,7 +4650,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-command-palette.html",
-        "migration": "get_migration_guide({ componentId: \"command-palette\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"command-palette\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -4789,7 +4812,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-alert.html",
-        "migration": "get_migration_guide({ componentId: \"alert\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"alert\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -4905,7 +4928,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-toast.html",
-        "migration": "get_migration_guide({ componentId: \"toast\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"toast\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -5012,7 +5035,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-inline-message.html",
-        "migration": "get_migration_guide({ componentId: \"inline-message\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"inline-message\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -5128,7 +5151,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-progress.html",
-        "migration": "get_migration_guide({ componentId: \"progress\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"progress\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -5233,7 +5256,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-spinner.html",
-        "migration": "get_migration_guide({ componentId: \"spinner\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"spinner\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -5330,7 +5353,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-skeleton.html",
-        "migration": "get_migration_guide({ componentId: \"skeleton\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"skeleton\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -5431,7 +5454,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-empty-state.html",
-        "migration": "get_migration_guide({ componentId: \"empty-state\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"empty-state\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -5540,7 +5563,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-status-indicator.html",
-        "migration": "get_migration_guide({ componentId: \"status-indicator\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"status-indicator\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -5652,7 +5675,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-meter.html",
-        "migration": "get_migration_guide({ componentId: \"meter\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"meter\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -5774,7 +5797,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-loading-screen.html",
-        "migration": "get_migration_guide({ componentId: \"loading-screen\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"loading-screen\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -5874,7 +5897,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-error-page.html",
-        "migration": "get_migration_guide({ componentId: \"error-page\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"error-page\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -5997,7 +6020,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-error-boundary.html",
-        "migration": "get_migration_guide({ componentId: \"error-boundary\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"error-boundary\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -6168,7 +6191,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "example-list.html",
-        "migration": "get_migration_guide({ componentId: \"table\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"table\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -6345,7 +6368,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-card.html",
-        "migration": "get_migration_guide({ componentId: \"card\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"card\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -6460,7 +6483,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-stat-tile.html",
-        "migration": "get_migration_guide({ componentId: \"stat-tile\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"stat-tile\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -6616,7 +6639,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-badge.html",
-        "migration": "get_migration_guide({ componentId: \"badge\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"badge\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -6791,7 +6814,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-avatar.html",
-        "migration": "get_migration_guide({ componentId: \"avatar\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"avatar\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -6802,7 +6825,9 @@
         "manualOnly": []
       },
       "rootClass": "sk-avatar",
-      "cssDependencies": [],
+      "cssDependencies": [
+        "cluster"
+      ],
       "svgSymbols": [],
       "controller": null,
       "behavior": "application",
@@ -6888,7 +6913,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-description-list.html",
-        "migration": "get_migration_guide({ componentId: \"description-list\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"description-list\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -7042,7 +7067,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-code-block.html",
-        "migration": "get_migration_guide({ componentId: \"code-block\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"code-block\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -7144,7 +7169,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-kbd.html",
-        "migration": "get_migration_guide({ componentId: \"kbd\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"kbd\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -7267,7 +7292,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-timeline.html",
-        "migration": "get_migration_guide({ componentId: \"timeline\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"timeline\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -7399,7 +7424,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-tree-view.html",
-        "migration": "get_migration_guide({ componentId: \"tree-view\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"tree-view\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -7619,7 +7644,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-disclosure.html",
-        "migration": "get_migration_guide({ componentId: \"disclosure\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"disclosure\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -7743,7 +7768,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-accordion.html",
-        "migration": "get_migration_guide({ componentId: \"accordion\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"accordion\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -7870,7 +7895,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-dialog.html",
-        "migration": "get_migration_guide({ componentId: \"dialog\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"dialog\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -7996,7 +8021,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-drawer.html",
-        "migration": "get_migration_guide({ componentId: \"drawer\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"drawer\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -8014,7 +8039,9 @@
       "cssDependencies": [
         "button",
         "icon-button",
-        "description-list"
+        "link",
+        "description-list",
+        "stack"
       ],
       "svgSymbols": [
         "sk-icon-close"
@@ -8127,7 +8154,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-popover.html",
-        "migration": "get_migration_guide({ componentId: \"popover\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"popover\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -8239,22 +8266,27 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-tooltip.html",
-        "migration": "get_migration_guide({ componentId: \"tooltip\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"tooltip\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
-          "createTooltip"
+          "createTooltip",
+          "enhance"
         ],
         "autoSelectors": [
           "[data-sk-tooltip-target]",
           "[data-sk-tooltip]"
         ],
-        "notes": [],
+        "notes": [
+          "Copy triggers opt in with data-sk-copy-text and point aria-controls at selectable text."
+        ],
         "manualOnly": []
       },
       "rootClass": "sk-tooltip",
       "cssDependencies": [
-        "icon-button"
+        "icon-button",
+        "form-field",
+        "code-block"
       ],
       "svgSymbols": [
         "sk-icon-copy"
@@ -8339,7 +8371,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-app-shell.html",
-        "migration": "get_migration_guide({ componentId: \"app-shell\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"app-shell\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -8351,6 +8383,7 @@
       },
       "rootClass": "sk-app-shell",
       "cssDependencies": [
+        "link",
         "skip-link",
         "top-bar",
         "side-nav",
@@ -8447,7 +8480,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "example-detail.html",
-        "migration": "get_migration_guide({ componentId: \"page-header\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"page-header\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -8460,6 +8493,7 @@
       "rootClass": "sk-page-header",
       "cssDependencies": [
         "button",
+        "link",
         "breadcrumbs",
         "tabs",
         "status-indicator",
@@ -8546,7 +8580,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-stack.html",
-        "migration": "get_migration_guide({ componentId: \"stack\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"stack\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -8559,8 +8593,9 @@
       "rootClass": "sk-stack",
       "cssDependencies": [
         "button",
+        "link",
         "form-field",
-        "switch",
+        "text-field",
         "cluster"
       ],
       "svgSymbols": [],
@@ -8648,7 +8683,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-cluster.html",
-        "migration": "get_migration_guide({ componentId: \"cluster\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"cluster\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -8661,7 +8696,10 @@
       "rootClass": "sk-cluster",
       "cssDependencies": [
         "button",
-        "badge"
+        "form-field",
+        "text-field",
+        "badge",
+        "stack"
       ],
       "svgSymbols": [],
       "controller": null,
@@ -8752,7 +8790,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-sidebar-layout.html",
-        "migration": "get_migration_guide({ componentId: \"sidebar-layout\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"sidebar-layout\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -8764,6 +8802,7 @@
       },
       "rootClass": "sk-sidebar-layout",
       "cssDependencies": [
+        "link",
         "table",
         "stack"
       ],
@@ -8848,7 +8887,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-grid.html",
-        "migration": "get_migration_guide({ componentId: \"grid\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"grid\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -8861,6 +8900,8 @@
       "rootClass": "sk-grid",
       "cssDependencies": [
         "form-field",
+        "text-field",
+        "textarea",
         "card"
       ],
       "svgSymbols": [],
@@ -8944,7 +8985,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-divider.html",
-        "migration": "get_migration_guide({ componentId: \"divider\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"divider\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -9031,7 +9072,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-document-canvas.html",
-        "migration": "get_migration_guide({ componentId: \"document-canvas\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"document-canvas\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -9116,7 +9157,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-content-header.html",
-        "migration": "get_migration_guide({ componentId: \"content-header\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"content-header\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -9201,7 +9242,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-save-state.html",
-        "migration": "get_migration_guide({ componentId: \"save-state\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"save-state\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -9282,7 +9323,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "component-activity-list.html",
-        "migration": "get_migration_guide({ componentId: \"activity-list\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"activity-list\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -9399,7 +9440,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "grid-lab.html",
-        "migration": "get_migration_guide({ componentId: \"data-grid\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"data-grid\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -9540,7 +9581,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "grid-lab.html",
-        "migration": "get_migration_guide({ componentId: \"column-chooser\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"column-chooser\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -9668,7 +9709,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "grid-lab.html",
-        "migration": "get_migration_guide({ componentId: \"filter-builder\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"filter-builder\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -9797,7 +9838,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "grid-lab.html",
-        "migration": "get_migration_guide({ componentId: \"filter-chips\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"filter-chips\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -9926,7 +9967,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "grid-lab.html",
-        "migration": "get_migration_guide({ componentId: \"saved-views\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"saved-views\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -10062,7 +10103,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "grid-lab.html",
-        "migration": "get_migration_guide({ componentId: \"bulk-actions-bar\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"bulk-actions-bar\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -10190,7 +10231,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "grid-lab.html",
-        "migration": "get_migration_guide({ componentId: \"record-inspector\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"record-inspector\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -10265,9 +10306,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -10314,7 +10370,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "workflows.html#workflow-password-field",
-        "migration": "get_migration_guide({ componentId: \"password-field\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"password-field\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -10360,9 +10416,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -10409,7 +10480,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "workflows.html#workflow-one-time-code",
-        "migration": "get_migration_guide({ componentId: \"one-time-code\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"one-time-code\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -10451,9 +10522,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -10500,7 +10586,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "workflows.html#workflow-time-picker",
-        "migration": "get_migration_guide({ componentId: \"time-picker\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"time-picker\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -10542,9 +10628,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -10591,7 +10692,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "workflows.html#workflow-date-time-picker",
-        "migration": "get_migration_guide({ componentId: \"date-time-picker\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"date-time-picker\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -10639,9 +10740,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -10688,7 +10804,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "workflows.html#workflow-user-picker",
-        "migration": "get_migration_guide({ componentId: \"user-picker\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"user-picker\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -10744,9 +10860,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -10788,7 +10919,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-copyable-value",
-        "migration": "get_migration_guide({ componentId: \"copyable-value\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"copyable-value\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -10841,9 +10972,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -10885,7 +11031,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-sensitive-value",
-        "migration": "get_migration_guide({ componentId: \"sensitive-value\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"sensitive-value\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -10941,9 +11087,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -10985,7 +11146,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-contextual-help",
-        "migration": "get_migration_guide({ componentId: \"contextual-help\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"contextual-help\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -11017,9 +11178,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -11061,7 +11237,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-overflow-actions",
-        "migration": "get_migration_guide({ componentId: \"overflow-actions\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"overflow-actions\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -11115,9 +11291,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -11159,7 +11350,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-notification-center",
-        "migration": "get_migration_guide({ componentId: \"notification-center\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"notification-center\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -11214,9 +11405,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -11258,7 +11464,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#jobs",
-        "migration": "get_migration_guide({ componentId: \"background-jobs\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"background-jobs\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -11315,6 +11521,11 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
@@ -11323,6 +11534,16 @@
             "foreground": "color-text-primary",
             "background": "color-surface-raised",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -11364,7 +11585,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-save-bar",
-        "migration": "get_migration_guide({ componentId: \"save-bar\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"save-bar\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -11424,9 +11645,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -11468,7 +11704,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-file-preview",
-        "migration": "get_migration_guide({ componentId: \"file-preview\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"file-preview\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -11580,7 +11816,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-open-documents",
-        "migration": "get_migration_guide({ componentId: \"open-documents\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"open-documents\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -11638,9 +11874,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -11682,7 +11933,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-chart",
-        "migration": "get_migration_guide({ componentId: \"chart\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"chart\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [],
@@ -11716,9 +11967,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -11760,7 +12026,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-audit-log",
-        "migration": "get_migration_guide({ componentId: \"audit-log\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"audit-log\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -11807,9 +12073,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -11851,7 +12132,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-comment-thread",
-        "migration": "get_migration_guide({ componentId: \"comment-thread\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"comment-thread\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -11907,9 +12188,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -11951,7 +12247,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-revision-history",
-        "migration": "get_migration_guide({ componentId: \"revision-history\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"revision-history\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -12006,9 +12302,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -12050,7 +12361,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-shortcuts",
-        "migration": "get_migration_guide({ componentId: \"shortcuts\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"shortcuts\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -12105,9 +12416,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -12149,7 +12475,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-command-history",
-        "migration": "get_migration_guide({ componentId: \"command-history\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"command-history\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -12204,9 +12530,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -12248,7 +12589,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-reorder-list",
-        "migration": "get_migration_guide({ componentId: \"reorder-list\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"reorder-list\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -12302,9 +12643,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -12346,7 +12702,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-split-pane",
-        "migration": "get_migration_guide({ componentId: \"split-pane\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"split-pane\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -12392,9 +12748,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -12441,7 +12812,7 @@
           "error": "Keep the draft. Connect the error to the control and focus the first invalid field on submit."
         },
         "example": "workflows.html#workflow-rich-text-editor",
-        "migration": "get_migration_guide({ componentId: \"rich-text-editor\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"rich-text-editor\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -12497,9 +12868,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           }
         ],
         "statePriority": [
@@ -12541,7 +12927,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-print-report",
-        "migration": "get_migration_guide({ componentId: \"print-report\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"print-report\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [
@@ -12594,9 +12980,24 @@
       "design": {
         "colorPairs": [
           {
+            "foreground": "color-border-brand",
+            "background": "color-surface-selected",
+            "use": "ui-component"
+          },
+          {
             "foreground": "color-text-primary",
             "background": "color-surface-base",
             "use": "body-text"
+          },
+          {
+            "foreground": "color-text-primary",
+            "background": "color-surface-selected",
+            "use": "body-text"
+          },
+          {
+            "foreground": "color-border-brand",
+            "background": "color-surface-base",
+            "use": "ui-component"
           },
           {
             "foreground": "color-ai-text",
@@ -12648,7 +13049,7 @@
           "error": "Preserve context and offer a retry scoped to failed operations."
         },
         "example": "workflows.html#workflow-ai-review",
-        "migration": "get_migration_guide({ componentId: \"ai-review\", fromVersion: \"3.2.x\" })"
+        "migration": "get_migration_guide({ componentId: \"ai-review\", fromVersion: \"3.3.0\" })"
       },
       "runtime": {
         "controllers": [

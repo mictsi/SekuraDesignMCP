@@ -68,7 +68,7 @@ if (form) {
     else el('save').removeAttribute('aria-busy');
   }
   function summary(message, target = 'lab-save', title = 'Project could not be saved') {
-    const link = document.createElement('a'); link.href = '#' + target; link.textContent = message;
+    const link = document.createElement('a'); link.className = 'sk-link'; link.href = '#' + target; link.textContent = message;
     link.addEventListener('click', event => { event.preventDefault(); document.getElementById(target).focus(); });
     const li = document.createElement('li'); li.append(link); el('errors').replaceChildren(li);
     el('summary-title').textContent = title;
@@ -93,7 +93,7 @@ if (form) {
     el('owner').replaceChildren(...teams[values.team].map(name => new Option(name, name)));
     el('owner').value = values.owner; el('notes').value = values.notes;
     validation?.abort(); sequence++; clearTimeout(timer);
-    el('name').removeAttribute('aria-invalid'); el('name-status').textContent = '';
+    nameFeedback('');
   }
   function validSnapshot(snapshot) {
     if (!Number.isInteger(snapshot?.version) || snapshot.version < 1 || !Number.isInteger(snapshot.pending) || snapshot.pending < 0) return false;
@@ -118,29 +118,37 @@ if (form) {
     el('comparison').hidden = false;
   }
 
+  function nameFeedback(message, invalid = false) {
+    el('name-status').className = invalid ? 'sk-field__error' : 'sk-field__hint';
+    el('name-status').textContent = message;
+    el('name').closest('.sk-field').toggleAttribute('data-invalid', invalid);
+    if (invalid) el('name').setAttribute('aria-invalid', 'true');
+    else el('name').removeAttribute('aria-invalid');
+  }
   async function checkName() {
     validation?.abort(); const current = ++sequence; validation = new AbortController();
     const value = el('name').value.trim();
-    if (!value) { el('name-status').textContent = 'Enter a project name.'; el('name').setAttribute('aria-invalid', 'true'); return false; }
-    el('name-status').textContent = 'Checking availability…';
+    if (!value) { nameFeedback('Enter a project name.', true); return false; }
+    nameFeedback('Checking availability…');
     try {
       const result = await transport('name?value=' + encodeURIComponent(value), null, validation.signal);
       if (current !== sequence) return false;
       if (typeof result.available !== 'boolean') throw new Error('Unexpected name response.');
-      el('name-status').textContent = result.available ? 'Name is available.' : 'This name is already in use.';
-      el('name').setAttribute('aria-invalid', String(!result.available)); return result.available;
+      nameFeedback(result.available ? 'Name is available.' : 'This name is already in use.', !result.available);
+      return result.available;
     } catch (error) {
       if (current !== sequence || validation.signal.aborted) return false;
       console.warn('Form demo name validation failed', { name: error.name, status: error.status ?? 0 });
-      el('name-status').textContent = 'Availability could not be checked. Try again.'; return false;
+      nameFeedback('Availability could not be checked. Try again.', true); return false;
     }
   }
   function edited() { dirty = true; if (comparison) renderComparison(); }
   el('fields').addEventListener('input', edited);
   el('fields').addEventListener('change', edited);
   el('name').addEventListener('input', () => {
-    validation?.abort(); sequence++; clearTimeout(timer); el('name').removeAttribute('aria-invalid');
-    el('name-status').textContent = 'Waiting to check…'; timer = setTimeout(checkName, 250);
+    validation?.abort(); sequence++; clearTimeout(timer);
+    if (el('errors').querySelector('[href="#lab-name"]')) el('summary').hidden = true;
+    nameFeedback('Waiting to check…'); timer = setTimeout(checkName, 250);
   });
   el('team').addEventListener('change', () => {
     el('owner').replaceChildren(...teams[el('team').value].map(name => new Option(name, name)));
@@ -153,7 +161,7 @@ if (form) {
   function cancel(message, refresh = Boolean(saving)) {
     clearTimeout(timer); sequence++; validation?.abort(); saving?.abort(); saving = null; phase = 'idle';
     if (refresh) requireLatest();
-    busy(false); el('summary').hidden = true; el('name-status').textContent = ''; el('result').textContent = message;
+    busy(false); el('summary').hidden = true; nameFeedback(''); el('result').textContent = message;
   }
   el('permission').addEventListener('change', () => {
     cancel('Your draft is retained.'); el('permission-status').textContent = el('permission').checked ? 'Editing permission restored.' : 'Editing permission removed. Ask your administrator for access.';

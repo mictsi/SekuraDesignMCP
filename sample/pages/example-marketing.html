@@ -16,7 +16,7 @@
     - The comparison table scrolls inside itself, so this page never scrolls
       sideways at 320px.
 -->
-<main class="mk__main" id="main">
+<main class="mk__main sk-break" id="main" tabindex="-1">
 
   <section class="mk__hero">
     <h1 class="mk__title">A calm place for your team’s work</h1>
@@ -25,7 +25,7 @@
       call, no per-seat surprises, and an export button that always works.
     </p>
     <div class="sk-cluster sk-cluster--center sk-cluster--gap-12">
-      <a class="sk-button sk-button--primary sk-button--lg" href="example-onboarding.html">
+      <a class="sk-button sk-button--primary sk-button--lg" href="example-onboarding.html?plan=free">
         <span class="sk-button__label">Start free</span>
         <svg class="sk-button__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-arrow-right"></use></svg>
       </a>
@@ -81,8 +81,8 @@
           </span>
           <h3 class="sk-card__title">Accessible by default</h3>
           <p style="margin:0;color:var(--sk-color-text-secondary);font-size:var(--sk-font-size-body-sm)">
-            Keyboard paths for every action, WCAG 2.2 AA contrast in both themes,
-            and a published VPAT. Verified in the build, not once a year.
+            Explore projects with a keyboard, switch colour themes and
+            enlarge text while keeping the main actions in reach.
           </p>
         </div>
       </article>
@@ -118,7 +118,7 @@
           <li><svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-check"></use></svg> Full export</li>
           <li><svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-check"></use></svg> Community support</li>
         </ul>
-        <a class="sk-button sk-button--secondary sk-button--full-width" href="example-onboarding.html">
+        <a class="sk-button sk-button--secondary sk-button--full-width" href="example-onboarding.html?plan=free">
           <span class="sk-button__label">Start free</span>
         </a>
       </article>
@@ -129,7 +129,7 @@
         <div class="sk-stack sk-stack--gap-4">
           <div class="sk-cluster sk-cluster--gap-8">
             <h3 class="sk-card__title" id="plan-team">Team</h3>
-            <span class="sk-badge sk-badge--brand">Most teams pick this</span>
+            <span class="sk-badge sk-badge--brand" style="white-space:normal">Popular</span>
           </div>
           <p style="margin:0;color:var(--sk-color-text-secondary);font-size:var(--sk-font-size-body-sm)">
             For a team that has outgrown a shared document.
@@ -146,8 +146,8 @@
           <li><svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-check"></use></svg> Audit log, 12 months</li>
           <li><svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-check"></use></svg> Email support, one business day</li>
         </ul>
-        <a class="sk-button sk-button--primary sk-button--full-width" href="example-onboarding.html">
-          <span class="sk-button__label">Start a 14-day trial</span>
+        <a class="sk-button sk-button--primary sk-button--full-width" href="example-onboarding.html?plan=team">
+          <span class="sk-button__label">Try Team</span>
         </a>
       </article>
 
@@ -169,8 +169,8 @@
           <li><svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-check"></use></svg> Audit log, 7 years</li>
           <li><svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-check"></use></svg> Named contact</li>
         </ul>
-        <a class="sk-button sk-button--secondary sk-button--full-width" href="example-onboarding.html">
-          <span class="sk-button__label">Talk to us</span>
+        <a class="sk-button sk-button--secondary sk-button--full-width" href="example-onboarding.html?plan=organisation">
+          <span class="sk-button__label">Try Organisation</span>
         </a>
       </article>
 
@@ -307,11 +307,9 @@
         </h3>
         <div class="sk-accordion__panel" id="faq-4-panel" aria-labelledby="faq-4" hidden>
           <p>
-            Every colour pairing is contrast-audited in four themes as a build gate,
-            keyboard behaviour is tested against a real browser, and the build fails
-            rather than shipping a regression. The
-            <a class="sk-link" href="accessibility.html">accessibility page</a> lists
-            what is verified and what is not.
+            The design system tests contrast and keyboard interactions in the
+            build. See the <a class="sk-link" href="accessibility.html">accessibility page</a>
+            for test coverage and limitations.
           </p>
         </div>
       </div>
@@ -324,11 +322,10 @@
       <div class="sk-card__body sk-stack sk-stack--gap-16" style="text-align:center;align-items:center">
         <h2 class="mk__section-title">Try it with your own work</h2>
         <p class="mk__section-lead" style="text-align:center">
-          Import a spreadsheet, invite two people, and see whether it survives a
-          real week.
+          Set up a team, choose who to invite and explore the example projects.
         </p>
         <div class="sk-cluster sk-cluster--center sk-cluster--gap-12">
-          <a class="sk-button sk-button--primary sk-button--lg" href="example-onboarding.html">
+          <a class="sk-button sk-button--primary sk-button--lg" href="example-onboarding.html?plan=free">
             <span class="sk-button__label">Start free</span>
           </a>
           <a class="sk-button sk-button--ghost sk-button--lg" href="example-dashboard.html">

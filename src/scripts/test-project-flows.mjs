@@ -44,6 +44,19 @@ try {
     await $('.sk-breadcrumbs a').click();
     assert.equal(await $('#project-table tbody tr:visible').count(), 2);
   });
+  await test('dashboard dismiss and chart disclosure preserve keyboard navigation', async (page, go, $) => {
+    await go('dashboard.html');
+    await $('.sk-alert__dismiss').press('Enter');
+    assert.equal(await $('.sk-alert--warning').isVisible(), false);
+    assert.equal(await $('.docs-metrics').evaluate(node => document.activeElement === node), true);
+    const toggle = $('[aria-controls="volume-table"]');
+    await toggle.press('Enter');
+    assert.equal(await $('#volume-table').isVisible(), true);
+    assert.equal(await toggle.innerText(), 'Hide data table');
+    await toggle.press('Space');
+    assert.equal(await $('#volume-table').isVisible(), false);
+    assert.equal(await toggle.innerText(), 'Show data table');
+  });
   for (const width of [1440, 360]) {
     await test('filters update independently while open at ' + width + 'px', async (page, go, $) => {
       await page.setViewportSize({ width, height: 820 });
@@ -459,6 +472,41 @@ try {
     assert.equal(await $('#project-name').inputValue(), 'Offline draft');
     assert.equal(await page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))), true);
   });
+  await test('mobile pricing links carry the selected plan through setup and review', async (page, go, $) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    for (const [index, plan] of ['free', 'team', 'organisation'].entries()) {
+      await go('marketing.html');
+      await $('.mk__plan a').nth(index).click();
+      assert.equal(new URL(page.url()).searchParams.get('plan'), plan);
+      await $('[data-setup-plan]').waitFor();
+      assert.ok((await $('[data-setup-plan]').innerText()).toLowerCase().startsWith(plan));
+    }
+    await $('#setup-name').fill('W'.repeat(60));
+    await $('#step-workspace button').click();
+    await $('#invite-emails').fill('reviewer@example.org');
+    await $('#step-invites [type=submit]').click();
+    await $('#step-review').waitFor();
+    assert.match(await $('[data-sk-setup-summary]').innerText(), /Organisation plan/);
+    assert.ok(await $('main').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await $('[data-sk-setup-confirm]').click();
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('sk-demo-workspace')).plan), 'organisation');
+    await page.reload();
+    assert.equal(await $('#step-workspace').isVisible(), true);
+    assert.equal(await $('[data-sk-setup-confirm]').isVisible(), false);
+  });
+  await test('marketing FAQ and plan comparison work with the keyboard on mobile', async (page, go, $) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await go('marketing.html');
+    const table = $('[aria-labelledby="compare-caption"]');
+    await table.press('ArrowRight');
+    await page.waitForFunction(() => document.querySelector('[aria-labelledby="compare-caption"]').scrollLeft > 0);
+    await $('#faq-1').press('End');
+    assert.equal(await $('#faq-4').evaluate(el => el === document.activeElement), true);
+    await page.keyboard.press('Enter');
+    assert.equal(await $('#faq-4-panel').isVisible(), true);
+    await $('#faq-4-panel a').click();
+    assert.ok(page.url().endsWith('/accessibility.html'));
+  });
   await test('onboarding carries roles and notification choices to confirmation', async (page, go, $) => {
     await go('onboarding.html');
     await $('#setup-name').fill('Audit team');
@@ -480,6 +528,27 @@ try {
     await $('[data-setup-finish]').click();
     assert.ok(page.url().endsWith('dashboard.html'));
   });
+  await test('password recovery clears old confirmations on edit and reopen', async (page, go, $) => {
+    await go('signin.html');
+    const open = $('[data-sk-reset-open]'), input = $('#reset-email'), message = $('[data-sk-reset-status]');
+    await open.click();
+    await input.fill('first@example.org');
+    await input.press('Enter');
+    assert.match(await message.innerText(), /sends no email/);
+    await input.fill('second@example.org');
+    assert.equal(await message.textContent(), '');
+    await input.press('Enter');
+    await page.keyboard.press('Escape');
+    await $('#password-reset').waitFor({ state: 'hidden' });
+    await open.click();
+    assert.equal(await input.inputValue(), '');
+    assert.equal(await message.textContent(), '');
+    await $('#password-reset [data-sk-dialog-close]').click();
+    await $('[data-sk-sso]').click();
+    assert.equal(await $('#otp').evaluate(node => node === document.activeElement), true);
+    await $('#signin-challenge [data-sk-dialog-close]').click();
+    assert.equal(await $('#signin-challenge').isVisible(), false);
+  });
   await test('sign-in accepts the replacement demo code and settings follow navigation', async (page, go, $) => {
     await go('signin.html');
     await $('[data-sk-sso]').click();
@@ -497,6 +566,28 @@ try {
     await go('detail.html');
     assert.equal(await $('html').getAttribute('data-sk-reduce-motion'), '');
     assert.equal(await $('html').getAttribute('data-sk-mono-ids'), null);
+  });
+  await test('account preview rejects broken images and uses the global notification region', async (page, go, $) => {
+    await go('settings.html');
+    await $('#profile-photo').setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('broken') });
+    await page.getByText('Could not load this image. Choose a different photo.').waitFor();
+    assert.equal(await $('#profile .sk-avatar').innerText(), 'AK');
+    await $('main').evaluate(el => {
+      const preview = document.createElement('div');
+      preview.className = 'sk-toast-region';
+      el.prepend(preview);
+    });
+    await $('[data-sk-dialog-open="delete-account-dialog"]').click();
+    await $('#da-confirm').fill('andre.kim@example.com');
+    await page.keyboard.press('Escape');
+    await $('[data-sk-dialog-open="delete-account-dialog"]').click();
+    assert.equal(await $('#da-confirm').inputValue(), '');
+    assert.equal(await $('#delete-account-dialog [value=confirm]').isEnabled(), false);
+    await $('#da-confirm').fill('andre.kim@example.com');
+    await $('#delete-account-dialog [value=confirm]').click();
+    await $('body > .sk-toast-region .sk-toast').waitFor();
+    assert.match(await $('body > .sk-toast-region').innerText(), /account is unchanged/);
+    assert.equal(await $('main .sk-toast-region').innerText(), '');
   });
   await test('retry examples recover in place and preserve successful work', async (page, go, $) => {
     await go('states.html');
@@ -524,7 +615,8 @@ try {
     }
     await $('form[data-sk-validate] [type=submit]').click();
     await page.waitForURL('**/example-detail.html?*');
-    for (const route of ['list.html?page=2', 'detail.html?project=website', 'dashboard.html', 'form.html?project=website', 'signin.html']) {
+    for (const route of ['list.html?page=2', 'detail.html?project=website', 'dashboard.html', 'form.html?project=website',
+      'signin.html', 'onboarding.html', 'marketing.html', 'settings.html', 'states.html', 'workspace.html']) {
       await go(route);
       if (route.startsWith('form.html')) assert.equal(await $('.sk-combobox__token').count(), 2);
       for (const scale of [100, 200]) {
@@ -532,6 +624,7 @@ try {
         for (const dir of ['ltr', 'rtl']) {
           await page.evaluate(dir => document.documentElement.dir = dir, dir);
           assert.ok(await $('main').evaluate(el => el.scrollWidth <= el.clientWidth + 1), route + ' ' + scale + '% ' + dir);
+          assert.ok(await $('.mk__plan .sk-badge').evaluateAll(nodes => nodes.every(el => el.scrollWidth <= el.clientWidth + 1)));
           assert.ok(await $('.project-table').evaluateAll(tables => tables.every(el => el.scrollWidth <= el.clientWidth + 1)));
           assert.ok(await $('.project-table tbody tr:visible td:last-child button').evaluateAll(buttons =>
             buttons.every(el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth)));

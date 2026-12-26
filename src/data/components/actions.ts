@@ -115,30 +115,29 @@ export const actionComponents: ComponentSpec[] = [
       'Do not rely on colour alone to mark the destructive option; the label must say what will be destroyed.',
       'Do not nest interactive elements inside a button.',
     ],
-    html: `<!-- Primary action -->
-<button type="submit" class="sk-button sk-button--primary">Save changes</button>
+    html: `<div class="sk-field-row__action-group" role="group" aria-label="Record actions">
+  <button type="submit" class="sk-button sk-button--primary" data-action="save">Save changes</button>
+  <button type="button" class="sk-button sk-button--secondary" data-action="export-csv">
+    <svg class="sk-button__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-download" /></svg>
+    Export as CSV
+  </button>
+  <button type="button" class="sk-button sk-button--danger" data-action="delete">Delete 12 records</button>
+</div>
 
-<!-- Secondary with a leading icon -->
-<button type="button" class="sk-button sk-button--secondary">
-  <svg class="sk-button__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-download" /></svg>
-  Export as CSV
-</button>
-
-<!-- Destructive, naming its target -->
-<button type="button" class="sk-button sk-button--danger">Delete 12 records</button>
-
-<!-- Async in flight: label unchanged, spinner shown, progress announced separately -->
-<button type="submit" class="sk-button sk-button--primary" aria-busy="true">
-  <span class="sk-button__spinner" aria-hidden="true"></span>
-  Save changes
-</button>
-<p class="sk-visually-hidden" role="status">Saving changes.</p>
-
-<!-- Disabled with a stated reason -->
-<button type="button" class="sk-button sk-button--primary" aria-disabled="true" aria-describedby="publish-hint">
-  Publish
-</button>
-<p id="publish-hint" class="sk-field__hint">Add at least one record before publishing.</p>`,
+<!-- Busy and disabled states each have their own explanation. -->
+<div class="sk-field-row__action-group" role="group" aria-label="Saving example">
+  <button type="submit" class="sk-button sk-button--primary" aria-busy="true">
+    <span class="sk-button__spinner" aria-hidden="true"></span>
+    Save changes
+  </button>
+  <span class="sk-field__hint" role="status">Saving changes…</span>
+</div>
+<div class="sk-field-row__action-group" role="group" aria-label="Publishing example">
+  <button type="button" class="sk-button sk-button--primary" aria-disabled="true" aria-describedby="publish-hint">
+    Publish
+  </button>
+  <span id="publish-hint" class="sk-field__hint">Review the records before publishing.</span>
+</div>`,
     css: `.sk-button {
   /* Layout */
   display: inline-flex;
@@ -624,13 +623,13 @@ export const actionComponents: ComponentSpec[] = [
     ],
     html: `<!-- Related actions -->
 <div class="sk-button-group" role="group" aria-label="Record actions">
-  <button type="button" class="sk-button sk-button--secondary">Edit</button>
-  <button type="button" class="sk-button sk-button--secondary">Duplicate</button>
-  <button type="button" class="sk-button sk-button--secondary">Export</button>
+  <button type="button" class="sk-button sk-button--secondary" data-action="edit-project">Edit</button>
+  <button type="button" class="sk-button sk-button--secondary" data-action="duplicate-project">Duplicate</button>
+  <button type="button" class="sk-button sk-button--secondary" data-action="export-csv">Export</button>
 </div>
 
 <!-- Segmented view switcher -->
-<div class="sk-button-group sk-button-group--segmented" role="radiogroup" aria-label="View mode">
+<div class="sk-button-group sk-button-group--segmented" role="radiogroup" aria-label="View mode" data-sk-segmented>
   <button type="button" class="sk-button-group__segment" role="radio" aria-checked="true"  tabindex="0">List</button>
   <button type="button" class="sk-button-group__segment" role="radio" aria-checked="false" tabindex="-1">Board</button>
   <button type="button" class="sk-button-group__segment" role="radio" aria-checked="false" tabindex="-1">Calendar</button>
@@ -795,7 +794,7 @@ export const actionComponents: ComponentSpec[] = [
       'Do not put more than about seven items in the menu.',
     ],
     html: `<div class="sk-split-button sk-split-button--secondary" role="group" aria-label="Save options">
-  <button type="button" class="sk-split-button__action">Save and close</button>
+  <button type="button" class="sk-split-button__action" data-action="save-close">Save and close</button>
   <button type="button" class="sk-split-button__trigger"
           aria-haspopup="menu" aria-expanded="false" aria-controls="save-menu">
     <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-chevron-down" /></svg>
@@ -803,9 +802,9 @@ export const actionComponents: ComponentSpec[] = [
   </button>
 </div>
 <div class="sk-menu" id="save-menu" role="menu" hidden>
-  <button type="button" class="sk-menu__item" role="menuitem">Save and close</button>
-  <button type="button" class="sk-menu__item" role="menuitem">Save and continue editing</button>
-  <button type="button" class="sk-menu__item" role="menuitem">Save as template</button>
+  <button type="button" class="sk-menu__item" role="menuitem" data-value="save-close">Save and close</button>
+  <button type="button" class="sk-menu__item" role="menuitem" data-value="save-continue">Save and continue editing</button>
+  <button type="button" class="sk-menu__item" role="menuitem" data-value="save-template">Save as template</button>
 </div>`,
     css: `.sk-split-button { display: inline-flex; position: relative; }
 
@@ -976,21 +975,17 @@ export const actionComponents: ComponentSpec[] = [
       'Do not style :visited inside application chrome.',
     ],
     html: `<p>
-  See the <a class="sk-link" href="/docs/tasks">Task field reference</a> for
-  supported types, or
-  <a class="sk-link" href="https://example.org/rfc" target="_blank" rel="noreferrer noopener">
-    the upstream specification
-    <svg class="sk-link__external" aria-hidden="true" focusable="false" width="12" height="12"><use href="#sk-icon-external" /></svg>
-    <span class="sk-visually-hidden">(opens in a new tab)</span>
-  </a>.
+  Read the <a class="sk-link" href="patterns.html#form-choices">form control guide</a> or
+  <a class="sk-link" href="https://www.w3.org/WAI/ARIA/apg/patterns/combobox/" target="_blank" rel="noreferrer noopener">
+    the WAI combobox pattern<svg class="sk-link__external" aria-hidden="true" focusable="false" width="12" height="12"><use href="#sk-icon-external" /></svg><span class="sk-visually-hidden"> (opens in a new tab)</span></a>.
 </p>
 
-<a class="sk-link sk-link--standalone" href="/reports/2026">
+<a class="sk-link sk-link--standalone" href="workflows.html#report">
   View the full report
   <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-arrow-right" /></svg>
 </a>
 
-<a class="sk-link sk-link--quiet" href="/projects/website-redesign" aria-current="page">Website redesign</a>`,
+<a class="sk-link sk-link--quiet" href="example-detail.html?project=website">Website redesign</a>`,
     css: `.sk-link {
   color: var(--sk-color-text-link);
   text-decoration: underline;
@@ -1038,7 +1033,7 @@ export const actionComponents: ComponentSpec[] = [
 .sk-link--inverse { color: var(--sk-color-text-on-inverse); }
 .sk-link--inverse:hover { color: var(--sk-color-text-on-inverse); text-decoration-thickness: 2px; }
 
-.sk-link__external { fill: currentColor; vertical-align: baseline; margin-inline-start: var(--sk-space-2); }
+.sk-link__external { display: inline-block; fill: currentColor; vertical-align: baseline; margin-inline-start: var(--sk-space-2); }
 
 @media (prefers-reduced-motion: reduce) {
   .sk-link--standalone:hover svg { translate: none; }
@@ -1356,8 +1351,13 @@ export const actionComponents: ComponentSpec[] = [
 .sk-segmented__option[aria-disabled="true"] { color: var(--sk-color-text-disabled); cursor: not-allowed; }
 .sk-segmented__option svg { fill: currentColor; }
 
-/* Equal width by default, so the control does not jump as the label changes. */
-.sk-segmented:not(.sk-segmented--fitted) .sk-segmented__option { flex: 1 1 0; min-inline-size: 0; }
+/* Size each equal track from the longest label while there is room. */
+.sk-segmented:not(.sk-segmented--fitted) {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.sk-segmented:not(.sk-segmented--fitted) .sk-segmented__option { min-inline-size: 0; }
 
 .sk-segmented--icon .sk-segmented__option { padding-inline: var(--sk-space-8); }
 .sk-segmented--sm .sk-segmented__option { min-block-size: 1.5rem; padding-inline: var(--sk-space-8); }

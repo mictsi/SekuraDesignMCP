@@ -8,20 +8,48 @@
     var open = $('[data-sk-reset-open]');
     if (open) {
       open.dataset.skDialogOpen = 'password-reset';
-      $('[data-sk-reset-form]').onsubmit = function (event) { event.preventDefault(); $('[data-sk-reset-status]').textContent = 'If an account exists, reset instructions would be sent. This demo sends no email.'; };
+      const reset = $('[data-sk-reset-form]'), status = $('[data-sk-reset-status]');
+      reset.oninput = () => { status.textContent = ''; };
+      $('#password-reset').addEventListener('close', () => { reset.reset(); status.textContent = ''; });
+      reset.onsubmit = function (event) { event.preventDefault(); status.textContent = 'If an account exists, reset instructions would be sent. This demo sends no email.'; };
     }
     var photo = $('[data-sk-photo-open]');
     if (photo) {
-      var input = $('#profile-photo'), url;
+      const input = $('#profile-photo'), avatar = $('#profile .sk-avatar'), message = $('[data-sk-photo-status]');
+      let pending;
       photo.onclick = function () { input.click(); };
       input.onchange = function () {
-        var file = input.files[0]; if (!file) return;
-        if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) { $('[data-sk-photo-status]').textContent = 'Choose an image smaller than 5 MB.'; return; }
-        if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(file);
-        var avatar = $('#profile .sk-avatar'); avatar.replaceChildren(); var img = document.createElement('img'); img.src = url; img.alt = ''; avatar.appendChild(img);
-        $('[data-sk-photo-status]').textContent = 'Photo preview updated for this page.';
+        const file = input.files[0];
+        if (!file) return;
+        input.value = '';
+        pending?.remove();
+        pending = null;
+        if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+          message.textContent = 'Choose an image up to 5 MB.';
+          return;
+        }
+        // Keep the last working preview until the browser has read this image.
+        const img = new Image();
+        img.alt = '';
+        img.hidden = true;
+        pending = img;
+        avatar.appendChild(img);
+        message.textContent = 'Loading photo preview…';
+        img.onload = img.onerror = function () {
+          URL.revokeObjectURL(img.src);
+          if (img !== pending) return;
+          pending = null;
+          if (!img.naturalWidth) {
+            img.remove();
+            message.textContent = 'Could not load this image. Choose a different photo.';
+            return;
+          }
+          img.hidden = false;
+          avatar.replaceChildren(img);
+          message.textContent = 'Photo preview updated for this page.';
+        };
+        img.src = URL.createObjectURL(file);
       };
-      window.addEventListener('pagehide', function () { if (url) URL.revokeObjectURL(url); });
     }
   }
   function settingsNavigation() {
@@ -61,12 +89,43 @@
     var preview = $('[data-sk-bench-preview]');
     if (!preview) return;
     var filterForm = $('[data-sk-alignment-filters]'), compareForm = $('[data-sk-alignment-compare]');
+    var runs = $$('[data-bench-runs] tr').map(function (row) {
+      return { row: row, id: row.cells[0].textContent, project: row.cells[1].textContent, target: row.cells[2].textContent, date: row.cells[3].textContent, passed: Number(row.cells[4].textContent) };
+    });
     if (filterForm) {
-      filterForm.addEventListener('submit', function (event) { event.preventDefault(); var data = new FormData(filterForm); $('[data-sk-alignment-filter-state]').textContent = 'Local filters applied: ' + (data.get('project') || 'all projects') + ', ' + (data.get('query') || 'all runs') + (data.get('from') ? ', from ' + data.get('from') : '') + '.'; });
-      filterForm.addEventListener('reset', function () { $('[data-sk-alignment-filter-state]').textContent = 'No filters applied.'; });
+      filterForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var data = new FormData(filterForm);
+        var project = data.get('project').trim(), query = data.get('query').trim().toLowerCase(), from = data.get('from');
+        var matches = runs.filter(function (run) {
+          var show = (!project || run.project === project) && run.date >= from && (run.id + ' ' + run.target).toLowerCase().includes(query);
+          run.row.hidden = !show;
+          return show;
+        });
+        $('[data-sk-alignment-filter-state]').textContent = matches.length
+          ? matches.length + ' of ' + runs.length + ' runs for ' + (project || 'all projects') + '.'
+          : 'No matching runs. Change the filters or choose Reset.';
+      });
+      filterForm.addEventListener('reset', function () {
+        runs.forEach(function (run) { run.row.hidden = false; });
+        $('[data-sk-alignment-filter-state]').textContent = 'No filters applied.';
+      });
     }
     if (compareForm) {
-      compareForm.addEventListener('submit', function (event) { event.preventDefault(); var data = new FormData(compareForm); $('[data-sk-alignment-compare-state]').textContent = 'Local comparison selected: ' + data.get('baseline') + ' → ' + data.get('candidate') + '.'; });
+      compareForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var data = new FormData(compareForm);
+        var first = runs.find(function (run) { return run.id === data.get('baseline').trim(); });
+        var last = runs.find(function (run) { return run.id === data.get('candidate').trim(); });
+        var result = $('[data-sk-alignment-compare-state]');
+        if (!first || !last) result.textContent = 'Use run IDs from the local history.';
+        else if (first.project !== last.project) result.textContent = 'Choose two runs from the same project.';
+        else if (first.date >= last.date) result.textContent = 'Choose a candidate later than the baseline.';
+        else {
+          var change = last.passed - first.passed;
+          result.textContent = first.id + ' → ' + last.id + ' · ' + first.passed + ' → ' + last.passed + ' passed (' + (change > 0 ? '+' : '') + change + ').';
+        }
+      });
       compareForm.addEventListener('reset', function () { $('[data-sk-alignment-compare-state]').textContent = 'No comparison selected.'; });
     }
     // These providers are explicit local simulations. Controllers own the UI lifecycle.
@@ -104,15 +163,29 @@
     $('[data-sk-bench-theme]').onchange = function (event) { preview.dataset.skTheme = event.target.value; };
     $('[data-sk-bench-density]').onchange = function (event) { preview.dataset.skDensity = event.target.value; };
     $('[data-sk-bench-long]').onchange = function (event) { $$('[data-sk-bench-button]').forEach(function (button) { button.textContent = event.target.checked ? 'Save all changes to this project and notify the assigned team' : 'Save changes'; }); };
+    $$('[data-sk-bench-button]', preview).forEach(function (button) {
+      button.onclick = function () {
+        var row = button.closest('[data-sk-size-row]');
+        var help = $('[data-sk-state-help]', row.parentElement);
+        if ($('[data-sk-bench-state]').value === 'invalid') {
+          $('input', row).focus();
+          return;
+        }
+        help.textContent = 'Saved in this preview. ' + $('input', row).value + ' · ' + $('select', row).value + ' · Target ' + $('[data-sk-number]', row).value + '.';
+      };
+    });
     $('[data-sk-bench-state]').onchange = function (event) {
       var state = event.target.value;
       $$('input, select, button', preview).forEach(function (control) {
-        control.disabled = state === 'disabled' || (state === 'readonly' && (control.tagName === 'SELECT' || control.tagName === 'BUTTON')); control.readOnly = state === 'readonly';
+        control.disabled = state === 'disabled' || state === 'busy' || (state === 'readonly' && (control.tagName === 'SELECT' || control.tagName === 'BUTTON')); control.readOnly = state === 'readonly';
         control.removeAttribute('aria-busy'); control.removeAttribute('aria-invalid');
-        if (state === 'busy' && control.tagName === 'BUTTON') control.setAttribute('aria-busy', 'true');
+        if (state === 'busy' && control.hasAttribute('data-sk-bench-button')) control.setAttribute('aria-busy', 'true');
         if (state === 'invalid' && control.tagName !== 'BUTTON') control.setAttribute('aria-invalid', 'true');
       });
-      $$('[data-sk-state-help]', preview).forEach(function (help) { help.textContent = state === 'disabled' ? 'Unavailable: your role cannot edit this project.' : state === 'invalid' ? 'Enter a valid project value before continuing.' : state === 'busy' ? 'Saving. Activation is temporarily blocked.' : state === 'readonly' ? 'Read only: review these saved values.' : 'Use Tab to inspect focus. Controls share the same target height.'; });
+      $$('[data-sk-state-help]', preview).forEach(function (help) {
+        help.className = state === 'invalid' ? 'sk-field__error' : 'sk-field__hint';
+        help.textContent = state === 'disabled' ? 'Unavailable. Your role cannot edit this project.' : state === 'invalid' ? 'This example shows invalid values. Choose Rest to clear the errors.' : state === 'busy' ? 'Saving. Activation is temporarily blocked.' : state === 'readonly' ? 'Read only. Review these saved values.' : 'Use Tab to inspect focus. Controls share the same target height.';
+      });
     };
     var save = $('[data-sk-action-save]'), cancel = $('[data-sk-action-cancel]'), retry = $('[data-sk-action-retry]'), status = $('[data-sk-action-status]');
     var version = 0, operation = null;
@@ -156,6 +229,16 @@
     const name = $('#setup-name'), emails = $('#invite-emails');
     const role = $('#invite-role'), notify = $('[name=notifyInvitees]');
     const result = $('[data-sk-setup-result]'), finish = $('[data-setup-finish]');
+    const plan = new URLSearchParams(location.search).get('plan');
+    const plans = new Map([['free', 'Free'], ['team', 'Team'], ['organisation', 'Organisation']]);
+    if (plans.has(plan)) {
+      const hint = $('[data-setup-plan]');
+      hint.textContent = plans.get(plan) + ' plan demo. No subscription or payment is created.';
+      hint.hidden = false;
+    }
+    // Review needs the choices from the two earlier steps. A reload or
+    // copied fragment alone must never let default values replace a saved team.
+    if (location.hash === '#step-review') history.replaceState(null, '', '#step-workspace');
     let skipped = false;
     name.oninput = () => name.setCustomValidity(name.value.trim() ? '' : 'Enter a team name.');
     team.onsubmit = event => {
@@ -166,6 +249,7 @@
       const addresses = emails.value.split(/[\n,]/).map(s => s.trim()).filter(Boolean);
       return {
         name: name.value.trim(),
+        ...(plans.has(plan) && { plan }),
         invitations: skipped ? '' : [...new Set(addresses)].join(', '),
         role: role.value,
         notifyInvitees: !skipped && addresses.length > 0 && notify.checked
@@ -200,7 +284,7 @@
       const data = choices();
       progress.textContent = 'Step ' + (index + 1) + ' of 3 — ' + ['Team', 'Invite people', 'Review'][index];
       $('[data-setup-team]').textContent = data.name;
-      $('[data-sk-setup-summary]').textContent = data.name + '. ' + (data.invitations
+      $('[data-sk-setup-summary]').textContent = data.name + '. ' + (data.plan ? plans.get(data.plan) + ' plan. ' : '') + (data.invitations
         ? 'Invite ' + data.invitations + ' as ' + data.role + '. ' + (data.notifyInvitees ? 'Send an email to each person.' : 'Do not send emails.')
         : 'No invitations.');
       $('[data-setup-confirmation]').hidden = false;

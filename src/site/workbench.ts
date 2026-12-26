@@ -28,10 +28,10 @@ export function workbenchPage(): Page {
     const suffix = size === 'md' ? '' : ` sk-input--${size}`;
     return `<div class="sk-stack sk-stack--gap-8"><h3>${size === 'sm' ? 'Small' : size === 'md' ? 'Medium' : 'Large'}</h3><div class="docs-control-row" data-sk-size-row="${size}">
       <button type="button" class="sk-button sk-button--primary${size === 'md' ? '' : ` sk-button--${size}`}" data-sk-bench-button>Save changes</button>
-      <input class="sk-input${suffix}" aria-label="${size} project name" value="Website redesign" />
-      <select class="sk-select${size === 'md' ? '' : ` sk-select--${size}`}" aria-label="${size} team"><option>Product team</option><option>Platform team</option></select>
-      <div class="sk-number sk-input-group${size === 'md' ? '' : ` sk-field--${size}`}" data-sk-bench-number><input class="sk-input" aria-label="${size} target length" data-sk-number min="1" max="260" value="45" /><span class="sk-number__steppers"><button type="button" class="sk-number__step" data-sk-step="-1" aria-hidden="true" tabindex="-1">−</button><button type="button" class="sk-number__step" data-sk-step="1" aria-hidden="true" tabindex="-1">+</button></span></div>
-    </div><p class="sk-field__hint" data-sk-state-help>Use Tab to inspect focus. Controls share the same target height.</p></div>`;
+      <input class="sk-input${suffix}" aria-label="${size} project name" aria-describedby="bench-${size}-help" value="Website redesign" />
+      <select class="sk-select${size === 'md' ? '' : ` sk-select--${size}`}" aria-label="${size} team" aria-describedby="bench-${size}-help"><option>Product team</option><option>Platform team</option></select>
+      <div class="sk-number sk-input-group${size === 'md' ? '' : ` sk-field--${size}`}" data-sk-bench-number><input class="sk-input" aria-label="${size} target length" aria-describedby="bench-${size}-help" data-sk-number min="1" max="260" value="45" /><span class="sk-number__steppers"><button type="button" class="sk-number__step" data-sk-step="-1" aria-hidden="true" tabindex="-1">−</button><button type="button" class="sk-number__step" data-sk-step="1" aria-hidden="true" tabindex="-1">+</button></span></div>
+    </div><p class="sk-field__hint" id="bench-${size}-help" data-sk-state-help role="status">Use Tab to inspect focus. Controls share the same target height.</p></div>`;
   }).join('')}</div>`);
   p.section('Menu and open documents', `<p>Menu destinations stay in place. Currently open documents appear in their own section below the divider. They are not children of the last menu item. Expand Projects or follow a link to try the example pages.</p>
   <div class="sk-card" style="max-inline-size:var(--sk-layout-nav-width)"><div class="sk-card__body">
@@ -58,6 +58,16 @@ export function workbenchPage(): Page {
     <div class="sk-field"><label class="sk-field__label" for="bench-run-from">From (UTC)</label><input class="sk-input sk-field__control" id="bench-run-from" name="from" type="date" /></div>
     <div class="sk-field-row__actions"><div class="sk-field-row__action-group"><button class="sk-button sk-button--primary" type="submit">Apply filters</button><button class="sk-button sk-button--ghost" type="reset">Reset</button></div></div>
   </form><p role="status" data-sk-alignment-filter-state>No filters applied.</p>
+  <div class="sk-table" role="region" aria-label="Filtered run history" tabindex="0">
+    <table><caption class="sk-table__caption">Local run history</caption>
+      <thead><tr><th scope="col">Run</th><th scope="col">Project</th><th scope="col">Target</th><th scope="col">Date (UTC)</th><th scope="col">Passed</th></tr></thead>
+      <tbody data-bench-runs>
+        <tr><th scope="row">run-001</th><td>SekuraDesignMCP</td><td>Preview</td><td>2026-07-14</td><td>76</td></tr>
+        <tr><th scope="row">run-002</th><td>SekuraDesignMCP</td><td>Production</td><td>2026-07-15</td><td>83</td></tr>
+        <tr><th scope="row">run-003</th><td>SekuraAgentPlanner</td><td>Preview</td><td>2026-07-16</td><td>81</td></tr>
+      </tbody>
+    </table>
+  </div>
   <section class="sk-page-header sk-page-header--section" aria-labelledby="bench-compare-title" data-sk-alignment-header><div class="sk-page-header__main">
     <div class="sk-page-header__titles"><h3 class="sk-page-header__title" id="bench-compare-title">Compare two runs</h3><p class="sk-page-header__description">Choose the earlier and later run. The description stays with its heading while fields and buttons share a control row.</p></div>
     <form class="sk-field-row sk-page-header__controls" data-sk-alignment-compare>

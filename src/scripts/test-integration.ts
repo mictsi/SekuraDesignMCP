@@ -31,6 +31,13 @@ assert.ok(!validateMarkup('<nav id="workspace" aria-label="Documents"><a href="e
 for (const component of components) recipeSchema.parse(componentRecipe(component, 'html'));
 const valid = { componentIds: ['button'], markup: '<button class="sk-button" type="button">Save</button>', stylesheets: ['assets/sekura.css'], initialization: 'auto' as const, handledEvents: ['button:click'] };
 assert.equal(validateIntegration(valid).valid, true);
+const checkboxes = { ...valid, componentIds: ['checkbox'], markup: components.find(c => c.id === 'checkbox')!.html };
+assert.deepEqual(validateIntegration(checkboxes).requiredControllers, ['createSelection']);
+assert.ok(validateIntegration({ ...checkboxes, initialization: 'none' }).findings.some(f => f.rule === 'missing-behavior'));
+const independent = validateIntegration({ ...checkboxes, initialization: 'none', markup:
+  '<label class="sk-checkbox"><input type="checkbox">Email</label><fieldset data-sk-selection="elsewhere"></fieldset>' });
+assert.deepEqual(independent.requiredControllers, []);
+assert.ok(!independent.findings.some(f => f.message.includes('sk:selection:change')));
 const pair = { ...valid, componentIds: ['combobox'], markup: formChoicesExample, handledEvents: ['combobox:sk:combobox:change'] };
 const choiceCheck = validateIntegration(pair);
 assert.equal(choiceCheck.valid, true, JSON.stringify(choiceCheck.findings));

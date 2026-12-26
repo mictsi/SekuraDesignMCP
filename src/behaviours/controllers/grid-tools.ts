@@ -411,9 +411,9 @@ export function createDataGrid(root: HTMLElement, options: GridOptions = {}) {
   }
 
   function focusCell(row: string, key: string) {
-    const target = Array.from(results.querySelectorAll<HTMLElement>('[data-grid-focus]'))
-      .find(el => el.dataset.gridRow === row && el.dataset.gridFocus === key);
-    (target ?? search).focus();
+    const cells = Array.from(results.querySelectorAll<HTMLElement>('[data-grid-focus]')).filter(el => el.dataset.gridRow === row);
+    const target = cells.find(el => el.dataset.gridFocus === key);
+    (target ?? cells[0] ?? search).focus();
   }
   function info(row: RecordRow) {
     const details = node('dl', 'sk-data-grid__facts');
@@ -701,7 +701,13 @@ export function createDataGrid(root: HTMLElement, options: GridOptions = {}) {
 
   drawColumns(); drawViews(); render();
   const resize = new ResizeObserver(() => {
-    if (lastCards !== cards() && !editing && !pending) render();
+    if (lastCards === cards() || editing || pending) return;
+    const current = document.activeElement;
+    const focused = current instanceof HTMLElement && results.contains(current) ? current.dataset : undefined;
+    const closeFocused = current && inspector.contains(current) && current !== inspector;
+    render();
+    if (focused?.gridFocus) focusCell(focused.gridRow ?? '', focused.gridFocus);
+    else if (closeFocused) inspector.querySelector('button')?.focus();
   });
   resize.observe(root);
   return { destroy() {

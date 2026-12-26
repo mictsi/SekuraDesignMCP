@@ -733,6 +733,17 @@
     document.title = p.name + ' · Projects';
     $('#main').dataset.projectId = p.id;
     $('h1').textContent = p.name;
+    // Choose the linked panel before app.js creates the tab controller.
+    const tablist = $('#tab-tasks').closest('[role=tablist]');
+    const tabs = $$('[role=tab]', tablist);
+    const linkedTab = () => tabs.find(tab => tab.getAttribute('aria-controls') === (location.hash.slice(1) || 'panel-tasks'));
+    const initial = linkedTab();
+    if (initial) tabs.forEach(tab => tab.setAttribute('aria-selected', String(tab === initial)));
+    window.addEventListener('hashchange', () => linkedTab()?.click());
+    tablist.addEventListener('sk:tabs:select', () => {
+      const panel = $('[aria-selected=true]', tablist).getAttribute('aria-controls');
+      if (location.hash !== '#' + panel) history.replaceState(history.state, '', '#' + panel);
+    });
     $('.sk-breadcrumbs [aria-current]').textContent = p.name;
     $('.sk-breadcrumbs a').href = backToList();
     $('[data-project-edit]').href = projectLink('form', p, params);
@@ -866,6 +877,10 @@
   function dashboard() {
     const risks = projects.filter(atRisk), alert = $('.sk-alert--warning');
     alert.hidden = !risks.length;
+    $('.sk-alert__dismiss', alert).onclick = () => {
+      alert.hidden = true;
+      $('.docs-metrics').focus();
+    };
     $('.sk-alert__title', alert).textContent = count(risks.length) + ' need' + (risks.length === 1 ? 's' : '') + ' attention';
     $('.sk-alert__body', alert).textContent = new Intl.ListFormat('en').format(risks.map(p => p.name)) +
       (risks.length === 1 ? ' is' : ' are') + ' at risk or behind schedule.';

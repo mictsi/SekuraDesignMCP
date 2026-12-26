@@ -333,7 +333,7 @@ export const overlayComponents: ComponentSpec[] = [
     <dl class="sk-dl"><div class="sk-dl__group"><dt class="sk-dl__term">Owner</dt><dd class="sk-dl__detail">Product team</dd></div><div class="sk-dl__group"><dt class="sk-dl__term">Status</dt><dd class="sk-dl__detail">In progress</dd></div></dl>
   </div>
   <footer class="sk-drawer__footer">
-    <button type="button" class="sk-button sk-button--secondary">Edit record</button>
+    <a class="sk-button sk-button--secondary" href="example-detail.html?project=website#panel-tasks">View project tasks</a>
   </footer>
 </aside>
 
@@ -347,7 +347,10 @@ export const overlayComponents: ComponentSpec[] = [
       <span class="sk-visually-hidden">Close filters</span>
     </button>
   </header>
-  <div class="sk-drawer__body"> ... </div>
+  <div class="sk-drawer__body sk-stack sk-stack--gap-12">
+    <p>Find projects by name, owner or reviewer.</p>
+    <a class="sk-link" href="example-list.html#project-q">Open project filters</a>
+  </div>
 </div>`,
     css: `.sk-drawer {
   display: flex;
@@ -685,12 +688,14 @@ export const overlayComponents: ComponentSpec[] = [
     content: ['A few words maximum.', 'No full stop on a fragment.', 'Do not repeat the visible label verbatim — that is noise.'],
     dos: ['Show immediately on focus.', 'Keep the tooltip visible while the pointer is over it.', 'Dismiss on Escape.'],
     donts: ['Do not put links or buttons in a tooltip.', 'Do not use a tooltip as the accessible name.', 'Do not put critical information in a tooltip.'],
-    html: `<button type="button" class="sk-icon-button" aria-describedby="tip-copy">
+    html: `<code id="copy-id" class="sk-code">PRJ-432</code>
+<button type="button" class="sk-icon-button" aria-describedby="tip-copy" data-sk-copy-text aria-controls="copy-id">
   <svg aria-hidden="true" focusable="false" width="20" height="20"><use href="#sk-icon-copy" /></svg>
   <!-- The accessible NAME lives here; the tooltip only describes. -->
   <span class="sk-visually-hidden">Copy record ID</span>
 </button>
-<span class="sk-tooltip" role="tooltip" id="tip-copy">Copy record ID</span>`,
+<span class="sk-tooltip" role="tooltip" id="tip-copy">Copy record ID</span>
+<span class="sk-field__hint" role="status" data-sk-copy-feedback></span>`,
     css: `.sk-tooltip {
   position: absolute;
   z-index: var(--sk-z-tooltip);

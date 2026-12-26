@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { contrastRequirements } from '../semantic.js';
 import { densities } from '../primitives.js';
+import { PATCH_SOURCE } from '../migration.js';
 import type { ComponentSpec } from './types.js';
 import { gridComponents } from './grid-tools.js';
 import { productComponents } from './product-tools.js';
@@ -60,6 +61,6 @@ export function designContract(spec: ComponentSpec): z.infer<typeof designSchema
       error: field ? 'Keep the draft. Connect the error to the control and focus the first invalid field on submit.'
         : 'Preserve context and offer a retry scoped to failed operations.',
     },
-    example, migration: `get_migration_guide({ componentId: "${spec.id}", fromVersion: "3.2.x" })`,
+    example, migration: `get_migration_guide({ componentId: "${spec.id}", fromVersion: "${PATCH_SOURCE}" })`,
   };
 }

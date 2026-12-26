@@ -1,9 +1,9 @@
-# Upgrading to Sekura 3.3.0
+# Upgrading to Sekura 3.3.1
 
 This guide covers consuming applications and the generated samples. Install CSS,
 behaviors, native React artifacts and MCP references from the same build. The immediately
-preceding baseline is v3.2.3 at commit
-`3eb958b248a8fba65935ec554e575f4c1f474615`.
+preceding baseline is v3.3.0 at commit
+`1708cec278986b43ef504cabdc0f5cc648d4e43b`.
 
 ## Choose the upgrade path
 
@@ -14,9 +14,10 @@ preceding baseline is v3.2.3 at commit
 | v3.0.1–v3.0.3 | Follow **Path B** and review the 3.1 navigation changes; retain already-adopted alignment/hierarchy markup, then follow **Path C**. |
 | v3.1.0 or v3.1.x | Follow **Path C**. Navigation width remains fixed; no width UI is introduced. |
 | v3.2.0 through v3.2.3 | Follow **Path D**. |
+| v3.3.0 | Follow **Path E** for the patch. |
 | Code generated from earlier examples | Apply **Remove inherited example identity** below to the consuming application as well as its examples. Updating the MCP alone does not rewrite existing UI. |
 
-Finish every upgrade path with Path D and the [identity cleanup](#remove-inherited-example-identity),
+For versions before 3.3.0, include Path D. Finish every upgrade with Path E and the [identity cleanup](#remove-inherited-example-identity),
 even if alignment and navigation behavior were already migrated.
 
 Existing public component IDs, CSS classes, semantic tokens and behavior exports
@@ -25,7 +26,7 @@ interaction assumption. Navigation trees and submenus are opt-in. The disabled
 menu item correction, command focus handoff and explicit drawer styling require
 the checks below even when no new feature is adopted.
 
-### Path A — v2 to v3.3.0
+### Path A — v2 to v3.3.1
 
 1. Retain the deployed v2 application build, lockfile, generated artifacts and
    representative screenshots. The recorded baseline is v2.1 at `dc4d498`.
@@ -34,7 +35,7 @@ the checks below even when no new feature is adopted.
 2. Follow the **v2 foundation migration** later in this guide: fonts, colors,
    density, field ordering, shared geometry and modal-background ownership.
    Keep application data, services, routes and permission checks in the host.
-3. Build 3.3.0, install its complete matching asset set in an isolated application
+3. Build 3.3.1, install its complete matching asset set in an isolated application
    branch and regenerate reference recipes selectively. Merge their changes into
    application code; do not overwrite application handlers with generated demos.
 4. If necessary, use the existing `data-sk-geometry="v2"` bridge while replacing
@@ -45,7 +46,7 @@ the checks below even when no new feature is adopted.
 6. Follow **Path C**, then run repository compatibility checks and the consuming application's critical
    workflows before rollout. Retain the old application and assets for rollback.
 
-### Path B — v3.0.0 or v3.0.x to v3.3.0
+### Path B — v3.0.0 or v3.0.x to v3.3.1
 
 1. Retain the deployed application, lockfile and matching v3.0 assets. Keep the v3
    visual foundations; do not introduce the v2 geometry bridge for this upgrade.
@@ -68,11 +69,11 @@ the checks below even when no new feature is adopted.
    the application's own route, permission and error handling. Follow **Path C**
    for the additional reliability and deployment changes.
 
-### Path C — v3.1.0 or v3.1.x to v3.3.0
+### Path C — v3.1.0 or v3.1.x to v3.3.1
 
 1. Retain the deployed application, lockfile, configuration and complete asset
    set. The recorded 3.1.0 public-name baseline is commit `115375177e0a`.
-2. Install matching 3.3.0 CSS, behavior and framework artifacts. Review **Input
+2. Install matching 3.3.1 CSS, behavior and framework artifacts. Review **Input
    and overlay contracts** below and remove workarounds for duplicate events,
    invalid committed values, toast eviction and nested Escape handling.
 3. Merge the updated Angular, Blazor or Web Component recipes into the host if
@@ -85,11 +86,11 @@ the checks below even when no new feature is adopted.
    of the design file, using [DESIGN-HANDOFF.md](./DESIGN-HANDOFF.md). Check aliases,
    field order and supported coverage before replacing the team's library.
 6. Run `npm run verify` and the consuming application's critical workflows. This
-   checks public-name baselines for v2.1, v3.0.0, v3.1.0 and v3.2.3, plus focused behavior,
+   checks public-name baselines for v2.1, v3.0.0, v3.1.0, v3.2.3 and v3.3.0, plus focused behavior,
    server, product, framework and release-policy regressions. Complete the
    application-specific manual checks in `MANUAL-VALIDATION.md` before rollout.
 
-### Path D — v3.2.x to v3.3.0
+### Path D — v3.2.x to v3.3.1
 
 1. Keep the previous application, lockfile, CSS, JS and screenshots together.
    Use Node 26.15.0 or newer within 26.x and run `npm ci`. Rebuild both the
@@ -142,6 +143,23 @@ the checks below even when no new feature is adopted.
 The 3.2 dependency and Node 26 requirements still apply. See
 [the dependency record](DEPENDENCIES.md) for the Angular toolchain and package
 selection. Documentation remains available from the container and release archive.
+
+### Path E — v3.3.0 to v3.3.1
+
+1. Keep the 3.3.0 application and asset set for rollback. Deploy the matching
+   CSS, behaviors, manifest and MCP reference together. Restart the MCP server.
+2. Check local overrides at 320px and your normal desktop width. Verify date
+   ranges, segmented labels, invalid fields, disabled controls and long names
+   in each supported theme and density.
+3. For select-all groups, use one `data-sk-selection` wrapper with
+   `data-sk-select-all` and `data-sk-select-row` checkboxes. Keep standalone
+   checkboxes native. Remove duplicate selection listeners before enabling
+   automatic initialization.
+4. Retest focus after table-to-card changes, asynchronous completions and
+   recovery. Keep persistence and authorization in the application. The docs
+   preview handlers and sample downloads are local demonstrations.
+5. Run the compatibility checks and your application tests. Restore the
+   previous build and matching assets together if a required workflow fails.
 
 ## Remove inherited example identity
 
@@ -433,7 +451,7 @@ all browser suites, accessibility checks and design-kit creation. It additionall
 requires the .NET 10 SDK for Razor validation and the browser system libraries.
 `npm run site:publish` creates a local portable `dist-site/` bundle; it does not
 upload a site. The tracked sample behavior bundle and manifest are regenerated
-from the same 3.3.0 build.
+from the same 3.3.1 build.
 
 For an application that consumes the generated behavior package, create a local
 tarball with `npm pack ./dist-js`, then install that tarball in the application.
@@ -451,10 +469,10 @@ checks and an actual Angular SSR/hydration fixture; this is not a complete `ngc`
 `get_migration_guide({ fromVersion: "2.x" })` returns the v2 path and baseline.
 `get_migration_guide({ fromVersion: "3.0.0" })` or `"3.0.x"` returns the v3.0 path
 and recorded v3.0.0 baseline. `"3.1.0"` or `"3.1.x"` returns the 3.1 path and
-recorded 3.1.0 baseline. Use `"3.2.x"`, `"3.2.0"` or `"3.2.3"` for Path D and the recorded 3.2.3 baseline. `componentId` remains an optional filter. Omitting
+recorded 3.1.0 baseline. Use `"3.2.x"`, `"3.2.0"` or `"3.2.3"` for Path D and the recorded 3.2.3 baseline. Use `"3.3.0"` for Path E. `componentId` remains an optional filter. Omitting
 `fromVersion` preserves the complete guide and existing v2 baseline response.
 The existing `sekura://migration/v2-to-v3` resource remains available; new resource
-addresses include `sekura://migration/v3.3`, `sekura://migration/v3.2-to-v3.3`,
+addresses include `sekura://migration/from/v3.3.0`, `sekura://migration/v3.3`, `sekura://migration/v3.2-to-v3.3`,
 `sekura://migration/v3.2`, `sekura://migration/v3.1-to-v3.2` and
 `sekura://migration/v3.0-to-v3.2`. The older v3.1 resource addresses remain
 compatibility aliases to the current guide; the response states its target version.
@@ -490,7 +508,7 @@ No application records, routes, permissions, or stored documents need migration.
   preserves its public integration names.
 - The original v3.0.0 tag is `73d22913fa513d40926b5639096dd951d3d1fcbb`;
   `compatibility/v3.0-contract.json` preserves its public names as well.
-- The 3.1 and 3.2 baselines are in `compatibility/v3.1-contract.json` and `compatibility/v3.2-contract.json`. The current target is 3.3.0.
+- The 3.1 and 3.2 baselines are in `compatibility/v3.1-contract.json` and `compatibility/v3.2-contract.json`. The 3.3.0 baseline is in `compatibility/v3.3-contract.json`. The current target is 3.3.1.
 - `compatibility/v2-contract.json` records the public names from that baseline.
   `npm run test:compatibility` rejects removals. This is an API-name check, not a
   guarantee that every application-specific override still looks correct.
@@ -652,7 +670,7 @@ The multi-tree selection event adds `checked`; range sliders emit
 
 Review the advanced [workbench](sample/workbench.html) and
 [support contracts](sample/support.html). Search providers, file transport,
-command execution and persistence remain application-owned. All 103 components are marked stable. The current package version is 3.3.0.
+command execution and persistence remain application-owned. All 103 components are marked stable. The current package version is 3.3.1.
 Implementation completion and automated checks do not substitute for the
 application and screen-reader review documented in MANUAL-VALIDATION.md.
 

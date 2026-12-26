@@ -571,6 +571,7 @@ ${commandPalette(ctx.palette)}
 <script src="assets/workspace.js"></script>
 <script type="module" src="assets/form-lab.js"></script>
 <script src="assets/docs.js"></script>
+${page.file.startsWith('component-') ? '<script src="assets/component-previews.js"></script>' : ''}
 </body>
 </html>
 `;
@@ -585,7 +586,7 @@ export function renderExamplePage(
   content: string,
   ctx: ShellContext
 ): string {
-  const banner = `<div class="docs-example-banner">
+  const banner = `<div class="docs-example-banner" role="region" aria-label="Example information">
   <div class="docs-example-banner__inner">
     ${icon('info', 16)}
     <p class="docs-example-banner__text">
@@ -626,7 +627,7 @@ ${content}
 <body class="sk-app-shell docs-workspace-app">
 <script src="assets/icons.js"></script>
 <a class="sk-skip-link" href="#main">Skip to document</a>
-<div class="docs-workspace-banner"><p><strong>Local demo.</strong> Notes and stars stay on this device.</p><a class="sk-link" href="index.html">Back to documentation</a></div>
+<div class="docs-workspace-banner" role="region" aria-label="Example information"><p><strong>Local demo.</strong> Notes and stars stay on this device.</p><a class="sk-link" href="index.html">Back to documentation</a></div>
 <main class="sk-app-shell__main" id="main" tabindex="-1">${content}</main>
 <div class="sk-toast-region" role="status" aria-live="polite" aria-label="Notifications"></div>
 <script src="assets/sekura.iife.min.js"></script>

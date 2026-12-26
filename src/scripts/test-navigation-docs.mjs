@@ -204,6 +204,28 @@ try {
     assert.equal(await overflow.locator('summary').evaluate(element => element === document.activeElement), true);
   }, { width: 320, height: 900 });
 
+  await test('preview links open the named document and project tab and restore the active panel', async page => {
+    const preview = page.locator('[data-docs-component-preview]');
+    await page.goto(base + '/component-content-header.html');
+    await preview.getByRole('link', { name: 'Handbook' }).click();
+    assert.equal(await page.locator('#workspace-title').innerText(), 'Handbook');
+
+    await page.goto(base + '/component-tabs.html');
+    const tasks = await preview.getByRole('link', { name: 'Tasks' }).evaluate(link => link.href);
+    await preview.getByRole('link', { name: 'Details' }).click();
+    await page.locator('#panel-details').waitFor();
+    await page.goto(tasks);
+    await page.locator('#panel-tasks').waitFor();
+    await page.goBack();
+    await page.locator('#panel-details').waitFor();
+    await page.goForward();
+    await page.locator('#panel-tasks').waitFor();
+    await page.locator('#tab-people').click();
+    await page.reload();
+    assert.equal(await page.locator('#tab-people').getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('#panel-people').isVisible(), true);
+  });
+
   await test('worked detail submenu exports current local tasks once as CSV and JSON', async page => {
     await page.goto(base + '/example-detail.html');
     assert.equal(await page.locator('[data-sk-submenu][data-sk-menu-trigger]').count(), 0, 'submenu owner must not get a second root controller');
