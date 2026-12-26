@@ -104,7 +104,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
 # One image, both transports. HTTP is the default so the container is useful with
 # `docker run -p`; clients that spawn the server directly override the env var:
 #
-#   docker run -i --rm -e SEKURA_MCP_TRANSPORT=stdio sekura-design-mcp:3.2.3
+#   docker run -i --rm -e SEKURA_MCP_TRANSPORT=stdio sekura-design-mcp:3.3.0
 #
 # `runtime` is deliberately the final stage, so a bare `docker build` produces the
 # servable image rather than a variant.

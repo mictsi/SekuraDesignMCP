@@ -28,6 +28,34 @@ const test = async (name, run) => { try { await run(); passed++; } catch (error)
 const go = file => page.goto(base + file + '.html', { waitUntil: 'load' });
 const settle = () => page.waitForTimeout(100);
 
+await test('search preview updates locally and announces settled results without moving focus', async () => {
+  await go('component-search-field');
+  const search = page.getByRole('searchbox', { name: 'Search projects' });
+  const rows = page.locator('#search-results li:visible');
+  const focused = () => search.evaluate(input => document.activeElement === input);
+  const immediate = await search.evaluate(input => {
+    input.focus();
+    input.value = 'design';
+    input.dispatchEvent(new Event('input'));
+    return document.querySelectorAll('#search-results li:not([hidden])').length;
+  });
+  assert.equal(immediate, 2);
+  assert.ok(await focused());
+  await search.fill('no such project');
+  assert.equal(await rows.count(), 0);
+  assert.ok(await page.locator('[data-sk-filter-empty]').isVisible());
+  await page.waitForFunction(() => document.querySelector('[data-sk-search-announcement]').textContent === 'No matching projects');
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  assert.equal(await rows.count(), 3);
+  assert.ok(await focused());
+  await search.fill('audit');
+  await search.press('Enter');
+  assert.deepEqual(await rows.allTextContents(), ['Accessibility audit']);
+  await search.press('Escape');
+  assert.equal(await rows.count(), 3);
+  assert.ok(await focused());
+});
+
 await test('filter, selection, pagination, delete and undo share state', async () => {
   await go('example-list');
   await page.locator('#project-q').fill('Website redesign');
@@ -45,8 +73,9 @@ await test('filter, selection, pagination, delete and undo share state', async (
   assert.match(await page.locator('[data-sk-page-label]').textContent(), /2 of 2/);
   await page.locator('[data-sk-popover-target]').click();
   await page.locator('#project-filters input').nth(1).check();
-  await page.locator('[data-sk-filter-apply]').click(); await settle();
-  assert.match(await page.locator('[data-sk-filter-status]').textContent(), /of 1 projects/);
+  assert.equal(await page.locator('#project-filters').isVisible(), true);
+  assert.match(await page.locator('[data-sk-filter-status]').textContent(), /of 1 project\b/);
+  await page.locator('#project-filters [data-sk-popover-close]').click();
   await page.getByRole('button', { name: 'Remove team filter Marketing' }).click();
   assert.match(await page.locator('[data-sk-filter-status]').textContent(), /of 8 projects/);
 });
@@ -240,7 +269,7 @@ await test('created projects appear in the matching team filter', async () => {
   await page.waitForURL('**/example-list.html');
   await page.locator('#project-q').fill('Design integration test'); await settle();
   await page.locator('[data-sk-popover-target]').click(); await page.locator('#project-filters input').nth(1).check();
-  await page.locator('[data-sk-filter-apply]').click(); await settle();
+  assert.equal(new URL(page.url()).searchParams.get('team'), 'Marketing');
   assert.equal(await page.locator('#project-table tbody tr:visible').count(), 1);
   assert.match(await page.locator('#project-table tbody tr:visible th').textContent(), /Design integration test/);
 });

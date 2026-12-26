@@ -136,10 +136,18 @@ export const semanticTokens: SemanticToken[] = [
     'neutral.600', 'neutral.100', 'neutral.800', 'neutral.100'),
   t('color-text-tertiary', 'text', 'Lowest-emphasis readable text: timestamps, counts, metadata. Still clears 4.5:1.',
     'neutral.500', 'neutral.200', 'neutral.700', 'neutral.200'),
-  t('color-text-disabled', 'text', 'Text inside a control the user cannot operate. WCAG 1.4.3 exempts it; never use it for information the user needs.',
-    'neutral.400', 'neutral.600', 'neutral.500', 'neutral.500', true),
+  t('color-text-disabled', 'text', 'Text inside a disabled control. Use secondary text for separate guidance.',
+    'neutral.500', 'neutral.350', 'neutral.700', 'neutral.200'),
   t('color-text-placeholder', 'text', 'Input placeholder. Held to 4.5:1 deliberately — most systems fail here.',
     'neutral.500', 'neutral.200', 'neutral.700', 'neutral.200'),
+  t('color-syntax-keyword', 'text', 'Keywords in code examples.',
+    'violet.700', 'violet.200', 'violet.900', 'violet.100'),
+  t('color-syntax-string', 'text', 'String literals in code examples.',
+    'jade.700', 'jade.200', 'jade.900', 'jade.100'),
+  t('color-syntax-number', 'text', 'Numbers in code examples.',
+    'amber.800', 'amber.200', 'amber.900', 'amber.100'),
+  t('color-syntax-function', 'text', 'Function names in code examples.',
+    'cobalt.700', 'cobalt.200', 'cobalt.900', 'cobalt.100'),
   t('color-text-on-brand', 'text', 'Text and icons sitting on color-surface-brand.',
     'neutral.0', 'neutral.950', 'neutral.0', 'neutral.1000'),
   t('color-text-on-accent', 'text', 'Text and icons sitting on color-surface-accent.',
@@ -187,7 +195,7 @@ export const semanticTokens: SemanticToken[] = [
   t('color-focus-ring-offset', 'focus', 'The gap drawn between the control and the ring, so the ring never merges into the fill.',
     'neutral.0', 'neutral.950', 'neutral.0', 'neutral.1000'),
   t('color-focus-ring-inverse', 'focus', 'Focus ring used on brand or inverse fills where the standard ring would disappear.',
-    'neutral.0', 'neutral.0', 'neutral.0', 'neutral.0'),
+    'neutral.0', 'neutral.950', 'neutral.0', 'neutral.1000'),
 
   /* ---------------------------------------------------------------- *
    * Actions
@@ -244,7 +252,7 @@ export const semanticTokens: SemanticToken[] = [
   t('color-action-disabled-bg', 'action', 'Fill of any disabled button.',
     'neutral.200', 'neutral.800', 'neutral.200', 'neutral.800', true),
   t('color-action-disabled-text', 'action', 'Label of any disabled button.',
-    'neutral.400', 'neutral.600', 'neutral.500', 'neutral.500', true),
+    'neutral.500', 'neutral.350', 'neutral.700', 'neutral.200'),
 
   /* ---------------------------------------------------------------- *
    * Status
@@ -336,7 +344,9 @@ export const semanticTokens: SemanticToken[] = [
     'cobalt.600', 'cobalt.400', 'cobalt.800', 'cobalt.200'),
   t('color-control-checked-mark', 'form', 'The tick or dot drawn inside a checked control.',
     'neutral.0', 'neutral.950', 'neutral.0', 'neutral.1000'),
-  t('color-control-track', 'form', 'Unfilled track of a switch, slider or progress bar. It is a graphical object that conveys state, so it is held to 3:1 rather than treated as decoration.',
+  t('color-progress-track', 'form', 'Unfilled progress track, outlined against the background.',
+    'neutral.50', 'neutral.800', 'neutral.0', 'neutral.1000'),
+  t('color-control-track', 'form', 'Unfilled track of a switch. It is a graphical object that conveys state, so it is held to 3:1 rather than treated as decoration.',
     'neutral.400', 'neutral.400', 'neutral.900', 'neutral.200'),
 
   /* ---------------------------------------------------------------- *
@@ -433,10 +443,46 @@ const surfacesForText = [
   'color-surface-subtle',
   'color-surface-sunken',
   'color-surface-raised',
+  'color-surface-selected',
   'color-surface-overlay',
 ];
 
 export const contrastRequirements: ContrastRequirement[] = [
+  ...['keyword', 'string', 'number', 'function'].map((role): ContrastRequirement => ({
+    foreground: `color-syntax-${role}`,
+    background: 'color-surface-sunken',
+    use: 'body-text',
+    note: 'Highlighted syntax must remain as legible as normal code.',
+  })),
+  ...['color-control-checked', 'color-action-primary-bg', 'color-status-success-solid', 'color-status-danger-solid', 'color-status-warning-solid'].map((foreground): ContrastRequirement => ({
+    foreground,
+    background: 'color-progress-track',
+    use: 'ui-component',
+    note: 'A filled progress segment must be distinguishable from its track.',
+  })),
+  ...['color-surface-inverse', 'color-surface-brand'].map((background): ContrastRequirement => ({
+    foreground: 'color-focus-ring-inverse', background, use: 'ui-component',
+    note: 'Keyboard focus stays visible over inverse and solid brand surfaces.',
+  })),
+  ...['color-surface-selected', 'color-surface-sunken'].flatMap(background =>
+    ['color-border-brand', 'color-focus-ring'].map((foreground): ContrastRequirement => ({
+      foreground, background, use: 'ui-component',
+      note: 'Selection boundaries and focus rings stay visible on tinted and recessed controls.',
+    }))),
+  ...([
+    ['color-text-disabled', 'color-surface-disabled'],
+    ['color-text-disabled', 'color-field-bg-disabled'],
+    ['color-text-disabled', 'color-surface-base'],
+    ['color-text-disabled', 'color-surface-selected'],
+    ['color-action-disabled-text', 'color-action-disabled-bg'],
+    ['color-text-on-brand', 'color-surface-brand'],
+    ['color-text-on-brand', 'color-action-primary-bg'],
+  ] as const).map(([foreground, background]): ContrastRequirement => ({
+    foreground,
+    background,
+    use: 'body-text',
+    note: 'Control text and icons retain readable contrast against their actual fill.',
+  })),
   // Text on every surface it is permitted to appear on.
   ...surfacesForText.flatMap((bg): ContrastRequirement[] => [
     {
@@ -616,7 +662,7 @@ export const contrastRequirements: ContrastRequirement[] = [
     foreground: 'color-control-track',
     background: 'color-surface-base',
     use: 'ui-component',
-    note: 'The unfilled portion of a switch or progress bar must be perceivable.',
+    note: 'The unfilled track of a switch must be perceivable.',
   },
   {
     foreground: 'color-focus-ring',

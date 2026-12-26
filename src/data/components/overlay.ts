@@ -109,8 +109,8 @@ export const overlayComponents: ComponentSpec[] = [
 
     <div class="sk-dialog__body">
       <p>
-        This removes <strong>128 records</strong> and cannot be undone. Any service
-        everyone assigned to it will lose access immediately.
+        This removes <strong>128 records</strong> and cannot be undone.
+        Everyone assigned to the project will lose access immediately.
       </p>
       <div class="sk-field">
         <label class="sk-field__label" for="confirm-phrase">Type <code class="sk-code">Website redesign</code> to confirm</label>
@@ -161,7 +161,7 @@ export const overlayComponents: ComponentSpec[] = [
   align-items: flex-start;
   gap: var(--sk-space-12);
   flex: 0 0 auto;
-  padding: var(--sk-space-20) var(--sk-space-20) var(--sk-space-12);
+  padding: calc(var(--sk-stack-gap) + var(--sk-space-4)) calc(var(--sk-cell-padding-inline) + var(--sk-space-4)) var(--sk-control-padding-inline);
 }
 
 .sk-dialog__title {
@@ -179,7 +179,7 @@ export const overlayComponents: ComponentSpec[] = [
   flex: 1 1 auto;
   min-block-size: 0;
   min-inline-size: 0;
-  padding: 0 var(--sk-space-20) var(--sk-space-20);
+  padding: 0 calc(var(--sk-cell-padding-inline) + var(--sk-space-4)) calc(var(--sk-stack-gap) + var(--sk-space-4));
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
@@ -194,13 +194,14 @@ export const overlayComponents: ComponentSpec[] = [
   justify-content: flex-end;
   gap: var(--sk-space-8);
   flex: 0 0 auto;
-  padding: var(--sk-space-16) var(--sk-space-20);
+  padding: var(--sk-stack-gap) calc(var(--sk-cell-padding-inline) + var(--sk-space-4));
   border-block-start: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
   background-color: var(--sk-color-surface-overlay);
 }
 .sk-dialog__footer > .sk-button { flex: 0 1 auto; }
 
-.sk-dialog--sm { max-inline-size: min(24rem, calc(100vw - var(--sk-space-32))); }
+.sk-dialog--destructive .sk-dialog__title { color: var(--sk-color-status-danger-text); }
+.sk-dialog--confirm, .sk-dialog--sm { max-inline-size: min(24rem, calc(100vw - var(--sk-space-32))); }
 .sk-dialog--lg { max-inline-size: min(48rem, calc(100vw - var(--sk-space-32))); }
 
 /* Full-screen, either by request or because the viewport is too narrow for a
@@ -365,7 +366,7 @@ export const overlayComponents: ComponentSpec[] = [
   align-items: flex-start;
   gap: var(--sk-space-12);
   flex: 0 0 auto;
-  padding: var(--sk-space-16);
+  padding: var(--sk-stack-gap) var(--sk-cell-padding-inline);
   border-block-end: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
 }
 .sk-drawer__title {
@@ -381,7 +382,7 @@ export const overlayComponents: ComponentSpec[] = [
   flex: 1 1 auto;
   min-block-size: 0;
   min-inline-size: 0;
-  padding: var(--sk-space-16);
+  padding: var(--sk-stack-gap) var(--sk-cell-padding-inline);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -391,7 +392,7 @@ export const overlayComponents: ComponentSpec[] = [
   flex-wrap: wrap;
   gap: var(--sk-space-8);
   flex: 0 0 auto;
-  padding: var(--sk-space-12) var(--sk-space-16);
+  padding: var(--sk-row-padding-block) var(--sk-cell-padding-inline);
   border-block-start: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
 }
 
@@ -530,22 +531,20 @@ export const overlayComponents: ComponentSpec[] = [
     dos: ['Flip placement to stay in the viewport.', 'Support light dismiss.', 'Return focus to the trigger.'],
     donts: ['Do not trap focus unless it is a form.', 'Do not nest popovers.', 'Do not open a popover on hover if it contains interactive content.'],
     html: `<button type="button" class="sk-button sk-button--secondary"
-        popovertarget="filters-popover" aria-expanded="false">
-  <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-filter" /></svg>
-  Filters
-  <span class="sk-badge sk-badge--brand sk-badge--sm">2</span>
+        data-sk-popover-trigger="filters-popover" aria-controls="filters-popover" aria-expanded="false">
+  How do project filters work?
 </button>
 
-<div class="sk-popover sk-popover--arrow" id="filters-popover" popover>
+<div class="sk-popover sk-popover--help" id="filters-popover" role="group" aria-labelledby="filters-popover-title" hidden>
   <header class="sk-popover__header">
-    <h3 class="sk-popover__title">Filter projects</h3>
+    <h3 class="sk-popover__title" id="filters-popover-title">Project filters</h3>
   </header>
   <div class="sk-popover__body">
-    <fieldset class="sk-fieldset"> ... </fieldset>
+    Results update as you type or select a filter. Choose multiple teams to see projects from any of them.
+    <a class="sk-link" href="example-list.html">Try project filters</a>
   </div>
   <footer class="sk-popover__footer">
-    <button type="button" class="sk-button sk-button--ghost sk-button--sm">Clear</button>
-    <button type="button" class="sk-button sk-button--primary sk-button--sm">Apply</button>
+    <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-sk-popover-close>Close</button>
   </footer>
 </div>`,
     css: `.sk-popover {
@@ -594,7 +593,7 @@ export const overlayComponents: ComponentSpec[] = [
   justify-content: flex-end;
   gap: var(--sk-space-8);
   flex: 0 0 auto;
-  padding: var(--sk-space-12) var(--sk-space-16);
+  padding: var(--sk-row-padding-block) var(--sk-cell-padding-inline);
   border-block-start: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
 }
 
@@ -614,7 +613,8 @@ export const overlayComponents: ComponentSpec[] = [
 }
 
 .sk-popover--sm { inline-size: min(16rem, calc(100vw - var(--sk-space-32))); }
-.sk-popover--lg { inline-size: min(28rem, calc(100vw - var(--sk-space-32))); }
+.sk-popover--help .sk-popover__body { line-height: var(--sk-line-height-body-md); overflow-wrap: anywhere; }
+.sk-popover--help, .sk-popover--lg { inline-size: min(28rem, calc(100vw - var(--sk-space-32))); }
 
 @media (prefers-reduced-motion: no-preference) {
   .sk-popover:popover-open { animation: sk-menu-in var(--sk-duration-fast) var(--sk-easing-entrance); }

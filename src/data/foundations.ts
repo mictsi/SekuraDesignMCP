@@ -6,6 +6,8 @@
  * decision, so rules are stated as rules, not as suggestions.
  */
 
+import { THEMES, contrastRequirements } from './tokens.js';
+
 export interface Foundation {
   id: string;
   title: string;
@@ -180,7 +182,7 @@ contrast audit whenever a palette or mapping changes.
 
 ## The contrast contract
 
-The system declares 86 pairings and verifies each in all four themes — 344 checks
+The system declares ${contrastRequirements.length} pairings and verifies each in all four themes — ${contrastRequirements.length * THEMES.length} checks
 in total. Run \`audit_theme\` to see them, or \`check_contrast\` for an arbitrary
 pair. The declared pairings are the promise; a pairing that is not declared is not
 promised, and must not be used to carry meaning.
@@ -883,6 +885,8 @@ common live-region bug.
 ## Forms
 
 - Visible, persistent labels. A placeholder is not a label.
+- For searchable choices, prefer Combobox for one option and Multi-select for many. See the [form choices pattern](patterns.html#form-choices).
+- Typing filters candidates. Only an explicit choice commits an ID. Keep the query separate from the submitted values and retain existing chips during a new search.
 - Associate hints and errors through aria-describedby. Put explanations immediately after the label and before the input; keep validation feedback below. Maintain the same DOM and visual order.
 - \`aria-describedby\` listing hint then error, in that order — order determines
   reading order.
@@ -915,12 +919,14 @@ contrast, then do the manual work anyway.`,
   {
     id: 'content-and-voice',
     title: 'Content and voice',
-    summary: 'Plain, specific, and honest about system state. The interface says what happened.',
+    summary: 'UX copywriting for labels, actions, errors and ownership. Choose a neutral label, “My” or “Your” by who is speaking.',
     rules: [
       'Sentence case everywhere except proper nouns.',
       'Say what happened and what to do next.',
       'Be specific about scope and quantity.',
       'Never blame the user.',
+      'Omit unnecessary pronouns. Use “My” for a personal collection the person controls and “your” when the product addresses them.',
+      'Name shared, assigned or suggested work precisely. Keep one point of view for the same concept across screens.',
       'Use absolute timestamps; relative time is supporting detail.',
     ],
     body: `## Voice
@@ -928,6 +934,28 @@ contrast, then do the manual work anyway.`,
 Direct, calm, precise. The reader is a competent professional doing their job, not
 a guest to be entertained. Skip exclamation marks, skip jokes in error states, and
 skip the word "simply" — if it were simple they would not be reading the message.
+
+## My, your or neither
+
+Start with the shortest accurate label. Ask who chose the content and who is
+speaking. Add a pronoun only when it clarifies the answer.
+
+| Context | Write | Reason |
+|---|---|---|
+| Navigation, fields and actions | Projects, Settings, Owner, Save changes | The object or action is clear on its own. |
+| A collection curated by the person | My drafts, My saved views | Use first person where ownership distinguishes personal content from a shared collection. |
+| A prompt or recovery message | Check your email for a code. | The product is addressing the reader. |
+| Direct user commitment | I agree to the terms | The person makes the statement. Keep it an explicit choice. |
+| Shared or delegated work | Team projects, Assigned to me, Created by me | Name the relationship. An assignee may have no ownership rights. |
+| A system decision | Suggested reviewers, AI draft, Recommended for you | Credit the source and let the person decide what to accept. |
+
+Use the same label in navigation, page titles, breadcrumbs, menus and accessible
+names. Avoid alternating “My drafts” and “Your drafts” for the same destination.
+Choose “Saved views” when personal scope is already obvious. For an administrator
+editing another account, name that account, for example “Ana Silva’s permissions”.
+Give translators the whole sentence and the speaker’s role.
+
+For more on point of view, see [Your vs. My? UX Writing Guidelines](https://smart-interface-design-patterns.com/articles/your-vs-my/).
 
 ## Capitalisation
 

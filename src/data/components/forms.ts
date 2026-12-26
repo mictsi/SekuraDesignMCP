@@ -79,6 +79,7 @@ export const formComponents: ComponentSpec[] = [
       'Never put the error in the placeholder — it disappears the moment the user types.',
     ],
     dos: [
+      'For existing values people find by typing, prefer Combobox for one choice and Multi-select for many. See the form-choices pattern.',
       'Keep the label visible. A placeholder is not a label; it vanishes exactly when a user needs to check what they are filling in.',
       'Validate on blur for format, on submit for everything, and never on every keystroke.',
       'Preserve the user’s input when server validation fails.',
@@ -115,20 +116,20 @@ export const formComponents: ComponentSpec[] = [
 </div>
 
 <!-- Related fields and actions share label/hint/control/feedback tracks. -->
-<form class="sk-field-row" method="get">
+<form class="sk-field-row" method="get" action="example-list.html">
   <div class="sk-field">
     <label class="sk-field__label" for="filter-project">Project key</label>
     <p class="sk-field__hint" id="filter-project-hint">Leave blank to show all projects.</p>
-    <input class="sk-input sk-field__control" id="filter-project" name="project" aria-describedby="filter-project-hint" />
+    <input class="sk-input sk-field__control" id="filter-project" name="q" aria-describedby="filter-project-hint" />
     <div class="sk-field__support"></div>
   </div>
   <div class="sk-field">
     <label class="sk-field__label" for="filter-through">Through date</label>
-    <input class="sk-input sk-field__control" id="filter-through" name="through" type="date" />
+    <input class="sk-input sk-field__control" id="filter-through" name="to" type="date" />
   </div>
   <div class="sk-field-row__actions">
     <div class="sk-field-row__action-group">
-      <button class="sk-button sk-button--primary" type="submit">Apply filters</button>
+      <button class="sk-button sk-button--primary" type="submit">View projects</button>
       <button class="sk-button sk-button--ghost" type="reset">Reset</button>
     </div>
   </div>
@@ -227,7 +228,7 @@ export const formComponents: ComponentSpec[] = [
 .sk-field[data-valid] .sk-input { border-color: var(--sk-color-field-border-success); }
 
 .sk-field[data-disabled] .sk-field__label,
-.sk-field[data-disabled] .sk-field__hint { color: var(--sk-color-text-disabled); }
+.sk-field[data-disabled] .sk-field__hint { color: var(--sk-color-text-secondary); }
 
 /* --- Inline: wraps to stacked automatically, no breakpoint needed --- */
 .sk-field--sm { --sk-control-size: var(--sk-control-height-sm); }
@@ -247,12 +248,16 @@ export const formComponents: ComponentSpec[] = [
 .sk-field--horizontal { flex-direction: column; }
 @media (min-width: 48rem) {
   .sk-field--horizontal {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: var(--sk-space-24);
+    display: grid;
+    grid-template-columns: min(35%, 14rem) minmax(0, 1fr);
+    gap: var(--sk-space-6) var(--sk-stack-gap);
+    align-items: start;
+    overflow-wrap: anywhere;
   }
-  .sk-field--horizontal .sk-field__label { flex: 0 0 14rem; padding-block-start: var(--sk-space-8); }
-  .sk-field--horizontal > :not(.sk-field__label) { flex: 1 1 auto; min-inline-size: 0; }
+  .sk-field--horizontal > * { grid-column: 2; min-inline-size: 0; }
+  .sk-field--horizontal > .sk-field__label { grid-column: 1; grid-row: 1; padding-block-start: var(--sk-control-padding-block); }
+  .sk-field--horizontal > .sk-field__hint { grid-column: 1; grid-row: 2; }
+  .sk-field--horizontal > :is(.sk-field__control, .sk-input, .sk-select, .sk-textarea, .sk-input-group) { grid-row: 1; }
 }
 /* The error message is red text with a red icon. HCM discards both, so the
    only remaining signal is the words — which is why the message always states
@@ -263,7 +268,7 @@ export const formComponents: ComponentSpec[] = [
   .sk-field__error svg { fill: CanvasText; }
 }
 `,
-    related: ['text-field', 'textarea', 'select', 'checkbox', 'radio-group', 'switch'],
+    related: ['text-field', 'textarea', 'combobox', 'select', 'checkbox', 'radio-group', 'switch'],
   },
 
   {
@@ -375,7 +380,7 @@ export const formComponents: ComponentSpec[] = [
   <label class="sk-field__label" for="pw">Password</label>
   <div class="sk-input-group">
     <input class="sk-input" id="pw" type="password" autocomplete="current-password" />
-    <button type="button" class="sk-input-group__action" aria-pressed="false" aria-controls="pw">
+    <button type="button" class="sk-input-group__action" data-sk-password-toggle aria-pressed="false" aria-controls="pw">
       <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-eye" /></svg>
       <span class="sk-visually-hidden">Show password</span>
     </button>
@@ -387,7 +392,7 @@ export const formComponents: ComponentSpec[] = [
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: var(--sk-control-size, var(--sk-control-height-md));
-  padding-inline: var(--sk-space-12);
+  padding-inline: var(--sk-control-padding-inline);
   padding-block: max(0px, calc((var(--sk-control-size, var(--sk-control-height-md)) - 1lh - 2 * var(--sk-border-width-hairline)) / 2));
   background-color: var(--sk-color-field-bg);
   border: var(--sk-border-width-hairline) solid var(--sk-color-field-border);
@@ -428,6 +433,8 @@ input.sk-input { line-height: normal; }
   background-color: var(--sk-color-field-bg-disabled);
   border-color: var(--sk-color-border-disabled);
   color: var(--sk-color-text-disabled);
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
   cursor: not-allowed;
 }
 
@@ -509,7 +516,18 @@ input.sk-input { line-height: normal; }
   color: var(--sk-color-text-secondary);
   cursor: pointer;
 }
+.sk-input-group__action:not(:has(svg)) {
+  inline-size: auto;
+  max-inline-size: 50%;
+  min-inline-size: var(--sk-control-height-md);
+  padding-inline: var(--sk-control-padding-inline);
+  font-size: var(--sk-font-size-body-sm);
+  overflow-wrap: anywhere;
+}
 .sk-input-group__action:hover { background-color: var(--sk-color-surface-hover); color: var(--sk-color-text-primary); }
+.sk-input-group__action[aria-pressed] { border-inline-start: 2px solid transparent; }
+.sk-input-group__action[aria-pressed="true"] { background-color: var(--sk-color-surface-selected); color: var(--sk-color-text-brand); border-inline-start-color: currentColor; }
+.sk-input-group__action:focus-visible { outline: var(--sk-focus-ring-width) solid var(--sk-color-focus-ring); outline-offset: -3px; }
 .sk-input-group__action > svg { fill: currentColor; }
 
 /* Native datalist indicators may appear only on hover. Paint a permanent,
@@ -619,7 +637,7 @@ input.sk-input { line-height: normal; }
     css: `.sk-textarea {
   inline-size: 100%;
   min-inline-size: 0;
-  padding: var(--sk-space-8) var(--sk-space-12);
+  padding: var(--sk-control-padding-block) var(--sk-control-padding-inline);
   background-color: var(--sk-color-field-bg);
   border: var(--sk-border-width-hairline) solid var(--sk-color-field-border);
   border-radius: var(--sk-radius-md);
@@ -644,6 +662,8 @@ input.sk-input { line-height: normal; }
   background-color: var(--sk-color-field-bg-disabled);
   border-color: var(--sk-color-border-disabled);
   color: var(--sk-color-text-disabled);
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
   cursor: not-allowed;
   resize: none;
 }
@@ -687,14 +707,14 @@ input.sk-input { line-height: normal; }
     summary:
       'Choose one value from a known, closed list. Built on the native <select>, because the native control gets mobile pickers, keyboard type-ahead and assistive technology support for free.',
     whenToUse: [
-      'More than about seven options, where radios would dominate the form.',
-      'A familiar closed list: country, timezone, record type, environment.',
+      'A short, familiar list with one answer and no need to type to filter.',
+      'Compact choices such as sort order or a reporting period where a native mobile picker is useful.',
     ],
     whenNotToUse: [
-      'Two to five options — use a Radio group so all choices are visible.',
-      'Exactly two mutually exclusive options — use a Switch or Segmented control.',
-      'A list the user needs to filter — use Combobox.',
-      'Multiple selection — use checkboxes or a multi-select Combobox. Native multi-select is famously unusable.',
+      'Options people need to compare side by side. Use a Radio group.',
+      'A single setting that takes effect immediately. Use a Switch.',
+      'Searchable single selection. Prefer Combobox for people, locations and other named records.',
+      'Multiple selection. Prefer searchable Multi-select or visible checkboxes for a few options.',
     ],
     anatomy: [
       { part: 'Select', required: true, description: 'Native <select>.' },
@@ -758,7 +778,7 @@ input.sk-input { line-height: normal; }
       'Keep the option list stable — options that appear and disappear are disorienting.',
     ],
     donts: [
-      'Do not use a select for fewer than about five options.',
+      'Avoid a fixed option-count rule. Consider whether people need to search or compare.',
       'Do not auto-submit on change without warning.',
       'Do not use native multiple selection.',
       'Do not put interactive content in an option; it is text only.',
@@ -791,7 +811,7 @@ input.sk-input { line-height: normal; }
   min-inline-size: 0;
   min-block-size: var(--sk-control-size, var(--sk-control-height-md));
   /* Inline-end padding leaves room for the chevron; logical so RTL flips it. */
-  padding-inline: var(--sk-space-12) var(--sk-space-32);
+  padding-inline: var(--sk-control-padding-inline) var(--sk-space-32);
   padding-block: max(0px, calc((var(--sk-control-size, var(--sk-control-height-md)) - 1lh - 2 * var(--sk-border-width-hairline)) / 2));
   background-color: var(--sk-color-field-bg);
   border: var(--sk-border-width-hairline) solid var(--sk-color-field-border);
@@ -823,6 +843,8 @@ input.sk-input { line-height: normal; }
   background-color: var(--sk-color-field-bg-disabled);
   border-color: var(--sk-color-border-disabled);
   color: var(--sk-color-text-disabled);
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
   cursor: not-allowed;
 }
 .sk-select[data-placeholder] { color: var(--sk-color-text-placeholder); }
@@ -853,12 +875,13 @@ input.sk-input { line-height: normal; }
       'An independent binary choice, or one of several non-exclusive choices. Supports an indeterminate state for "some of the children are selected".',
     whenToUse: [
       'Opting in or out of a single thing: "Send me deployment notifications".',
-      'Selecting several items from a list.',
+      'Choosing several items from a short list that fits in view.',
       'Bulk selection in a table, with a tri-state header checkbox.',
     ],
     whenNotToUse: [
       'A setting that applies immediately with no save step — use Switch, which announces on/off rather than checked.',
       'Mutually exclusive options — use a Radio group.',
+      'Searching for several records by name or code. Prefer Multi-select.',
     ],
     anatomy: [
       { part: 'Input', required: true, description: 'A native <input type="checkbox">, visually replaced but never display:none — it stays in the accessibility tree and keeps native keyboard behaviour.' },
@@ -1032,6 +1055,7 @@ input.sk-input { line-height: normal; }
 .sk-checkbox__input:hover:not(:disabled) + .sk-checkbox__box { border-color: var(--sk-color-border-interactive); }
 
 .sk-checkbox__input:disabled + .sk-checkbox__box {
+  color: var(--sk-color-text-disabled);
   background-color: var(--sk-color-surface-disabled);
   border-color: var(--sk-color-border-disabled);
 }
@@ -1048,6 +1072,8 @@ input.sk-input { line-height: normal; }
   gap: var(--sk-space-2);
 }
 .sk-checkbox__label { font-size: var(--sk-font-size-body-md); line-height: var(--sk-line-height-body-md); color: var(--sk-color-text-primary); }
+.sk-checkbox--described { align-items: flex-start; }
+.sk-checkbox--described .sk-checkbox__content { gap: var(--sk-space-4); overflow-wrap: anywhere; }
 .sk-checkbox__description { font-size: var(--sk-font-size-body-sm); line-height: var(--sk-line-height-body-sm); color: var(--sk-color-text-secondary); }
 
 .sk-checkbox--card {
@@ -1071,7 +1097,7 @@ input.sk-input { line-height: normal; }
 
 @media (forced-colors: active) {
   .sk-checkbox__box { border-color: ButtonBorder; }
-  .sk-checkbox__input:checked + .sk-checkbox__box { background-color: Highlight; border-color: Highlight; color: HighlightText; }
+  .sk-checkbox__input:is(:checked, :indeterminate) + .sk-checkbox__box { forced-color-adjust: none; background-color: Highlight; border-color: Highlight; color: HighlightText; }
   .sk-checkbox__input:focus-visible + .sk-checkbox__box { outline-color: Highlight; }
 }`,
     related: ['radio-group', 'switch', 'fieldset', 'table'],
@@ -1089,7 +1115,7 @@ input.sk-input { line-height: normal; }
       'Choices with consequences the user should compare side by side.',
     ],
     whenNotToUse: [
-      'More than about seven options — use Select.',
+      'Lookups by name or code. Prefer a searchable Combobox for single selection.',
       'Non-exclusive choices — use checkboxes.',
       'A binary immediate setting — use Switch.',
     ],
@@ -1235,6 +1261,7 @@ input.sk-input { line-height: normal; }
   border-color: var(--sk-color-border-disabled);
   background-color: var(--sk-color-surface-disabled);
 }
+.sk-radio__input:disabled:checked + .sk-radio__control { border-color: var(--sk-color-text-disabled); }
 .sk-radio:has(.sk-radio__input:disabled) { cursor: not-allowed; color: var(--sk-color-text-disabled); }
 
 .sk-radio__content { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--sk-space-2); }
@@ -1407,7 +1434,7 @@ input.sk-input { line-height: normal; }
 
 .sk-switch__input:checked ~ .sk-switch__track { background-color: var(--sk-color-control-checked); }
 .sk-switch__input:checked ~ .sk-switch__track .sk-switch__thumb { translate: 1rem 0; }
-[dir="rtl"] .sk-switch__input:checked ~ .sk-switch__track .sk-switch__thumb { translate: -1rem 0; }
+.sk-switch__input:dir(rtl):checked ~ .sk-switch__track .sk-switch__thumb { translate: -1rem 0; }
 
 .sk-switch__input:focus-visible ~ .sk-switch__track {
   outline: var(--sk-focus-ring-width) solid var(--sk-color-focus-ring);
@@ -1415,30 +1442,54 @@ input.sk-input { line-height: normal; }
 }
 
 .sk-switch__input:disabled ~ .sk-switch__track { background-color: var(--sk-color-surface-disabled); cursor: not-allowed; }
-.sk-switch__input:disabled ~ .sk-switch__track .sk-switch__thumb { box-shadow: none; }
+.sk-switch__input:disabled { cursor: not-allowed; }
+.sk-switch__input:disabled ~ .sk-switch__track .sk-switch__thumb { box-shadow: none; background-color: var(--sk-color-text-disabled); }
 
-.sk-switch[data-pending] .sk-switch__thumb {
-  border: 2px solid var(--sk-color-control-checked);
+.sk-switch[data-pending] .sk-switch__input { cursor: progress; }
+.sk-switch[data-pending] .sk-switch__track .sk-switch__thumb {
+  border: 2px solid var(--sk-color-surface-base);
   border-block-start-color: transparent;
   background-color: transparent;
   animation: sk-spin var(--sk-duration-deliberate) linear infinite;
 }
 
+.sk-switch[data-pending] .sk-switch__input:disabled ~ .sk-switch__track .sk-switch__thumb {
+  border-color: var(--sk-color-text-disabled);
+  border-block-start-color: transparent;
+  background-color: transparent;
+}
 .sk-switch--leading { flex-direction: row-reverse; justify-content: flex-end; }
 .sk-switch--leading .sk-switch__track { order: 0; }
+.sk-switch--leading .sk-switch__input { inset-inline-start: 0; inset-inline-end: auto; }
 
+.sk-switch--sm .sk-switch__input { inline-size: 2rem; }
 .sk-switch--sm .sk-switch__track { inline-size: 2rem; block-size: 1.25rem; }
 .sk-switch--sm .sk-switch__thumb { inline-size: 0.875rem; block-size: 0.875rem; }
 .sk-switch--sm .sk-switch__input:checked ~ .sk-switch__track .sk-switch__thumb { translate: 0.75rem 0; }
+.sk-switch--sm .sk-switch__input:dir(rtl):checked ~ .sk-switch__track .sk-switch__thumb { translate: -0.75rem 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .sk-switch__thumb, .sk-switch__track { transition-duration: var(--sk-duration-instant); }
 }
 
 @media (forced-colors: active) {
-  .sk-switch__track { border: 1px solid ButtonBorder; background-color: ButtonFace; }
+  .sk-switch__track { forced-color-adjust: none; outline: 1px solid ButtonBorder; background-color: ButtonFace; }
   .sk-switch__input:checked ~ .sk-switch__track { background-color: Highlight; }
   .sk-switch__thumb { background-color: ButtonText; }
+  .sk-switch__input:checked ~ .sk-switch__track .sk-switch__thumb { background-color: HighlightText; }
+  .sk-switch__input:disabled ~ .sk-switch__track { background-color: ButtonFace; }
+  .sk-switch__input:disabled ~ .sk-switch__track .sk-switch__thumb { background-color: GrayText; }
+  .sk-switch__input:focus-visible ~ .sk-switch__track { outline-color: Highlight; }
+  .sk-switch[data-pending] .sk-switch__track .sk-switch__thumb {
+    border-color: ButtonText;
+    border-block-start-color: transparent;
+    background-color: transparent;
+  }
+  .sk-switch[data-pending] .sk-switch__input:checked ~ .sk-switch__track .sk-switch__thumb {
+    border-color: HighlightText;
+    border-block-start-color: transparent;
+    background-color: transparent;
+  }
 }`,
     related: ['checkbox', 'form-field', 'theme-toggle'],
   },
@@ -1449,14 +1500,14 @@ input.sk-input { line-height: normal; }
     category: 'form',
     status: 'stable',
     summary:
-      'A text input joined to a filtered list of suggestions. Use it when the list is too long to scroll but the values are still constrained.',
+      'Type to filter existing options. Prefer Combobox for one choice and its Multi-select variant for many choices.',
     whenToUse: [
-      'More than about twenty options: users, timezones, regions, tags.',
+      'Single selection when someone can type a name or code to filter choices, even in a short list.',
       'Server-backed search where results arrive asynchronously.',
-      'Multi-select with tokens, such as tag or recipient pickers.',
+      'Searchable Multi-select for several reviewers, teams or filter values. Keep selected chips visible as the next search starts.',
     ],
     whenNotToUse: [
-      'Fewer than twenty options — a Select is simpler and better supported.',
+      'A few choices that need side-by-side comparison. Use radios for one or checkboxes for many. Use a native Select for a compact, familiar list without search.',
       'Freeform text with no constraint — use a Text field.',
       'Navigation search — use the Command palette.',
     ],
@@ -1470,7 +1521,7 @@ input.sk-input { line-height: normal; }
     ],
     variants: [
       { name: 'Single', className: 'sk-combobox', description: 'One value.', use: 'Most cases.' },
-      { name: 'Multi', className: 'sk-combobox--multi', description: 'Token list plus input.', use: 'Tags, recipients, filters.' },
+      { name: 'Multi-select', className: 'sk-combobox--multi', description: 'Type to filter and choose several options. Each selected value has a removable chip.', use: 'Reviewers, recipients, filters.' },
       { name: 'Async', className: 'sk-combobox--async', description: 'Loads from the server as the user types, debounced.', use: 'Large or permission-scoped datasets.' },
     ],
     sizes: [
@@ -1486,7 +1537,7 @@ input.sk-input { line-height: normal; }
     ],
     props: [
       { name: 'options', type: 'Array<{value, label, description?}>', required: true, description: 'Current option list.' },
-      { name: 'multiple', type: 'boolean', default: 'false', description: 'Token multi-select.' },
+      { name: 'multiple', type: 'boolean', default: 'false', description: 'Set multiple to true or add data-sk-multiple to the auto-enhanced input for Multi-select.' },
       { name: 'onSearch', type: '(query: string) => void', description: 'Legacy DOM search callback; call refresh after changing options.' },
       { name: 'loadOptions', type: '(query, signal) => Promise<ComboboxItem[]>', description: 'Managed async results with debounce, cancellation, empty and error states.' },
       { name: 'displayLabel', type: 'boolean', default: 'false', description: 'Display labels instead of the legacy value; read selected IDs through values or the change event.' },
@@ -1504,7 +1555,7 @@ input.sk-input { line-height: normal; }
         { keys: 'Escape', action: 'Close the list, keeping the typed text. A second Escape clears the input.' },
         { keys: 'Home / End', action: 'Move to the first or last option.' },
         { keys: 'Backspace on an empty multi input', action: 'Removes the last token.' },
-        { keys: 'Tab', action: 'Closes the list and moves on, committing the active option only if the design says so — and it should say so consistently.' },
+        { keys: 'Tab', action: 'Close and leave without selecting. Keep selectOnTab off for form lookups.' },
       ],
       aria: [
         'role="combobox" with aria-expanded, aria-controls and aria-autocomplete="list".',
@@ -1516,7 +1567,7 @@ input.sk-input { line-height: normal; }
       ],
       wcag: ['1.3.1 Info and Relationships.', '2.1.1 Keyboard.', '2.1.2 No Keyboard Trap.', '2.4.11 Focus Not Obscured — the listbox must not cover the input.', '4.1.2 Name, Role, Value.', '4.1.3 Status Messages.'],
       screenReader: 'Announced as "<label>, combo box, expanded, <n> results available", then each option as it becomes active.',
-      targetSize: 'Options are at least 32px tall. Token remove buttons carry a 24px hit area.',
+      targetSize: 'Options are at least 32px tall and remove buttons at least 24px. Both grow to 44px for touch.',
     },
     content: [
       'The empty state suggests a next step: "No users match \\"ann\\". Try a different spelling, or invite a new user."',
@@ -1525,6 +1576,9 @@ input.sk-input { line-height: normal; }
     ],
     dos: [
       'Keep DOM focus in the input and use aria-activedescendant.',
+      'For Multi-select wrap the data-sk-multiple input in .sk-combobox__field inside .sk-combobox--multi. Give the listbox aria-multiselectable="true". Keep custom values off for record lookups.',
+      'Use sk:combobox:change detail.values for submission. A single ID clears on editing. Multiple IDs remain until removed. Use the form-choices pattern for paired markup.',
+      'Give each option a data-value ID and a distinct label. Set data-sk-display-label to display the label. Use sk:combobox:select for individual picks and sk:combobox:change for the complete selection.',
       'Keep the dropdown indicator visible at rest, on touch, and in forced colors. Use the shared sk-input styling for combobox and native datalist inputs; never reveal availability only on hover.',
       'Debounce async search and cancel superseded requests.',
       'Highlight the matched substring in each option, but do not rely on that alone to convey the match.',
@@ -1537,21 +1591,20 @@ input.sk-input { line-height: normal; }
     html: `<div class="sk-field">
   <label class="sk-field__label" for="owner">Owner</label>
   <div class="sk-combobox">
-    <input class="sk-input" id="owner" role="combobox" type="text"
-           aria-expanded="true" aria-controls="owner-list" aria-autocomplete="list"
-           aria-activedescendant="owner-opt-1" autocomplete="off" />
-    <ul class="sk-combobox__list" id="owner-list" role="listbox" aria-label="Owner suggestions">
-      <li class="sk-combobox__option" id="owner-opt-0" role="option" aria-selected="false">
-        <span class="sk-combobox__option-label">ana.silva@Website redesign</span>
+    <input class="sk-input" id="owner" role="combobox" data-sk-display-label type="text"
+           aria-expanded="false" aria-controls="owner-list" aria-autocomplete="list"
+           autocomplete="off" />
+    <ul class="sk-combobox__list" id="owner-list" role="listbox" aria-label="Owner suggestions" hidden>
+      <li class="sk-combobox__option" id="owner-opt-0" role="option" data-value="ana.silva@example.com" aria-selected="false">
+        <span class="sk-combobox__option-label">Ana Silva</span>
         <span class="sk-combobox__option-meta">Platform team</span>
       </li>
-      <li class="sk-combobox__option" id="owner-opt-1" role="option" aria-selected="true" data-active>
-        <span class="sk-combobox__option-label">andre.kim@Website redesign</span>
+      <li class="sk-combobox__option" id="owner-opt-1" role="option" data-value="andre.kim@example.com" aria-selected="false">
+        <span class="sk-combobox__option-label">Andre Kim</span>
         <span class="sk-combobox__option-meta">Networking team</span>
       </li>
     </ul>
   </div>
-  <p class="sk-visually-hidden" role="status">2 results available.</p>
 </div>`,
     css: `.sk-combobox--sm { --sk-control-size: var(--sk-control-height-sm); }
 .sk-combobox { position: relative; display: flex; flex-direction: column; min-inline-size: 0; }
@@ -1585,17 +1638,17 @@ input.sk-input { line-height: normal; }
   gap: var(--sk-space-2);
   min-inline-size: 0;
   min-block-size: 2rem;
-  padding: var(--sk-space-8) var(--sk-space-12);
+  padding: var(--sk-control-padding-block) var(--sk-control-padding-inline);
   border-radius: var(--sk-radius-sm);
   cursor: pointer;
 }
 
+.sk-combobox--async [aria-busy="true"] { cursor: progress; }
 .sk-combobox__option-label {
   font-size: var(--sk-font-size-body-md);
   color: var(--sk-color-text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 .sk-combobox__option-meta { font-size: var(--sk-font-size-body-xs); color: var(--sk-color-text-tertiary); }
 
@@ -1606,7 +1659,7 @@ input.sk-input { line-height: normal; }
 /* Selection is not colour-only: the active option also gains a leading brand bar. */
 .sk-combobox__option[data-active] { position: relative; }
 .sk-combobox__option[data-active]::before { content: ""; position: absolute; inset-inline-start: 0; inset-block: var(--sk-space-4); inline-size: var(--sk-space-4); border-radius: var(--sk-radius-xs); background-color: var(--sk-color-border-brand); }
-@media (forced-colors: active) { .sk-combobox__option[data-active]::before { background-color: HighlightText; forced-color-adjust: none; } }
+@media (forced-colors: active) { .sk-combobox__option[data-active]::before { background-color: Highlight; forced-color-adjust: none; } }
 
 
 .sk-combobox__empty {
@@ -1616,8 +1669,6 @@ input.sk-input { line-height: normal; }
   color: var(--sk-color-text-secondary);
 }
 
-@media (pointer: coarse) { .sk-combobox__remove, .sk-combobox__option { min-block-size: 2.75rem; min-inline-size: 2.75rem; } }
-
 /* --- Multi-select tokens --- */
 .sk-combobox--multi .sk-combobox__field {
   display: flex;
@@ -1625,7 +1676,8 @@ input.sk-input { line-height: normal; }
   align-items: center;
   gap: var(--sk-space-4);
   min-inline-size: 0;
-  padding: var(--sk-space-4);
+  min-block-size: var(--sk-control-size, var(--sk-control-height-md));
+  padding-inline: var(--sk-space-4);
   background-color: var(--sk-color-field-bg);
   border: var(--sk-border-width-hairline) solid var(--sk-color-field-border);
   border-radius: var(--sk-radius-md);
@@ -1635,7 +1687,17 @@ input.sk-input { line-height: normal; }
   outline-offset: var(--sk-focus-ring-offset);
 }
 /* The input takes at least 6rem but shares the row with tokens, wrapping as needed. */
-.sk-combobox--multi .sk-input { flex: 1 1 6rem; min-inline-size: 0; border: none; background-color: transparent; }
+.sk-combobox--multi .sk-input {
+  flex: 1 1 6rem;
+  min-inline-size: 0;
+  min-block-size: calc(var(--sk-control-size, var(--sk-control-height-md)) - 2 * var(--sk-border-width-hairline));
+  padding-block: 0;
+  padding-inline-start: calc(var(--sk-control-padding-inline) - var(--sk-space-4));
+  border: none;
+  background-color: transparent;
+}
+.sk-combobox--multi .sk-combobox__field:has(.sk-combobox__token) { padding-block: var(--sk-space-2); }
+.sk-combobox--multi .sk-combobox__field:has(.sk-combobox__token) .sk-input { min-block-size: 1lh; }
 .sk-combobox--multi .sk-input:focus-visible { outline: none; }
 
 .sk-combobox__tokens { display: contents; }
@@ -1659,6 +1721,20 @@ input.sk-input { line-height: normal; }
   color: var(--sk-color-text-brand);
 }
 
+@media (pointer: coarse) {
+  .sk-combobox__remove, .sk-combobox__option {
+    min-inline-size: var(--sk-layout-touch-target);
+    min-block-size: var(--sk-layout-touch-target);
+  }
+  .sk-combobox--multi .sk-combobox__field,
+  .sk-combobox--multi .sk-combobox__field .sk-input,
+  .sk-combobox--multi .sk-combobox__field:has(.sk-combobox__token) .sk-input {
+    min-block-size: var(--sk-layout-touch-target);
+  }
+  .sk-combobox--multi .sk-combobox__field .sk-input {
+    margin-block: calc(-1 * var(--sk-border-width-hairline));
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .sk-combobox__list { animation: sk-fade-in var(--sk-duration-fast) var(--sk-easing-entrance); }
 }
@@ -1671,7 +1747,7 @@ input.sk-input { line-height: normal; }
   .sk-combobox__list, .sk-combobox__popup { border: 1px solid CanvasText; }
   .sk-combobox__popup > .sk-combobox__list { border: 0; }
   .sk-combobox__option[data-active],
-  .sk-combobox__option:hover { background-color: Highlight; color: HighlightText; }
+  .sk-combobox__option:hover { outline: 2px solid Highlight; outline-offset: -2px; color: CanvasText; }
 }
 `,
     related: ['select', 'text-field', 'command-palette', 'badge'],
@@ -1694,9 +1770,9 @@ input.sk-input { line-height: normal; }
       { part: 'Result live region', required: true, description: 'Polite announcement of the count after results settle.' },
     ],
     variants: [
-      { name: 'Filter', className: 'sk-search', description: 'Filters as you type, debounced.', use: 'Client-side or cheap server-side filtering of a visible list.' },
+      { name: 'Filter', className: 'sk-search', description: 'Update local results as you type. Debounce remote requests.', use: 'Filtering a visible list.' },
       { name: 'Submit', className: 'sk-search--submit', description: 'Requires Enter or the button.', use: 'Expensive queries, wildcard searches, and searches that navigate.' },
-      { name: 'Global', className: 'sk-search--global', description: 'Header-mounted, opens the Command palette on focus.', use: 'Application-wide search.' },
+      { name: 'Global', className: 'sk-search--global', description: 'Header-mounted. Add data-sk-palette-open with the command palette ID to the search button to open on activation.', use: 'Application-wide search.' },
     ],
     sizes: [
       { name: 'Small', className: 'sk-search--sm', height: 'control-height-sm', typeStyle: 'body-sm', description: 'Table toolbars.' },
@@ -1710,8 +1786,8 @@ input.sk-input { line-height: normal; }
       { name: 'No results', description: 'Empty state with suggestions.', trigger: '[data-empty]' },
     ],
     props: [
-      { name: 'mode', type: "'filter' | 'submit'", default: "'filter'", description: 'Whether results update as you type.' },
-      { name: 'debounceMs', type: 'number', default: '250', description: 'Filter debounce.' },
+      { name: 'mode', type: "'filter' | 'submit'", default: "'filter'", description: 'The host updates results as you type or submits a separate search.' },
+      { name: 'debounceMs', type: 'number', default: '250', description: 'Delay expensive remote requests and announcements. Update local matches immediately.' },
       { name: 'resultCount', type: 'number', description: 'Drives the live announcement.' },
     ],
     tokensUsed: ['color-field-bg', 'color-field-border', 'color-text-placeholder', 'color-focus-ring', 'radius-md'],
@@ -1734,7 +1810,7 @@ input.sk-input { line-height: normal; }
       ],
       wcag: ['1.3.1 Info and Relationships.', '2.4.1 Bypass Blocks — the search landmark.', '3.3.2 Labels or Instructions.', '4.1.3 Status Messages.'],
       screenReader: 'Announced as "<label>, search text field". After a search: "24 results".',
-      targetSize: 'The clear and submit buttons each carry a 24px hit area.',
+      targetSize: 'Give Clear search at least 24px and expand it to 44px for touch.',
     },
     content: [
       'Placeholder shows what can be searched: "Search projects, tasks and people".',
@@ -1743,31 +1819,36 @@ input.sk-input { line-height: normal; }
     ],
     dos: [
       'Keep the query visible after searching.',
-      'Preserve the query in the URL so results are shareable and survive a refresh.',
-      'Debounce and cancel superseded requests.',
+      'Keep controls mounted, focused and editable while updating the separate results region. Preserve the open panel, caret and scroll position.',
+      'Preserve shareable query state in the URL. Keep sensitive input private.',
+      'Cancel superseded requests and discard late responses. Mark only results busy. Announce the settled count politely.',
     ],
     donts: [
       'Do not clear the query when results return.',
-      'Do not search on every keystroke without debouncing.',
+      'Do not block input or send an expensive request on every keystroke.',
       'Do not hide the search behind an icon on desktop where there is room for the field.',
     ],
-    html: `<form class="sk-search" role="search" action="/projects">
+    html: `<form class="sk-search" role="search" action="example-list.html">
   <label class="sk-visually-hidden" for="q">Search projects</label>
   <svg class="sk-search__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-search" /></svg>
-  <input class="sk-search__input" id="q" name="q" type="search"
-         placeholder="Search projects, tasks and people"
-         autocomplete="off" aria-controls="search-results" />
+  <input class="sk-search__input" id="q" name="q" type="search" placeholder="Search projects"
+         autocomplete="off" aria-controls="search-results" data-sk-filter-input="#search-results" />
   <button type="button" class="sk-search__clear" hidden>
     <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-close" /></svg>
     <span class="sk-visually-hidden">Clear search</span>
   </button>
 </form>
 
-<!-- aria-controls must resolve to something. The region it names is part of
-     the pattern, not an afterthought — a search field that controls nothing
-     is just a text input. -->
-<div id="search-results" role="region" aria-label="Search results">
-  <p class="sk-visually-hidden" role="status">24 results for redesign.</p>
+<!-- Keep the input and polite announcement mounted when replacing results. -->
+<p class="sk-visually-hidden" role="status" aria-atomic="true" data-sk-search-announcement></p>
+<div id="search-results" class="sk-stack sk-stack--gap-8" role="region" aria-label="Search results">
+  <p data-sk-filter-status>3 projects</p>
+  <ul>
+    <li>Website redesign</li>
+    <li>Design system rollout</li>
+    <li>Accessibility audit</li>
+  </ul>
+  <p data-sk-filter-empty hidden>Try another name or clear the search.</p>
 </div>`,
     css: `.sk-search {
   display: flex;
@@ -1778,7 +1859,7 @@ input.sk-input { line-height: normal; }
   min-inline-size: 0;
   max-inline-size: 32rem;
   min-block-size: var(--sk-control-size, var(--sk-control-height-md));
-  padding-inline: var(--sk-space-12);
+  padding-inline: var(--sk-control-padding-inline);
   background-color: var(--sk-color-field-bg);
   border: var(--sk-border-width-hairline) solid var(--sk-color-field-border);
   border-radius: var(--sk-radius-md);
@@ -1832,8 +1913,21 @@ input.sk-search__input { line-height: normal; }
 .sk-search__clear:hover { background-color: var(--sk-color-surface-hover); color: var(--sk-color-text-primary); }
 .sk-search__clear > svg { fill: currentColor; }
 
+.sk-search--submit { padding-inline-end: var(--sk-space-4); }
+.sk-search--submit > [type="submit"] { flex: 0 1 auto; }
+.sk-search--global { max-inline-size: 40rem; }
 .sk-search--sm { --sk-control-size: var(--sk-control-height-sm); min-block-size: var(--sk-control-height-sm); flex-basis: 14rem; }
 .sk-search--sm .sk-search__input { font-size: var(--sk-font-size-body-sm); }
+@media (pointer: coarse) {
+  .sk-search { min-block-size: var(--sk-layout-touch-target); }
+  .sk-search__clear {
+    flex-shrink: 0;
+    inline-size: var(--sk-layout-touch-target);
+    block-size: var(--sk-layout-touch-target);
+    /* Include the field border in the target without moving adjacent fields. */
+    margin-block: calc(-1 * var(--sk-border-width-hairline));
+  }
+}
 @media (forced-colors: active) {
   .sk-search { border-color: CanvasText; }
   .sk-search:focus-within { outline-color: Highlight; }
@@ -1888,9 +1982,9 @@ input.sk-search__input { line-height: normal; }
       { name: 'value', type: 'number | [number, number]', required: true, description: 'Current value, or range bounds.' },
       { name: 'formatValue', type: '(n: number) => string', description: 'Formats the readout and aria-valuetext. Raw numbers rarely carry units.' },
     ],
-    tokensUsed: ['color-control-track', 'color-control-checked', 'color-surface-base', 'color-focus-ring', 'radius-full'],
+    tokensUsed: ['color-progress-track', 'color-border-strong', 'color-control-checked', 'color-surface-base', 'color-focus-ring', 'radius-full'],
     darkMode:
-      'Both the unfilled track and the filled portion must independently clear 3:1 against the page, and against each other, so the boundary between them is visible. Use color-control-track and color-control-checked so the audited theme mappings provide both the unfilled and filled segments. The thumb keeps a surface-base fill plus a border so it stays a distinct object over both track segments.',
+      'Use color-progress-track and color-control-checked for adjacent segments with at least 3:1 contrast. A strong outline shows the full scale. The thumb keeps a surface-base fill and a brand border.',
     accessibility: {
       role: 'Native <input type="range">, or role="slider" when a native input cannot express the interaction.',
       keyboard: [
@@ -1964,14 +2058,16 @@ input.sk-search__input { line-height: normal; }
   background: linear-gradient(
     var(--sk-slider-direction, to right),
     var(--sk-color-control-checked) 0 var(--sk-slider-progress, 50%),
-    var(--sk-color-control-track) var(--sk-slider-progress, 50%) 100%
+    var(--sk-color-progress-track) var(--sk-slider-progress, 50%) 100%
   );
+  outline: 1px solid var(--sk-color-border-strong);
 }
 :dir(rtl) .sk-slider__input { --sk-slider-direction: to left; }
 .sk-slider__input::-moz-range-track {
   block-size: 0.375rem;
   border-radius: var(--sk-radius-full);
-  background-color: var(--sk-color-control-track);
+  background-color: var(--sk-color-progress-track);
+  outline: 1px solid var(--sk-color-border-strong);
 }
 .sk-slider__input::-moz-range-progress {
   block-size: 0.375rem;
@@ -2038,7 +2134,7 @@ input.sk-search__input { line-height: normal; }
    so in HCM the slider reads as empty at every position. */
 @media (forced-colors: active) {
   .sk-slider__input { forced-color-adjust: none; }
-  .sk-slider__input::-webkit-slider-runnable-track { background-color: CanvasText; }
+  .sk-slider__input::-webkit-slider-runnable-track { background: CanvasText; outline-color: CanvasText; }
   .sk-slider__input::-moz-range-track { background-color: CanvasText; }
   .sk-slider__input::-webkit-slider-thumb { background-color: Highlight; border: 1px solid CanvasText; }
   .sk-slider__input::-moz-range-thumb { background-color: Highlight; border: 1px solid CanvasText; }
@@ -2199,7 +2295,7 @@ input.sk-search__input { line-height: normal; }
   align-items: center;
   gap: var(--sk-space-8);
   min-inline-size: 0;
-  padding: var(--sk-space-8) var(--sk-space-12);
+  padding: var(--sk-control-padding-block) var(--sk-control-padding-inline);
   background-color: var(--sk-color-surface-raised);
   border: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
   border-radius: var(--sk-radius-md);
@@ -2222,7 +2318,7 @@ input.sk-search__input { line-height: normal; }
    because a background change alone would be invisible. */
 @media (forced-colors: active) {
   .sk-upload__zone { border-color: CanvasText; }
-  .sk-upload[data-dragover] .sk-upload__zone { border-color: Highlight; background-color: Highlight; color: HighlightText; }
+  .sk-upload[data-dragover] .sk-upload__zone { border-color: Highlight; outline: 2px solid Highlight; outline-offset: -4px; }
   .sk-upload__input:focus-visible ~ .sk-upload__zone { outline-color: Highlight; }
   .sk-upload__icon { color: CanvasText; }
 }
@@ -2349,7 +2445,7 @@ input.sk-search__input { line-height: normal; }
 }
 
 .sk-fieldset:disabled .sk-fieldset__legend,
-.sk-fieldset:disabled .sk-fieldset__description { color: var(--sk-color-text-disabled); }
+.sk-fieldset:disabled .sk-fieldset__description { color: var(--sk-color-text-secondary); }
 @media (forced-colors: active) {
   .sk-fieldset--bordered { border-color: CanvasText; }
   .sk-fieldset:disabled .sk-fieldset__legend { color: GrayText; }
@@ -2470,10 +2566,13 @@ input.sk-search__input { line-height: normal; }
     </span>
   </div>
 </div>`,
-    css: `.sk-number { display: flex; align-items: stretch; }
-.sk-number .sk-input { flex: 1 1 auto; min-inline-size: 0; }
+    css: `.sk-number { display: flex; align-items: stretch; flex-wrap: wrap; }
+.sk-number .sk-input { flex: 1 1 5ch; min-inline-size: min(100%, calc(5ch + var(--sk-space-24))); }
+.sk-number .sk-input-group__suffix { flex: 0 1 auto; min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
 
+.sk-number--stepped .sk-input { font-variant-numeric: tabular-nums; }
 .sk-number__steppers {
+  margin-inline-start: auto;
   /* Include the wrapper border in the hit area at the smallest density. */
   margin-block: calc(-1 * var(--sk-border-width-hairline));
   display: flex;
@@ -2506,11 +2605,11 @@ input.sk-search__input { line-height: normal; }
 
 .sk-number--grouped .sk-input { font-variant-numeric: tabular-nums; }
 
-.sk-number--sm .sk-number__step { inline-size: 1.5rem; block-size: 1.25rem; min-block-size: 1.25rem; }
+.sk-number--sm .sk-number__step { inline-size: 1.5rem; min-block-size: 1.5rem; }
 
 @media (forced-colors: active) {
   .sk-number__steppers { border-inline-start-color: CanvasText; }
-  .sk-number__step + .sk-number__step { border-block-start-color: CanvasText; }
+  .sk-number__step + .sk-number__step { border-inline-start-color: CanvasText; }
   .sk-number__step { color: CanvasText; }
   .sk-number[data-at-max] .sk-number__step[data-sk-step="1"],
   .sk-number[data-at-min] .sk-number__step[data-sk-step="-1"] { color: GrayText; }
@@ -2527,15 +2626,14 @@ input.sk-search__input { line-height: normal; }
     category: 'form',
     status: 'stable',
     summary:
-      'Multi-select as a list of removable tokens with a text field. The combobox for when the answer is more than one thing.',
+      'Enter or paste several labels as removable tokens. Suggestions can help people reuse an existing label.',
     whenToUse: [
-      'Labels, assignees, recipients, skills — any set-valued field.',
-      'Filters the user builds up and takes apart.',
+      'Labels or keywords people can create or paste in batches.',
       'Free-form entry where the set is not known in advance.',
     ],
     whenNotToUse: [
       'A single value — use a Combobox.',
-      'Fewer than about seven fixed options — a checkbox group shows them all without typing.',
+      'Several existing records found by typing. Prefer the Multi-select variant of Combobox. Keep a checkbox group for a few visible options.',
       'A very large fixed set where the user must browse rather than search — use a transfer list or a dedicated picker.',
     ],
     anatomy: [
@@ -2705,17 +2803,22 @@ input.sk-search__input { line-height: normal; }
   border-radius: var(--sk-radius-sm);
   cursor: pointer;
 }
-.sk-tag-input__option:hover,
-.sk-tag-input__option[aria-selected="true"] { background-color: var(--sk-color-surface-hover); }
+.sk-tag-input__option:hover { background-color: var(--sk-color-surface-hover); }
+.sk-tag-input__option[aria-selected="true"] {
+  background-color: var(--sk-color-surface-selected);
+  border-inline-start: var(--sk-space-4) solid var(--sk-color-border-brand);
+  padding-inline-start: var(--sk-space-4);
+  font-weight: var(--sk-font-weight-medium);
+}
 
 .sk-tag-input--sm { min-block-size: var(--sk-control-height-sm); }
 
 @media (forced-colors: active) {
   .sk-tag-input { border-color: CanvasText; }
   .sk-tag-input__token { border-color: CanvasText; }
-  .sk-tag-input__token[data-armed] { background-color: Highlight; color: HighlightText; }
+  .sk-tag-input__token[data-armed] { outline: 2px solid Highlight; outline-offset: -2px; color: CanvasText; }
   .sk-tag-input__list { border-color: CanvasText; }
-  .sk-tag-input__option[aria-selected="true"] { background-color: Highlight; color: HighlightText; }
+  .sk-tag-input__option[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; color: CanvasText; }
 }`,
     related: ['combobox', 'badge', 'checkbox', 'search-field'],
   },
@@ -2826,7 +2929,7 @@ input.sk-search__input { line-height: normal; }
            inputmode="numeric" placeholder="2026-08-21" min="2026-08-07"
            autocomplete="off" spellcheck="false" aria-describedby="due-hint" />
     <button type="button" class="sk-date-picker__trigger" data-sk-datepicker-trigger>
-      <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-clock" /></svg>
+      <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-calendar" /></svg>
       <span class="sk-visually-hidden">Choose a date from the calendar</span>
     </button>
     <!-- The controller renders the grid into here and manages the dialog. -->
@@ -2970,13 +3073,22 @@ input.sk-search__input { line-height: normal; }
   background-color: var(--sk-color-action-primary-bg);
   color: var(--sk-color-text-on-brand);
 }
-.sk-calendar__day[data-in-range] { background-color: var(--sk-color-surface-brand-subtle); border-radius: 0; }
+.sk-calendar [aria-selected="true"] > .sk-calendar__day:focus-visible {
+  outline-color: var(--sk-color-focus-ring-inverse);
+  outline-offset: -4px;
+}
+.sk-calendar__day[data-in-range] {
+  background-color: var(--sk-color-surface-selected);
+  border-block: 1px solid var(--sk-color-border-brand);
+  border-radius: 0;
+}
 
 @media (forced-colors: active) {
   .sk-calendar__nav { color: CanvasText; }
-  .sk-calendar [aria-selected="true"] > .sk-calendar__day { background-color: Highlight; color: HighlightText; }
-  .sk-calendar__day[data-in-range] { background-color: Highlight; color: HighlightText; }
-  .sk-calendar__day[aria-current="date"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .sk-calendar [aria-selected="true"] > .sk-calendar__day { border: 2px solid Highlight; text-decoration: underline; }
+  .sk-calendar [aria-selected="true"] > .sk-calendar__day:focus-visible { outline-color: CanvasText; }
+  .sk-calendar__day[data-in-range] { border-block-color: Highlight; }
+  .sk-calendar__day[aria-current="date"]:not(:focus-visible) { outline: 1px solid CanvasText; outline-offset: -1px; }
   .sk-calendar__day[aria-disabled="true"] { color: GrayText; }
   .sk-calendar__day[data-outside] { color: GrayText; }
 }`,
@@ -3030,9 +3142,9 @@ input.sk-search__input { line-height: normal; }
       { name: 'max', type: 'string', description: 'Latest selectable.' },
       { name: 'presets', type: 'Array<{label, start, end}>', description: 'Common ranges.' },
     ],
-    tokensUsed: ['color-surface-brand-subtle', 'color-action-primary-bg', 'color-text-on-brand', 'color-surface-overlay', 'color-focus-ring'],
+    tokensUsed: ['color-surface-selected', 'color-border-brand', 'color-action-primary-bg', 'color-text-on-brand', 'color-surface-overlay', 'color-focus-ring'],
     darkMode:
-      'The in-range tint is surface-brand-subtle, the 950 brand step on dark rather than a darkened 50. A darkened light tint reads as grey and the span stops looking selected at all — the same failure tinted badges have.',
+      'Dates in the range have a selected background and borders above and below. A selected endpoint uses a solid fill with an inset ring matching its high-contrast numeral.',
     accessibility: {
       role: 'Two text inputs and one grid. The grid is not a second set of controls; it writes into the inputs.',
       keyboard: [

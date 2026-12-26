@@ -36,6 +36,9 @@ try {
   let result = check();
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const ci = readFileSync(join(policy, '.github/workflows/ci.yml'), 'utf8');
+  const supported = ci.match(/node:\s*\[([^\]]+)\]/)?.[1].split(',').map(Number);
+  const uploadNode = Number(ci.match(/matrix\.node == (\d+)/)?.[1]);
+  assert.ok(supported?.includes(uploadNode), 'CI must upload artifacts from a configured Node version');
   writeFileSync(join(policy, '.github/workflows/ci.yml'), ci.replace(/node:\s*\[26\]/g, 'node: []').replace(/node-version:\s*26/g, 'node-version: ${{ matrix.node }}'));
   result = check();
   assert.equal(result.status, 1, 'Node type packages and release setup must not count as CI runtime coverage');

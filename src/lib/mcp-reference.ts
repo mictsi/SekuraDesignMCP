@@ -70,7 +70,8 @@ export const migrationSchema = z.object({
 export function migrationReference(componentId?: string, fromVersion?: MigrationSource) {
   if (componentId && !components.some(component => component.id === componentId)) return null;
   const reference = mcpReference().migration;
-  const baseline = fromVersion?.startsWith('3.1') ? reference.baselines?.['3.1']
+  const baseline = fromVersion?.startsWith('3.2') ? reference.baselines?.['3.2']
+    : fromVersion?.startsWith('3.1') ? reference.baselines?.['3.1']
     : fromVersion?.startsWith('3.0') ? reference.baselines?.['3.0'] : reference.baseline;
   if (!baseline) throw new Error('Migration baseline missing. Rebuild the package.');
   const applies = (change: typeof migrationChanges[number]) => !fromVersion || (change.fromVersions ?? ['2.x']).includes(fromVersion)

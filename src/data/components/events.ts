@@ -1,3 +1,6 @@
+import { enhancedProductIds, productActions } from './product-tools.js';
+import { gridComponents } from './grid-tools.js';
+
 /** Public events are shared by documentation, recipes and integration validation. */
 export interface EventContract {
   name: string;
@@ -8,11 +11,15 @@ export interface EventContract {
 const event = (name: string, detail: Record<string, string> = {}, applicationRequired = false): EventContract => ({ name, detail, source: name.startsWith('sk:') ? 'controller' : 'native', applicationRequired });
 const change = (name: string, key = 'value', type = 'string') => event(name, { [key]: type }, true);
 export const componentEvents: Record<string, EventContract[]> = {
+  'password-field': [event('input', {}, true)],
+  'time-picker': [event('change', {}, true)],
+  'one-time-code': [event('input', {}, true)],
+  'user-picker': [change('sk:combobox:select'), event('input', {}, true)],
   'command-palette': [event('sk:command-palette:open'), event('sk:command-palette:close'), change('sk:command-palette:select', 'id')],
   button: [event('click', {}, true)], 'icon-button': [event('click', {}, true)],
   'split-button': [event('click', {}, true), change('sk:menu:select', 'value', 'string | null')],
   menu: [event('sk:menu:beforeopen'), event('sk:menu:open'), event('sk:menu:close'), change('sk:menu:select', 'value', 'string | null')],
-  combobox: [event('sk:combobox:open'), event('sk:combobox:close'), change('sk:combobox:select'), event('sk:combobox:clear', {}, true), change('sk:combobox:change', 'values', 'string[]')],
+  combobox: [event('sk:combobox:open'), event('sk:combobox:close'), event('sk:combobox:select', { value: 'string' }), event('sk:combobox:clear'), change('sk:combobox:change', 'values', 'string[]')],
   tabs: [event('sk:tabs:select', { id: 'string' })],
   'segmented-control': [change('sk:segmented:change')], 'button-group': [change('sk:segmented:change')],
   slider: [change('sk:slider:change', 'value', 'number'), change('sk:slider:range-change', 'values', '[number, number]')],
@@ -42,6 +49,7 @@ export const componentEvents: Record<string, EventContract[]> = {
 
 /** Required marker for automatic enhancement, where CSS alone is insufficient. */
 export const componentMarkers: Record<string, string> = {
+  'password-field': 'data-sk-password-toggle', 'user-picker': 'data-sk-combobox',
   'command-palette': 'data-sk-command-palette',
   menu: 'data-sk-menu-trigger', 'split-button': 'data-sk-menu-trigger', combobox: 'data-sk-combobox',
   tabs: 'data-sk-tabs', 'segmented-control': 'data-sk-segmented',
@@ -50,3 +58,21 @@ export const componentMarkers: Record<string, string> = {
   'number-input': 'data-sk-number', 'tag-input': 'data-sk-tag-input', toolbar: 'data-sk-toolbar',
   dialog: 'data-sk-dialog', drawer: 'data-sk-drawer', popover: 'data-sk-popover-trigger',
 };
+
+for (const { id } of gridComponents) {
+  componentMarkers[id] = 'data-sk-data-grid';
+  componentEvents[id] = [
+    event('sk:grid:edit', { id: 'string', column: 'string', value: 'string' }),
+    event('sk:grid:selection', { ids: 'string[]' }),
+    event('sk:grid:bulk', { ids: 'string[]', failed: 'string[]' }),
+    event('sk:grid:view', { count: 'number' }),
+  ];
+}
+for (const id of enhancedProductIds) {
+  componentMarkers[id] = 'data-sk-product-tool';
+  const actions = productActions[id]!;
+  componentEvents[id] = actions.length
+    ? [event('sk:product:action', { tool: JSON.stringify(id), action: actions.map(a => JSON.stringify(a)).join(' | ') },
+      ['save-bar', 'ai-review', 'background-jobs'].includes(id))]
+    : [event(id === 'split-pane' ? 'input' : 'change')];
+}

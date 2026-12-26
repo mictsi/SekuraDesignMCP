@@ -13,8 +13,8 @@ export const dataDisplayComponents: ComponentSpec[] = [
       'Layout. Never.',
       'A single attribute per item — use a list.',
       'Rich, image-led items — use a card grid.',
-          'A spreadsheet. Column resizing and reordering, frozen columns, inline editing, grouping and row virtualisation are a **data grid**, which this system deliberately does not ship — see the note below.',
-],
+      'For interactive column controls and cell editing, use the data grid.',
+    ],
     anatomy: [
       { part: 'Caption or heading', required: true, description: 'Identifies the dataset. Visually hidden if a nearby heading already does the job.' },
       { part: 'Scroll container', required: true, description: 'A focusable, labelled region so keyboard users can scroll a wide table.' },
@@ -51,27 +51,8 @@ export const dataDisplayComponents: ComponentSpec[] = [
       { name: 'density', type: "'comfortable' | 'compact' | 'dense'", default: "'comfortable'", description: 'Row spacing, scoped with data-sk-density on the table or an ancestor.' },
     ],
     tokensUsed: ['color-surface-raised', 'color-surface-subtle', 'color-border-subtle', 'color-surface-hover', 'color-surface-selected', 'color-border-brand', 'color-text-secondary'],
-    /*
-     * On data grids.
-     *
-     * This is a table: semantic markup, sorting, selection, a scroll container
-     * and a caption. It is not a data grid, and the system does not ship one.
-     *
-     * A grid with resizable and reorderable columns, frozen columns, inline
-     * editing, grouping and virtualisation is a product in its own right —
-     * TanStack Table and AG Grid exist because it takes years to get right, and
-     * a half-built one inside a design system is something teams outgrow in a
-     * quarter and then have to work around.
-     *
-     * What the system does own is the part those libraries get wrong by
-     * default: they are headless or canvas-based and ship no accessible
-     * markup. Style them with these tokens, keep `role="grid"` and its
-     * `aria-rowcount`/`aria-colcount` contract, keep the scroll container
-     * focusable and named, and keep sort state on `aria-sort` — the rules in
-     * this component apply whichever library draws the cells.
-     */
     darkMode:
-      'Row separators use border-subtle, which must go *darker* on dark (neutral-800) rather than lighter. This is counter-intuitive and is the most common dark-mode table bug: reusing a light-mode neutral-200 rule on a dark page produces bright lines that visually dominate the data. The sticky header uses surface-subtle plus an explicit bottom border, because in dark mode a shadow alone will not separate it from the rows scrolling beneath. Striping uses a 4% white overlay rather than a fixed grey, so it composites correctly over both selected and hovered rows.',
+      'Row separators use border-subtle, which must go *darker* on dark (neutral-800) rather than lighter. This is counter-intuitive and is the most common dark-mode table bug: reusing a light-mode neutral-200 rule on a dark page produces bright lines that visually dominate the data. The sticky header uses surface-subtle plus an explicit bottom border, because in dark mode a shadow alone will not separate it from the rows scrolling beneath. Striping recedes when a row is hovered or selected.',
     accessibility: {
       role: 'Native <table>. For a fully interactive spreadsheet-style grid, role="grid" with full arrow-key navigation — but that is a different, much heavier component, and most tables should not be grids.',
       keyboard: [
@@ -111,7 +92,9 @@ export const dataDisplayComponents: ComponentSpec[] = [
       'Use real table semantics.',
       'Give the scroll container a tabindex and a name.',
       'Announce sort and filter results.',
-      'Keep sort, filter and page state in the URL.',
+      'Use data-sk-sort-table on the wrapper and data-sk-sort on header buttons to sort local rows. Override displayed text with data-sk-sort-value on a cell when needed.',
+      'For remote results, handle sorting, filtering and pagination in the application and reflect them in the URL.',
+      'Use data-sk-selection on a wrapper and data-sk-select-row on each checkbox for page-scoped selection.',
     ],
     donts: [
       'Do not use a table for layout.',
@@ -119,30 +102,34 @@ export const dataDisplayComponents: ComponentSpec[] = [
       'Do not hide critical columns on narrow screens without an alternative view.',
       'Do not use divs with grid roles unless you are genuinely building a spreadsheet.',
     ],
-    html: `<div class="sk-table" role="region" aria-labelledby="projects-caption" tabindex="0">
+    html: `<div class="sk-table" data-sk-selection="projects" data-sk-sort-table role="region" aria-labelledby="projects-caption" tabindex="0">
   <table>
     <caption id="projects-caption" class="sk-table__caption">
       Projects
-      <span class="sk-table__caption-detail">128 projects, sorted by name</span>
+      <span class="sk-table__caption-detail">2 projects</span>
     </caption>
     <thead>
       <tr>
         <th scope="col" class="sk-table__select-col">
           <label class="sk-checkbox">
-            <input type="checkbox" class="sk-checkbox__input" />
+            <input type="checkbox" data-sk-select-all class="sk-checkbox__input" />
             <span class="sk-checkbox__box" aria-hidden="true"></span>
             <span class="sk-visually-hidden">Select all projects on this page</span>
           </label>
         </th>
         <th scope="col" aria-sort="ascending">
-          <button type="button" class="sk-table__sort">
+          <button type="button" class="sk-table__sort" data-sk-sort>
             Project name
             <svg aria-hidden="true" focusable="false" width="14" height="14"><use href="#sk-icon-sort-asc" /></svg>
           </button>
         </th>
         <th scope="col">Environment</th>
         <th scope="col">Status</th>
-        <th scope="col" class="sk-table__cell--numeric">Records</th>
+        <th scope="col" class="sk-table__cell--numeric">
+          <button type="button" class="sk-table__sort" data-sk-sort>Records
+            <svg aria-hidden="true" focusable="false" width="14" height="14"><use href="#sk-icon-sort-unsorted" /></svg>
+          </button>
+        </th>
         <th scope="col"><span class="sk-visually-hidden">Actions</span></th>
       </tr>
     </thead>
@@ -150,12 +137,40 @@ export const dataDisplayComponents: ComponentSpec[] = [
       <tr>
         <td>
           <label class="sk-checkbox">
-            <input type="checkbox" class="sk-checkbox__input" />
+            <input type="checkbox" data-sk-select-row class="sk-checkbox__input" />
+            <span class="sk-checkbox__box" aria-hidden="true"></span>
+            <span class="sk-visually-hidden">Select Search relevance</span>
+          </label>
+        </td>
+        <th scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html?project=search">Search relevance</a></th>
+        <td>Staging</td>
+        <td>
+          <span class="sk-status sk-status--success">
+            <span class="sk-status__dot" aria-hidden="true"></span>
+            <span class="sk-status__label">Applied</span>
+          </span>
+        </td>
+        <td class="sk-table__cell--numeric">27</td>
+        <td>
+          <button type="button" class="sk-icon-button sk-icon-button--sm" aria-haspopup="menu" aria-controls="project-search-actions" aria-expanded="false">
+            <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more" /></svg>
+            <span class="sk-visually-hidden">Actions for Search relevance</span>
+          </button>
+          <div class="sk-menu" id="project-search-actions" role="menu" aria-label="Actions for Search relevance" hidden>
+            <a class="sk-menu__item" role="menuitem" href="example-detail.html?project=search">View project</a>
+            <a class="sk-menu__item" role="menuitem" href="example-form.html?project=search">Edit project</a>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <label class="sk-checkbox">
+            <input type="checkbox" data-sk-select-row class="sk-checkbox__input" />
             <span class="sk-checkbox__box" aria-hidden="true"></span>
             <span class="sk-visually-hidden">Select Website redesign</span>
           </label>
         </td>
-        <th scope="row"><a class="sk-link sk-link--quiet" href="/projects/website-redesign">Website redesign</a></th>
+        <th scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html?project=website">Website redesign</a></th>
         <td>Production</td>
         <td>
           <span class="sk-status sk-status--success">
@@ -165,17 +180,22 @@ export const dataDisplayComponents: ComponentSpec[] = [
         </td>
         <td class="sk-table__cell--numeric">128</td>
         <td>
-          <button type="button" class="sk-icon-button sk-icon-button--sm" aria-haspopup="menu" aria-expanded="false">
+          <button type="button" class="sk-icon-button sk-icon-button--sm" aria-haspopup="menu" aria-controls="project-website-actions" aria-expanded="false">
             <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more" /></svg>
             <span class="sk-visually-hidden">Actions for Website redesign</span>
           </button>
+          <div class="sk-menu" id="project-website-actions" role="menu" aria-label="Actions for Website redesign" hidden>
+            <a class="sk-menu__item" role="menuitem" href="example-detail.html?project=website">View project</a>
+            <a class="sk-menu__item" role="menuitem" href="example-form.html?project=website">Edit project</a>
+          </div>
         </td>
       </tr>
     </tbody>
   </table>
-</div>
-<p class="sk-visually-hidden" role="status">Sorted by project name, ascending. 128 projects.</p>`,
+</div>`,
     css: `.sk-table {
+  /* Contain absolutely positioned accessible captions and action labels. */
+  position: relative;
   /* The table scrolls inside its own container so the page never scrolls
      horizontally — this is what satisfies WCAG 1.4.10 Reflow. */
   inline-size: 100%;
@@ -195,7 +215,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
 .sk-table table { inline-size: 100%; border-collapse: collapse; }
 
 .sk-table__caption {
-  padding: var(--sk-space-12) var(--sk-space-16);
+  padding: var(--sk-row-padding-block) var(--sk-cell-padding-inline);
   text-align: start;
   font-size: var(--sk-font-size-heading-sm);
   font-weight: var(--sk-font-weight-semibold);
@@ -238,9 +258,9 @@ export const dataDisplayComponents: ComponentSpec[] = [
 
 .sk-table tbody tr[aria-selected="true"] > :first-child { position: relative; }
 .sk-table tbody tr[aria-selected="true"] > :first-child::before { content: ""; position: absolute; inset-inline-start: 0; inset-block: var(--sk-space-4); inline-size: var(--sk-space-4); border-radius: var(--sk-radius-xs); background-color: var(--sk-color-border-brand); }
-@media (forced-colors: active) { .sk-table tbody tr[aria-selected="true"] > :first-child::before { background-color: HighlightText; forced-color-adjust: none; } }
+@media (forced-colors: active) { .sk-table tbody tr[aria-selected="true"] > :first-child::before { background-color: Highlight; forced-color-adjust: none; } }
 
-.sk-table__cell--numeric { text-align: end; font-variant-numeric: tabular-nums; }
+.sk-table .sk-table__cell--numeric { text-align: end; font-variant-numeric: tabular-nums; }
 .sk-table__cell--mono { font-family: var(--sk-font-family-mono); font-size: var(--sk-font-size-code-sm); }
 
 /* Cells that can hold long values truncate rather than widening the table. */
@@ -277,13 +297,14 @@ export const dataDisplayComponents: ComponentSpec[] = [
   outline-offset: var(--sk-focus-ring-offset);
   border-radius: var(--sk-radius-xs);
 }
-.sk-table__sort > svg { fill: currentColor; opacity: 0.5; }
-.sk-table th[aria-sort] .sk-table__sort { color: var(--sk-color-text-primary); }
-.sk-table th[aria-sort] .sk-table__sort > svg { opacity: 1; }
+.sk-table__sort > svg { fill: currentColor; opacity: 0.8; }
+.sk-table th[aria-sort]:not([aria-sort="none"]) .sk-table__sort { font-weight: var(--sk-font-weight-bold); color: var(--sk-color-text-primary); }
+.sk-table th[aria-sort]:not([aria-sort="none"]) .sk-table__sort > svg { opacity: 1; }
 
-/* Striping uses a translucent overlay so it composites correctly on top of
-   hover and selection rather than fighting them. */
-.sk-table--striped tbody tr:nth-child(even) { background-color: var(--sk-color-surface-hover); }
+/* Hover and selection take precedence over decorative striping. */
+.sk-table--striped tbody tr:where(:nth-child(even):not(:hover, [aria-selected="true"])) {
+  background-color: var(--sk-color-surface-subtle);
+}
 
 .sk-table--bordered th,
 .sk-table--bordered td { border: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle); }
@@ -304,11 +325,9 @@ export const dataDisplayComponents: ComponentSpec[] = [
 .sk-table__empty { padding: 0; }
 .sk-table__empty td { padding: 0; }
 
-/* A selected row is a tinted background and nothing else, so in HCM the
-   selection disappears completely — including from the bulk action the user is
-   about to confirm. */
+/* A system outline complements the leading rail when tints disappear. */
 @media (forced-colors: active) {
-  .sk-table tbody tr[aria-selected="true"] { background-color: Highlight; color: HighlightText; }
+  .sk-table tbody tr[aria-selected="true"] { color: CanvasText; outline: 1px solid Highlight; outline-offset: -1px; }
   .sk-table thead { border-block-end: 1px solid CanvasText; }
   .sk-table tbody tr + tr { border-block-start-color: CanvasText; }
   .sk-table:focus-visible { outline-color: Highlight; }
@@ -397,7 +416,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
         <div class="sk-card__heading">
           <h3 class="sk-card__title">
             <!-- Stretched link: the whole card is a target, the accessible name is just this text. -->
-            <a class="sk-card__link" href="/projects/website-redesign">Website redesign</a>
+            <a class="sk-card__link" href="example-detail.html?project=website">Website redesign</a>
           </h3>
           <p class="sk-card__description">128 records. Last changed 2 hours ago.</p>
         </div>
@@ -435,8 +454,8 @@ export const dataDisplayComponents: ComponentSpec[] = [
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--sk-space-8);
-  padding: var(--sk-space-16);
-  padding-block-end: var(--sk-space-8);
+  padding: var(--sk-stack-gap) var(--sk-cell-padding-inline);
+  padding-block-end: var(--sk-control-padding-block);
 }
 
 .sk-card__heading { flex: 1 1 16rem; display: flex; flex-direction: column; gap: var(--sk-space-6); min-inline-size: 0; }
@@ -454,7 +473,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
   color: var(--sk-color-text-primary);
 }
 
-.sk-card__body { flex: 1 1 auto; min-inline-size: 0; padding: var(--sk-space-8) var(--sk-space-16) var(--sk-space-16); }
+.sk-card__body { flex: 1 1 auto; min-inline-size: 0; padding: var(--sk-control-padding-block) var(--sk-cell-padding-inline) var(--sk-stack-gap); }
 .sk-card__description { margin: 0; color: var(--sk-color-text-secondary); font-size: var(--sk-font-size-body-sm); }
 
 .sk-card__footer {
@@ -463,7 +482,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
   align-items: center;
   justify-content: space-between;
   gap: var(--sk-space-12);
-  padding: var(--sk-space-12) var(--sk-space-16);
+  padding: var(--sk-row-padding-block) var(--sk-cell-padding-inline);
   border-block-start: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
 }
 
@@ -486,12 +505,13 @@ export const dataDisplayComponents: ComponentSpec[] = [
   outline: var(--sk-focus-ring-width) solid var(--sk-color-focus-ring);
   outline-offset: var(--sk-focus-ring-offset);
 }
-.sk-card__link:focus-visible { outline: none; }
+.sk-card--interactive .sk-card__link:focus-visible { outline: none; }
 
 /* Anything that must remain clickable inside a stretched-link card. */
+.sk-card--interactive :is(a:not(.sk-card__link), button, input, select, textarea, label, [role="button"]),
 .sk-card__above-link { position: relative; z-index: var(--sk-z-raised); }
 
-.sk-card[data-selected] {
+.sk-card.sk-card--selected, .sk-card[data-selected] {
   border-color: var(--sk-color-border-brand);
   background-color: var(--sk-color-surface-selected);
   box-shadow: inset 0 0 0 1px var(--sk-color-border-brand);
@@ -519,7 +539,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
    HCM has neither unless one is drawn. A selected card loses its tint too. */
 @media (forced-colors: active) {
   .sk-card { border: 1px solid CanvasText; }
-  .sk-card[data-selected] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .sk-card.sk-card--selected, .sk-card[data-selected] { border: 2px solid Highlight; }
   .sk-card--interactive:focus-within { outline-color: Highlight; }
 }
 `,
@@ -601,8 +621,9 @@ export const dataDisplayComponents: ComponentSpec[] = [
 </div>`,
     css: `.sk-stat { display: flex; flex-direction: column; gap: var(--sk-space-4); min-inline-size: 0; }
 
+.sk-stat--trend .sk-stat__sparkline { display: block; inline-size: 100%; block-size: 2rem; fill: none; stroke: currentColor; }
 .sk-stat--carded {
-  padding: var(--sk-space-16);
+  padding: var(--sk-stack-gap) var(--sk-cell-padding-inline);
   background-color: var(--sk-color-surface-raised);
   border: var(--sk-border-width-hairline) solid var(--sk-color-border-default);
   border-radius: var(--sk-radius-lg);
@@ -612,13 +633,13 @@ export const dataDisplayComponents: ComponentSpec[] = [
   margin: 0;
   font-size: var(--sk-font-size-body-sm);
   color: var(--sk-color-text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .sk-stat__value {
   display: flex;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   align-items: baseline;
   gap: var(--sk-space-6);
   margin: 0;
@@ -994,7 +1015,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
     </dd>
   </div>
 </dl>`,
-    css: `.sk-dl { display: flex; flex-direction: column; gap: var(--sk-space-16); margin: 0; min-inline-size: 0; }
+    css: `.sk-dl { display: flex; flex-direction: column; gap: var(--sk-stack-gap); margin: 0; min-inline-size: 0; }
 
 .sk-dl__group { display: flex; flex-direction: column; gap: var(--sk-space-2); min-inline-size: 0; }
 
@@ -1026,14 +1047,14 @@ export const dataDisplayComponents: ComponentSpec[] = [
 .sk-dl--columns { gap: 0; }
 .sk-dl--columns .sk-dl__group {
   flex-direction: column;
-  padding-block: var(--sk-space-12);
+  padding-block: var(--sk-row-padding-block);
   border-block-start: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
 }
 .sk-dl--columns .sk-dl__group:first-child { border-block-start: none; }
 
 @media (min-width: 48rem) {
   .sk-dl--columns .sk-dl__group { flex-direction: row; align-items: baseline; gap: var(--sk-space-24); }
-  .sk-dl--columns .sk-dl__term { flex: 0 0 12rem; }
+  .sk-dl--columns .sk-dl__term { flex: 0 0 min(35%, 12rem); overflow-wrap: anywhere; }
   .sk-dl--columns .sk-dl__detail { flex: 1 1 auto; min-inline-size: 0; }
 }
 
@@ -1074,7 +1095,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
     ],
     states: [
       { name: 'Rest', description: 'Normal.', trigger: 'default' },
-      { name: 'Copied', description: 'Button shows a tick for two seconds and announces "Copied".', trigger: '[data-copied]' },
+      { name: 'Copied', description: 'Visible feedback announces "Copied" for two seconds. If the clipboard is unavailable, the text remains selectable.', trigger: '[data-copied]' },
       { name: 'Overflowing', description: 'Horizontal scroll with a focusable container.', trigger: '[data-overflow]' },
     ],
     props: [
@@ -1082,9 +1103,9 @@ export const dataDisplayComponents: ComponentSpec[] = [
       { name: 'showLineNumbers', type: 'boolean', default: 'false', description: 'CSS counters, never real text.' },
       { name: 'wrap', type: 'boolean', default: 'false', description: 'Wrap long lines instead of scrolling.' },
     ],
-    tokensUsed: ['color-surface-sunken', 'color-text-code', 'color-border-default', 'color-surface-inverse', 'radius-md', 'font-family-mono'],
+    tokensUsed: ['color-surface-sunken', 'color-text-code', 'color-border-default', 'color-surface-inverse', 'color-text-on-inverse', 'color-syntax-keyword', 'color-syntax-string', 'color-syntax-number', 'color-syntax-function', 'radius-md', 'font-family-mono'],
     darkMode:
-      'Syntax highlighting must be defined per theme; a light-mode highlight palette on a dark background is the single most common dark-mode failure in developer tools. Sekura maps highlight roles (keyword, string, number, comment, function) onto the chart palette, which is already audited per theme, so highlighted code inherits verified contrast rather than needing a second audit. Comments are the risky role — they are intentionally low-emphasis, so they use text-tertiary, which is still held to 4.5:1.',
+      'Use the syntax tokens for keywords, strings, numbers and functions. Comments use text-tertiary. All five roles meet 4.5:1 on the sunken surface. Terminal output, its header and its Copy action share the inverse text and surface pair.',
     accessibility: {
       role: '<pre><code>. The scroll container needs tabindex="0" and a label.',
       keyboard: [
@@ -1112,17 +1133,17 @@ export const dataDisplayComponents: ComponentSpec[] = [
     html: `<figure class="sk-code-block">
   <figcaption class="sk-code-block__header">
     <span class="sk-code-block__language">task export</span>
-    <button type="button" class="sk-button sk-button--ghost sk-button--sm sk-code-block__copy">
+    <span role="status" data-sk-copy-feedback></span>
+    <button type="button" class="sk-button sk-button--ghost sk-button--sm sk-code-block__copy" data-sk-copy-text aria-controls="task-export">
       <svg aria-hidden="true" focusable="false" width="14" height="14"><use href="#sk-icon-copy" /></svg>
       Copy
     </button>
   </figcaption>
   <div class="sk-code-block__scroll" tabindex="0" role="region" aria-label="Task export example">
-<pre class="sk-code-block__pre"><code>project:  website-redesign
+<pre class="sk-code-block__pre"><code id="task-export">project:  website-redesign
   due:      2026-08-21</code></pre>
   </div>
-</figure>
-<p class="sk-visually-hidden" role="status" id="copy-status"></p>`,
+</figure>`,
     css: `.sk-code-block {
   display: flex;
   flex-direction: column;
@@ -1144,6 +1165,8 @@ export const dataDisplayComponents: ComponentSpec[] = [
   border-block-end: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
 }
 
+.sk-code-block__header [data-sk-copy-feedback] { font-size: var(--sk-font-size-body-sm); }
+.sk-code-block__header [data-sk-copy-feedback]:empty { position: absolute; }
 .sk-code-block__language {
   font-size: var(--sk-font-size-body-xs);
   color: var(--sk-color-text-tertiary);
@@ -1160,7 +1183,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
 
 .sk-code-block__pre {
   margin: 0;
-  padding: var(--sk-space-12) var(--sk-space-16);
+  padding: var(--sk-row-padding-block) var(--sk-cell-padding-inline);
   font-family: var(--sk-font-family-mono);
   font-size: var(--sk-font-size-code-md);
   line-height: var(--sk-line-height-code-md);
@@ -1183,8 +1206,24 @@ export const dataDisplayComponents: ComponentSpec[] = [
   user-select: none;
 }
 
-.sk-code-block--terminal { background-color: var(--sk-color-surface-inverse); }
-.sk-code-block--terminal .sk-code-block__pre { color: var(--sk-color-text-on-inverse); }
+/* Every descendant of a terminal uses the inverse pair. Keep syntax
+   monochrome here, including line numbers and the Copy control. */
+.sk-code-block--terminal {
+  color: var(--sk-color-text-on-inverse);
+  background-color: var(--sk-color-surface-inverse);
+  --sk-color-text-code: var(--sk-color-text-on-inverse);
+  --sk-color-text-tertiary: var(--sk-color-text-on-inverse);
+  --sk-color-syntax-keyword: var(--sk-color-text-on-inverse);
+  --sk-color-syntax-function: var(--sk-color-text-on-inverse);
+  --sk-color-syntax-string: var(--sk-color-text-on-inverse);
+  --sk-color-syntax-number: var(--sk-color-text-on-inverse);
+  --sk-color-action-ghost-text: var(--sk-color-text-on-inverse);
+  --sk-color-action-ghost-bg-hover: transparent;
+  --sk-color-action-ghost-bg-active: transparent;
+  --sk-color-focus-ring: var(--sk-color-focus-ring-inverse);
+}
+.sk-code-block--terminal .sk-code-block__copy:hover { text-decoration: underline; }
+.sk-code-block--terminal .sk-code-block__copy:focus-visible { outline-offset: -2px; }
 
 /* Diff markers are text characters, so the meaning survives without colour. */
 .sk-code-block--diff .line-added    { background-color: var(--sk-color-status-success-surface); }
@@ -1192,12 +1231,11 @@ export const dataDisplayComponents: ComponentSpec[] = [
 .sk-code-block--diff .line-added::before   { content: "+ "; color: var(--sk-color-status-success-text); }
 .sk-code-block--diff .line-removed::before { content: "- "; color: var(--sk-color-status-danger-text); }
 
-/* Syntax roles map onto the audited chart palette, so highlighted code inherits
-   verified per-theme contrast instead of needing a separate audit. */
-.sk-code-block .tok-keyword  { color: var(--sk-color-chart-5); }
-.sk-code-block .tok-string   { color: var(--sk-color-chart-6); }
-.sk-code-block .tok-number   { color: var(--sk-color-chart-3); }
-.sk-code-block .tok-function { color: var(--sk-color-chart-1); }
+/* Syntax is body text and must meet text contrast on the code surface. */
+.sk-code-block .tok-keyword  { color: var(--sk-color-syntax-keyword); }
+.sk-code-block .tok-string   { color: var(--sk-color-syntax-string); }
+.sk-code-block .tok-number   { color: var(--sk-color-syntax-number); }
+.sk-code-block .tok-function { color: var(--sk-color-syntax-function); }
 .sk-code-block .tok-comment  { color: var(--sk-color-text-tertiary); font-style: italic; }
 
 .sk-code-block--sm .sk-code-block__pre { font-size: var(--sk-font-size-code-sm); }
@@ -1559,7 +1597,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
   align-items: center;
   gap: var(--sk-space-6);
   min-inline-size: 0;
-  min-block-size: 2.25rem;
+  min-block-size: var(--sk-control-height-md);
   padding-inline: var(--sk-space-8);
   border-radius: var(--sk-radius-md);
   color: var(--sk-color-text-secondary);
@@ -1584,7 +1622,7 @@ export const dataDisplayComponents: ComponentSpec[] = [
 .sk-tree__item:not([aria-expanded]) > .sk-tree__row > .sk-tree__toggle > .sk-tree__chevron { visibility: hidden; }
 .sk-tree__chevron-spacer { flex: 0 0 auto; inline-size: 1.75rem; }
 
-.sk-tree__label { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk-tree__label { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
 .sk-tree__count { flex: 0 0 auto; font-size: var(--sk-font-size-body-xs); color: var(--sk-color-text-tertiary); font-variant-numeric: tabular-nums; }
 
 .sk-tree__item[aria-selected="true"] > .sk-tree__row,
@@ -1635,10 +1673,10 @@ export const dataDisplayComponents: ComponentSpec[] = [
 @media (forced-colors: active) {
   .sk-tree__item[aria-selected="true"] > .sk-tree__row,
   .sk-tree__item[aria-current="page"] > .sk-tree__row,
-.sk-tree__item[aria-checked="true"] > .sk-tree__row { background-color: Highlight; color: HighlightText; }
+  .sk-tree__item[aria-checked="true"] > .sk-tree__row { color: CanvasText; text-decoration: underline; }
   .sk-tree__item[aria-selected="true"] > .sk-tree__row::before,
   .sk-tree__item[aria-current="page"] > .sk-tree__row::before,
-  .sk-tree__item[aria-checked="true"] > .sk-tree__row::before { background-color: HighlightText; forced-color-adjust: none; }
+  .sk-tree__item[aria-checked="true"] > .sk-tree__row::before { background-color: Highlight; forced-color-adjust: none; }
   .sk-tree ul[role="group"] { border-inline-start-color: CanvasText; }
   .sk-tree__item:focus-visible > .sk-tree__row { outline-color: Highlight; }
 }

@@ -45,6 +45,6 @@ export const tokenNames = new Set<string>([
 /** Component-scoped parameters; defaults live in their owning CSS/controller. */
 export const componentVariableNames = new Set([
   'grid-min', 'grid-gap', 'cluster-gap', 'sidebar-width', 'content-min',
-  'slider-progress', 'slider-direction', 'control-size', 'dir-scale',
+  'progress-value', 'content-share', 'slider-progress', 'slider-direction', 'control-size', 'dir-scale',
   'layout-content-header-offset',
 ]);

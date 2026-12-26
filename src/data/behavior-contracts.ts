@@ -1,3 +1,6 @@
+import { enhancedProductIds, productActions } from './components/product-tools.js';
+import { gridComponents } from './components/grid-tools.js';
+
 /** A conjunctive match against markup inside one component instance. */
 export interface RuntimeRequirement {
   controller: string;
@@ -21,8 +24,12 @@ export interface RuntimeContract {
 }
 const entry = (controllers: string[], autoSelectors: string[], notes: string[] = [], manualOnly: string[] = []): RuntimeContract => ({ controllers, autoSelectors, notes, manualOnly });
 export const runtimeContracts: Record<string, RuntimeContract> = {
-  button: entry(['guardAction'], ['.sk-button']),
-  'icon-button': entry(['guardAction'], ['.sk-icon-button']),
+  button: entry(['guardAction'], ['.sk-button', '[data-sk-toggle-pressed]'], ['Use data-sk-toggle-pressed for a locally owned pressed state. Provide an application handler for persistent changes.']),
+  'password-field': entry(['enhance'], ['[data-sk-password-toggle]'], ['aria-controls names the password input. aria-pressed reports visibility.']),
+  'user-picker': entry(['createCombobox', 'enhance'], ['[data-sk-combobox]'], ['Use data-sk-display-label for the visible name and commit the stable ID from sk:combobox:select. Automatic enhancement updates [data-sk-user-id] and clears it on new input.']),
+  'code-block': entry(['enhance'], ['[data-sk-copy-text]'], ['Set aria-controls to the source ID. Clipboard failure must leave the text selectable.']),
+  'icon-button': entry(['guardAction', 'enhance'], ['.sk-icon-button', '[data-sk-toggle-pressed]', '[data-sk-copy-text]'], ['Use an accessible name and aria-pressed for opt-in locally owned toggles.']),
+  progress: entry(['enhance'], ['.sk-progress--circular .sk-progress__track'], ['Circular progress derives its fill from aria-valuenow, aria-valuemin and aria-valuemax. Keep those values current.']),
   'split-button': entry(['guardAction', 'createMenu'], ['.sk-button', '[data-sk-menu-trigger]']),
   'side-nav': entry(['createDisclosure', 'createDrawer'], ['[data-sk-disclosure]', '.sk-side-nav--drawer[data-sk-drawer]'], [
     'The docs sidebar uses these same classes and createDisclosure: a rotating chevron, a 1px logical leading guide on expanded children, and a separate 4px leading rail only on the exact current link.',
@@ -42,7 +49,8 @@ export const runtimeContracts: Record<string, RuntimeContract> = {
   ]),
   combobox: entry(['createCombobox'], ['[data-sk-combobox]'], [
     'loadOptions(query, signal) returns ComboboxItem[]. Superseded requests are aborted; late results are ignored. onSearch remains the legacy DOM callback.',
-    'multiple, allowCustom and values opt into tokens and custom values. onChange and sk:combobox:change expose selected IDs.',
+    'Prefer Combobox for one searchable choice. For Multi-select add data-sk-multiple to the input inside .sk-combobox--multi > .sk-combobox__field, or pass multiple: true to createCombobox. Keep allowCustom off for existing records.',
+    'Bind submission to onChange or sk:combobox:change detail.values. Typing clears a single committed ID. Searching for another multi-select option preserves earlier IDs. Each chip removes one choice. See get_pattern({ id: "form-choices" }).',
     'Single inputs keep the selected value by default. displayLabel is opt-in; do not read labels as IDs.',
     'The controller owns its popup wrapper, token buttons and status message. Omit data-sk-combobox when initializing manually.',
   ]),
@@ -70,20 +78,22 @@ export const runtimeContracts: Record<string, RuntimeContract> = {
     'The application owns server validation and persistence. A successful local selection is not an upload.',
   ]),
   tabs: entry(['createTabs'], ['[data-sk-tabs]']),
-  'segmented-control': entry(['createSegmented'], ['[data-sk-segmented]:not([data-sk-theme-control])']),
+  'segmented-control': entry(['createSegmented'], ['[data-sk-segmented]:not([data-sk-theme-control])'], ['For a local density choice, set data-sk-density-target to the results ID and data-value to comfortable, compact or dense. The application owns preference persistence.']),
+  'top-bar': entry(['createMenu', 'enhance'], ['[data-sk-menu-trigger]', '[data-sk-theme-cycle]'], ['Menu buttons open named panels. Connect search to the product route and supply product-specific account actions.']),
+  'text-field': entry(['enhance'], ['[data-sk-password-toggle]'], ['Optional reveal requires aria-controls and aria-pressed. Plain fields use native input behavior.']),
   'button-group': entry(['createSegmented'], ['[data-sk-segmented]:not([data-sk-theme-control])'], ['Only segmented/radiogroup variants need this controller. Ordinary button groups use native buttons.']),
   disclosure: entry(['createDisclosure'], ['[data-sk-disclosure]']),
   accordion: entry(['createAccordion'], ['[data-sk-accordion]']),
   'number-input': entry(['createNumberInput'], ['[data-sk-number]']),
   'tag-input': entry(['createTagInput'], ['[data-sk-tag-input]']),
-  toolbar: entry(['createToolbar'], ['[data-sk-toolbar]']),
+  toolbar: entry(['createToolbar', 'enhance'], ['[data-sk-toolbar]', '[data-sk-toggle-pressed]'], ['Use pressed state only for toggles. Keep momentary commands application-owned.']),
   'date-picker': entry(['createDatePicker', 'createCalendar'], ['[data-sk-datepicker]'], ['Standalone calendars require explicit initialization.'], ['createCalendar']),
   'date-range-picker': entry(['createDateRange'], ['[data-sk-daterange]']),
   dialog: entry(['createDialog'], ['[data-sk-dialog]']),
   drawer: entry(['createDrawer'], ['[data-sk-drawer]'], ['Modal drawers make the background inert; docked drawers preserve normal page interaction. Destroy restores owned state.']),
   popover: entry(['createPopover'], ['[data-sk-popover-trigger]']),
   tooltip: entry(['createTooltip'], ['[data-sk-tooltip-target]', '[data-sk-tooltip]']),
-  table: entry(['createSelection'], ['[data-sk-selection]'], ['Selection belongs to the current page. Filtering, sorting, pagination and persisted selection remain application-owned.']),
+  table: entry(['createSelection', 'installTableSort'], ['[data-sk-selection]', '[data-sk-sort-table]'], ['Shift-click or Shift-Space selects a range of enabled visible rows. Local sorting uses data-sk-sort buttons and optional data-sk-sort-value on cells. Keep server sorting and pagination application-owned.']),
   switch: entry(['createAsyncSwitch'], [], ['Native checkbox/switch form state works without a controller. Persisted changes require an explicit onToggle callback.'], ['createAsyncSwitch']),
   toast: entry(['createToaster'], [], ['Create the toaster on the named live region and call show(). The application owns action outcomes.'], ['createToaster']),
   'save-state': entry([], [], ['Set data-state and visible text together. The application owns pending, saving, local, saved, error and conflict transitions.']),
@@ -93,6 +103,13 @@ export const runtimeContracts: Record<string, RuntimeContract> = {
   'content-header': entry([], [], ['Native context/actions composition; sticky offset and scroll padding must account for fixed application bars.']),
 };
 
+runtimeContracts.table!.requirements = [
+  { controller: 'createSelection', when: { attribute: 'data-sk-selection' }, description: 'The selection wrapper coordinates visible checkboxes and the linked bulk bar.' },
+  { controller: 'installTableSort', when: { attribute: 'data-sk-sort-table' }, description: 'Local sort uses the data-sk-sort-table owner and data-sk-sort header buttons.' },
+];
+runtimeContracts['text-field']!.requirements = [
+  { controller: 'enhance', when: { attribute: 'data-sk-password-toggle' }, description: 'Password visibility is opt-in.' },
+];
 Object.assign(runtimeContracts['side-nav']!, {
   purposes: ['navigation', 'disclosure'],
   stateOwnership: {
@@ -131,6 +148,23 @@ Object.assign(runtimeContracts['tree-view']!, {
   identity: { attribute: 'data-value', requiredFor: 'Opt-in navigation mode', description: 'Unique nonempty IDs remain stable when labels or paths change.' },
   capabilities: ['Opt-in navigation activation', 'Separate current route and focus', 'Ancestor-preserving loaded-node filtering', 'Restore expansion and reveal current', 'Abortable lazy expansion', 'Tri-state selection'],
 } satisfies Partial<RuntimeContract>);
+
+for (const { id } of gridComponents) {
+  runtimeContracts[id] = entry(['createDataGrid'], ['[data-sk-data-grid]'], [
+    'One grid owns its tools and keyboard model. Supply stable row and column IDs.',
+    'For a live service, omit automatic and demo markers and pass onEdit and onBulk to createDataGrid. Reject individual failures to preserve retry scope.',
+  ]);
+}
+for (const id of enhancedProductIds) {
+  const actions = productActions[id]!;
+  const notes = ['Use one controller per group. Retain the child attributes in the reference markup.'];
+  if (actions.length) notes.push('Handle sk:product:action synchronously and call preventDefault() to replace a local action. The action matches the button’s data-action value.');
+  if (['save-bar', 'ai-review', 'background-jobs'].includes(id)) {
+    notes.push('Remove data-sk-demo before connecting a service. The host then owns control availability, pending state, persistence, authorization, error recovery and announcements.');
+  }
+  runtimeContracts[id] = { ...entry(['installProductTools'], ['[data-sk-product-tool="' + id + '"]'], notes),
+    capabilities: actions };
+}
 
 export function runtimeContract(id: string): RuntimeContract {
   return runtimeContracts[id] ?? entry([], [], ['Native markup and CSS provide presentation. Application code owns any data changes, navigation and persistence.']);

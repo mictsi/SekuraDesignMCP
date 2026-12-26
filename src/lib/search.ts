@@ -171,6 +171,7 @@ export function search(
 ): SearchResult[] {
   const terms = query
     .toLowerCase()
+    .replace(/\bmultiselect\b/g, 'multi-select')
     .split(/[\s,]+/)
     .map((t) => t.trim())
     .filter((t) => t.length > 1);

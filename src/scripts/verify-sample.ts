@@ -10,6 +10,7 @@
  * sample is held to the same standard the server tells everyone else to meet.
  */
 
+import { componentVariableNames, tokenNames } from '../lib/token-registry.js';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -36,6 +37,14 @@ const definedIcons = new Set(
   [...iconSource.matchAll(/^\s*'([a-z0-9-]+)':\s*'</gim)].map((m) => m[1]!)
 );
 
+for (const file of ['docs.css', 'projects.css']) {
+  const styles = readFileSync(join(ROOT, 'assets', file), 'utf8');
+  for (const match of styles.matchAll(/var\(--sk-([\w-]+)/g)) {
+    const name = match[1]!;
+    if (!componentVariableNames.has(name) && !tokenNames.has(name) && !styles.includes('--sk-' + name + ':'))
+      fail(file, 'unknown variable --sk-' + name);
+  }
+}
 console.log('Sekura sample verification');
 console.log('='.repeat(78));
 console.log(`\n${pages.length} pages, ${definedIcons.size} icons defined\n`);
@@ -70,8 +79,10 @@ for (const page of pages) {
   }
 
   /* ---- Icon references must exist in the sprite ---- */
-  for (const m of html.matchAll(/href="#sk-icon-([a-z0-9-]+)"/g)) {
-    if (!definedIcons.has(m[1]!)) fail(page, `icon "#sk-icon-${m[1]}" is not in the sprite`);
+  for (const match of html.matchAll(/<use\b[^>]*?\bhref="#([^"]+)"/g)) {
+    const symbol = match[1]!;
+    if (!idSet.has(symbol) && !(symbol.startsWith('sk-icon-') && definedIcons.has(symbol.slice(8))))
+      fail(page, `missing SVG symbol #${symbol}`);
   }
 
   /* ---- Internal links must point at real files ---- */

@@ -134,7 +134,7 @@
     $$('[data-sk-popover-target]').forEach(function (el) { el.dataset.skPopoverTrigger = el.dataset.skPopoverTarget; });
     $$('dialog.sk-dialog').forEach(function (el) { el.setAttribute('data-sk-dialog', ''); });
     $$('.sk-drawer:not([data-sk-custom-drawer])').forEach(function (el) { el.setAttribute('data-sk-drawer', ''); if (!el.hasAttribute('data-sk-modal')) el.dataset.skModal = '(max-width: 63.999rem)'; });
-    $$('[data-sk-table]').forEach(function (el) { el.dataset.skSelection = el.id === 'project-table' ? 'projects' : 'items'; });
+    $$('[data-sk-table]:not(#project-table)').forEach(function (el) { el.dataset.skSelection = 'items'; });
     Sekura.autoEnhance(document.body);
   }
 
@@ -142,6 +142,7 @@
     $$('dialog.sk-dialog').forEach(function (dialog) {
       dialog.addEventListener('close', function () {
         if (dialog.returnValue === 'confirm') {
+          dialog.returnValue = '';
           dialog.dispatchEvent(new CustomEvent('sk:demo:confirm', { bubbles: true }));
           if (!dialog.hasAttribute('data-sk-local-delete')) toast({ intent: 'info', message: dialog.dataset.skConfirmMessage || 'Demonstration complete. No remote changes were made.' });
         }
@@ -277,7 +278,7 @@
    * ================================================================== */
 
   function initTables() {
-    $$('[data-sk-table]').forEach(function (table) {
+    $$('[data-sk-table]:not(#project-table)').forEach(function (table) {
       // Sorting.
       $$('[data-sk-sort]', table).forEach(function (button) {
         button.addEventListener('click', function () {
@@ -319,59 +320,49 @@
   }
 
   /* ================================================================== *
-   * Search filter
-   *
-   * Debounced at 250ms, with the result count announced after the debounce
-   * settles rather than on every keystroke.
+   * The search component preview filters local rows immediately. Only
+   * the spoken count is delayed. Projects owns its own multi-field filters.
    * ================================================================== */
 
   function initSearch() {
-    $$('[data-sk-filter-input]').forEach(function (input) {
-      if (input.dataset.skFilterInput === '#project-table') return;
-      var targetSel = input.dataset.skFilterInput;
-      var timer;
+    var input = $('[data-sk-filter-input="#search-results"]');
+    if (!input) return;
+    var results = $('#search-results');
+    var rows = $$('li', results);
+    var clear = $('.sk-search__clear', input.form);
+    var live = $('[data-sk-search-announcement]');
+    var timer;
 
-      input.addEventListener('input', function () {
-        clearTimeout(timer);
-        timer = setTimeout(function () {
-          var q = input.value.trim().toLowerCase();
-          var rows = $$(targetSel + ' tbody tr');
-          var shown = 0;
-
-          rows.forEach(function (row) {
-            var match = !q || row.textContent.toLowerCase().indexOf(q) !== -1;
-            row.hidden = !match;
-            if (match) shown++;
-          });
-
-          var status = $('[data-sk-filter-status]');
-          if (status) {
-            status.textContent = q
-              ? 'Showing ' + shown + ' of ' + rows.length + ' items matching "' + input.value.trim() + '".'
-              : 'Showing all ' + rows.length + ' items.';
-          }
-
-          var empty = $('[data-sk-filter-empty]');
-          if (empty) {
-            empty.hidden = shown !== 0;
-            var term = $('[data-sk-filter-term]', empty);
-            if (term) term.textContent = input.value.trim();
-          }
-
-          announce(shown === 0
-            ? 'No zones match ' + input.value.trim() + '.'
-            : shown + (shown === 1 ? ' item' : ' items') + ' found.');
-        }, 250);
+    function apply() {
+      var query = input.value.trim().toLowerCase();
+      var count = 0;
+      rows.forEach(function (row) {
+        row.hidden = !row.textContent.toLowerCase().includes(query);
+        if (!row.hidden) count++;
       });
+      var summary = count ? count + (count === 1 ? ' project' : ' projects') : 'No matching projects';
+      $('[data-sk-filter-status]', results).textContent = summary;
+      $('[data-sk-filter-empty]', results).hidden = count > 0;
+      clear.hidden = !input.value;
+      clearTimeout(timer);
+      timer = setTimeout(function () { live.textContent = summary; }, 250);
+    }
 
-      // Escape clears, keeping focus in the field.
-      input.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && input.value) {
-          input.value = '';
-          input.dispatchEvent(new Event('input'));
-        }
-      });
+    function resetSearch() {
+      input.value = '';
+      input.focus();
+      apply();
+    }
+    input.form.addEventListener('submit', function (event) { event.preventDefault(); apply(); });
+    input.addEventListener('input', apply);
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !event.isComposing && input.value) {
+        event.preventDefault();
+        resetSearch();
+      }
     });
+    clear.addEventListener('click', resetSearch);
+    if (input.value) apply();
   }
 
   /* ================================================================== *
@@ -408,6 +399,12 @@
           }
         }
 
+        // Enhanced inputs report invalid drafts through constraint validation.
+        // Keep their live errors in place and include them in the summary.
+        if (!message && !field.validity.valid) message = field.validationMessage;
+        if (field.validity.customError && wrapper.querySelector('[id^="sk-input-error"]:not([hidden])')) {
+          return message;
+        }
         applyFieldState(field, wrapper, message);
         return message;
       }
@@ -458,11 +455,13 @@
         field.addEventListener('blur', function () {
           if (field.dataset.skTouched) validateField(field);
         });
-        field.addEventListener('input', function () {
+        function revalidate() {
           field.dataset.skTouched = 'true';
           // Do clear an existing error as soon as it is resolved.
           if (field.getAttribute('aria-invalid') === 'true') validateField(field);
-        });
+        }
+        field.addEventListener('input', revalidate);
+        field.addEventListener('sk:combobox:change', revalidate);
       });
 
       form.addEventListener('submit', function (e) {
@@ -501,6 +500,7 @@
           return;
         }
 
+        if (errors.length) { document.getElementById(errors[0].id).focus(); return; }
         if (summary) summary.hidden = true;
         form.dispatchEvent(new CustomEvent('sk:demo:submit', { bubbles: true }));
       });
@@ -515,6 +515,20 @@
    * ================================================================== */
 
   function initSwitches() {
+    function restorePreferences() {
+      ['reduce-motion', 'mono-ids'].forEach(function (key) {
+        try {
+          var enabled = localStorage.getItem('sk-setting-' + key);
+          if (enabled === null) enabled = String(key === 'mono-ids');
+          document.documentElement.toggleAttribute('data-sk-' + key, enabled === 'true');
+          var input = document.getElementById(key);
+          if (input) input.checked = enabled === 'true';
+        } catch (_) { /* Keep the page defaults if browser storage is disabled. */ }
+      });
+    }
+    restorePreferences();
+    window.addEventListener('pageshow', restorePreferences);
+    window.addEventListener('storage', restorePreferences);
     $$('.sk-switch__input[data-sk-async]').forEach(function (input) {
       var key = 'sk-setting-' + input.id;
       var stored;

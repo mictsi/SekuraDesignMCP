@@ -55,7 +55,15 @@
              ambiguous to anyone who can. The sentence is the real status. -->
         <p class="sk-field__hint" role="status">Step 2 of 3 — Invite people</p>
 
-        <form class="sk-stack sk-stack--gap-32" novalidate data-sk-validate>
+        <form class="sk-stack sk-stack--gap-16" id="step-workspace">
+          <h2 tabindex="-1">Name your team</h2>
+          <div class="sk-field">
+            <label class="sk-field__label" for="setup-name">Team name</label>
+            <input class="sk-input" id="setup-name" value="Product team" maxlength="60" required />
+          </div>
+          <button class="sk-button sk-button--primary" type="submit">Continue to invitations</button>
+        </form>
+        <form id="step-invites" class="sk-stack sk-stack--gap-32" novalidate data-sk-validate hidden>
 
           <fieldset class="sk-fieldset sk-fieldset--section">
             <legend class="sk-fieldset__legend">Invite your team</legend>
@@ -67,8 +75,7 @@
                   <span class="sk-field__optional">Optional</span>
                 </label>
                 <p class="sk-field__hint" id="invite-emails-hint">
-                  One per line, or separated by commas. You can invite people later from
-                  Settings — skipping this does not lock you out of it.
+                  Separate addresses with commas or line breaks. This demo stores your choices on this device and sends no email.
                 </p>
                 <textarea class="sk-textarea" id="invite-emails" name="inviteEmails" rows="4"
                           spellcheck="false" autocomplete="off"
@@ -99,8 +106,7 @@
                 <span class="sk-checkbox__content">
                   <span class="sk-checkbox__label">Send each person an email</span>
                   <span class="sk-checkbox__description">
-                    Without this they can still sign in, but they will not know the
-                    team is created.
+                    Choose whether invitees should receive an email when the team is created.
                   </span>
                 </span>
               </label>
@@ -120,15 +126,7 @@
               <dl class="sk-dl sk-dl--columns">
                 <div class="sk-dl__group">
                   <dt class="sk-dl__term">Team name</dt>
-                  <dd class="sk-dl__detail">Northside Studio</dd>
-                </div>
-                <div class="sk-dl__group">
-                  <dt class="sk-dl__term">Address</dt>
-                  <dd class="sk-dl__detail"><code class="sk-code">northside</code></dd>
-                </div>
-                <div class="sk-dl__group">
-                  <dt class="sk-dl__term">Region</dt>
-                  <dd class="sk-dl__detail">Europe</dd>
+                  <dd class="sk-dl__detail" data-setup-team></dd>
                 </div>
               </dl>
             </div>
@@ -156,10 +154,15 @@
 
         </form>
 
-        <p class="sk-inline-message sk-inline-message--info">
-          <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-info"></use></svg>
-          <span>
-            Nothing has been created yet. This local example sends no invitations. Review your choices on step 3 before saving them on this device.
-          </span>
-        </p>
+        <section id="step-review" class="sk-stack sk-stack--gap-16" hidden>
+          <h2 tabindex="-1">Review your team</h2>
+          <p data-sk-setup-summary></p>
+          <p>This demo saves your choices on this device. No emails are sent.</p>
+          <div class="sk-cluster sk-cluster--gap-8" data-setup-confirmation>
+            <a class="sk-button sk-button--secondary" href="#step-invites">Back to invitations</a>
+            <button class="sk-button sk-button--primary" type="button" data-sk-setup-confirm>Create team</button>
+          </div>
+          <p role="status" data-sk-setup-result></p>
+          <a class="sk-button sk-button--primary" href="example-dashboard.html" data-setup-finish hidden>Go to overview</a>
+        </section>
       </div>

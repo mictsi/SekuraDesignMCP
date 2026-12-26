@@ -4,7 +4,17 @@
  */
 import { parseFragment, type DefaultTreeAdapterMap } from 'parse5';
 import { components, getComponent } from '../data/components/index.js';
+import { layouts } from '../data/layouts.js';
+import { proseCss, resetCss, utilitiesCss } from '../data/base-css.js';
+import { opaqueValue, THEMES } from '../data/tokens.js';
+import { contrastRatio } from './color.js';
 import { componentVariableNames, tokenNames } from './token-registry.js';
+
+const knownClasses = new Set([
+  ...[resetCss, proseCss, utilitiesCss, ...layouts.map(l => l.css), ...components.map(c => c.css)]
+    .flatMap(css => [...css.matchAll(/\.(sk-[\w-]+)/g)].map(match => match[1]!)),
+  ...components.flatMap(c => [...c.variants, ...c.sizes].flatMap(v => v.className.split(/\s+/))),
+]);
 
 export type Severity = 'error' | 'warning' | 'info';
 export interface Finding {
@@ -18,7 +28,7 @@ export interface Finding {
 
 export const MARKUP_LIMITS = { codeUnits: 524288, nodes: 20000, depth: 128, nameVisits: 100000 } as const;
 export const MARKUP_CHECK_SCOPE = {
-  checked: ['Parsed label/ID associations', 'Static accessible names for links, buttons and form controls', 'Default application identity in UI labels', 'Inline/HTML hidden content', 'Token names and the documented structural/CSS patterns'],
+  checked: ['Parsed label/ID associations', 'Static accessible names for links, buttons and form controls', 'Default application identity in UI labels', 'Inline/HTML hidden content', 'Token names, inline semantic color pairs, component classes and action grouping'],
   skipped: ['External stylesheet visibility', 'Pseudo-element content', 'Runtime state and shadow DOM', 'Full accessible-name computation', 'Keyboard and screen-reader behavior'],
 };
 class ValidationLimit extends Error {}
@@ -147,6 +157,55 @@ function validateWithinBudget(html: string, componentId?: string): Finding[] {
     if (explicit !== undefined) return explicit.length > 0;
     return (contents && textAlternative(node).length > 0) || !!attr(node, 'title')?.trim();
   };
+
+  for (const node of elements) {
+    const classes = new Set((attr(node, 'class') ?? '').split(/\s+/));
+    const warn = (rule: string, message: string, fix: string) => add({
+      severity: 'warning', rule, message, fix,
+      snippet: snip(html.slice(node.sourceCodeLocation?.startOffset ?? 0, (node.sourceCodeLocation?.startOffset ?? 0) + 160)),
+    });
+    for (const cls of classes) {
+      if (!cls.startsWith('sk-') || knownClasses.has(cls)) continue;
+      const base = cls.split('--')[0]!;
+      if (base !== cls && knownClasses.has(base)) {
+        warn('unknown-modifier', `.${cls} is not a declared modifier of .${base}.`, 'Choose a supported variant or size from the component contract.');
+      } else {
+        warn('unknown-class', `.${cls} is absent from the shipped Sekura styles.`, 'Use the declared root class, or use your own prefix for application styles.');
+      }
+    }
+    const style = attr(node, 'style') ?? '';
+    const fg = /(?:^|;)\s*color\s*:\s*var\(--sk-(color-[\w-]+)\)/i.exec(style)?.[1];
+    const bg = /(?:^|;)\s*background(?:-color)?\s*:\s*var\(--sk-(color-[\w-]+)\)/i.exec(style)?.[1];
+    if (fg && bg) {
+      const fails = THEMES.filter(theme => {
+        const a = opaqueValue(fg, theme);
+        const b = opaqueValue(bg, theme);
+        return a && b && contrastRatio(a, b) < 4.5;
+      });
+      if (fails.length) warn('inline-contrast', `Normal text using ${fg} on ${bg} falls below 4.5 to 1 in ${fails.join(', ')}.`, 'Use a declared text and surface pair. Verify translucent layers against the actual backdrop.');
+    }
+    if (classes.has('sk-card') || classes.has('sk-side-nav')) {
+      for (let parent = node.parentNode; parent && 'tagName' in parent; parent = parent.parentNode) {
+        const host = (attr(parent, 'class') ?? '').split(/\s+/);
+        if (host.some(c => (c === 'sk-card' || c === 'sk-side-nav') && classes.has(c))) {
+          warn('nested-surface', 'Repeated nested containers obscure navigation or content hierarchy.', 'Use a child list for subnavigation or a section with a heading inside a card.');
+          break;
+        }
+      }
+    }
+    if (classes.has('sk-page-header__actions') || classes.has('sk-button-group') || classes.has('sk-cluster') || classes.has('sk-toolbar')) {
+      const actions = node.childNodes.filter((child): child is Element => 'tagName' in child && !hiddenHere(child))
+        .map(child => (attr(child, 'class') ?? '').split(/\s+/)).filter(row => row.some(c => /^sk-(icon-button|button|input|search|select)$/.test(c)));
+      if (actions.filter(row => row.includes('sk-button--primary')).length > 1)
+        warn('competing-actions', 'This group contains multiple primary actions.', 'Keep one primary outcome and use secondary styling for alternatives.');
+      if (new Set(actions.map(row => row.find(c => /--(sm|lg)$/.test(c))?.slice(-2) ?? 'md')).size > 1)
+        warn('mixed-control-sizes', 'Adjacent controls use different sizes.', 'Use the same size for every search field, filter and action on this row.');
+    }
+    if (classes.has('sk-table') && /(?:^|;)\s*overflow(?:-x|-inline)?\s*:\s*(?:hidden|clip)/i.test(style))
+      warn('clipped-table', 'Overflow clipping can hide cells and focus indicators.', 'Keep the table in a labelled, keyboard-scrollable region.');
+    if (attr(node, 'data-sk-toggle-pressed') !== undefined && !['true', 'false'].includes(attr(node, 'aria-pressed') ?? ''))
+      warn('missing-toggle-state', 'A pressed toggle lacks its initial state.', 'Set aria-pressed to true or false and keep the accessible name stable.');
+  }
 
   // Inspect displayed/accessibility labels, never IDs, URLs or storage keys.
   // This is an advisory content rule: application-specific terminology can be
@@ -435,8 +494,8 @@ function validateWithinBudget(html: string, componentId?: string): Finding[] {
         fix: 'Call list_components for the full catalogue.',
       });
     } else {
-      const expected = `sk-${spec.id}`;
-      if (!html.includes(expected) && spec.category !== 'layout') {
+      const expected = spec.implementation!.rootClass;
+      if (!elements.some(node => attr(node, 'class')?.split(/\s+/).includes(expected))) {
         add({
           severity: 'info',
           rule: 'component-class-missing',

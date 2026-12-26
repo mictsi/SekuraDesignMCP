@@ -15,8 +15,7 @@
         <header class="sk-page-header">
           <h1 class="sk-page-header__title">New project</h1>
           <p class="sk-page-header__description">
-            A project groups tasks, files and people. You can invite the rest of the
-            team once it exists.
+            Set the schedule and access for your project. Changes stay in this tab.
           </p>
         </header>
 
@@ -83,6 +82,8 @@
                 </div>
               </div>
 
+              <!-- project-people -->
+
             </div>
           </fieldset>
 
@@ -106,7 +107,7 @@
                            autocomplete="off" spellcheck="false"
                            aria-describedby="start-date-hint" />
                     <button type="button" class="sk-date-picker__trigger" data-sk-datepicker-trigger>
-                      <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-clock"></use></svg>
+                      <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-calendar"></use></svg>
                       <span class="sk-visually-hidden">Choose a start date from the calendar</span>
                     </button>
                     <div class="sk-date-picker__panel" data-sk-datepicker-panel aria-label="Choose a start date" hidden></div>
@@ -226,7 +227,7 @@
               press removes it, so nothing disappears on a single keystroke.
             </p>
             <div class="sk-tag-input">
-              <input class="sk-tag-input__input" id="labels" type="text"
+              <input class="sk-tag-input__input" id="labels" name="labelDraft" type="text"
                      data-sk-tag-input="labels-list"
                      data-sk-tags="design,q3"
                      data-sk-options="design,q3,research,backend,marketing,urgent"

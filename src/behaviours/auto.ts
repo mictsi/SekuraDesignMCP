@@ -12,6 +12,7 @@
  */
 
 import { type Cleanup } from './core/dom.js';
+import { announce } from './core/live.js';
 import { createAccordion, createDisclosure } from './controllers/disclosure.js';
 import { createDatePicker, createDateRange, fromISO } from './controllers/datefield.js';
 import { createNumberInput, createTagInput, createToolbar } from './controllers/inputs.js';
@@ -24,11 +25,13 @@ import {
   createPopover,
   createTooltip,
 } from './controllers/overlays.js';
-import { createSelection, createThemeManager } from './controllers/misc.js';
+import { createSelection, installTableSort, createThemeManager } from './controllers/misc.js';
 import { createCommandPalette } from './controllers/command-palette.js';
 import { createTree } from './controllers/tree.js';
 import { createUpload } from './controllers/upload.js';
 import { createSlider, createRangeSlider, guardAction } from './controllers/slider.js';
+import { installGridTools } from './controllers/grid-tools.js';
+import { installProductTools } from './controllers/product-tools.js';
 
 const MARK = 'skEnhanced';
 const registry = new WeakMap<Element, Map<string, Cleanup>>();
@@ -98,6 +101,61 @@ function enhanceOwned(root: ParentNode, owner?: Set<Cleanup>): EnhanceResult {
   };
 
   each<HTMLElement>('.sk-button, .sk-icon-button, [data-sk-action]', guardAction, 'action');
+  each<HTMLButtonElement>('[data-sk-copy-text]', (button) => {
+    const feedback = button.parentElement?.querySelector<HTMLElement>('[data-sk-copy-feedback]');
+    let timer: number | undefined;
+    let active = true;
+    let pending = false;
+    const show = (message: string): void => {
+      if (!active) return;
+      clearTimeout(timer);
+      if (feedback) feedback.textContent = message;
+      else announce(message);
+      if (message === 'Copied') {
+        button.setAttribute('data-copied', '');
+        timer = window.setTimeout(() => {
+          button.removeAttribute('data-copied');
+          if (feedback) feedback.textContent = '';
+        }, 2000);
+      } else button.removeAttribute('data-copied');
+    };
+    const copy = async (): Promise<void> => {
+      if (pending || button.matches(':disabled, [aria-disabled="true"], [aria-busy="true"]')) return;
+      const source = button.ownerDocument.getElementById(button.getAttribute('aria-controls') ?? '');
+      if (!source?.textContent) { show('No text to copy.'); return; }
+      pending = true;
+      try {
+        await navigator.clipboard.writeText(source.textContent);
+        show('Copied');
+      } catch {
+        show('Could not copy. Select and copy the text manually.');
+      } finally {
+        pending = false;
+      }
+    };
+    button.addEventListener('click', copy);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      button.removeEventListener('click', copy);
+      button.removeAttribute('data-copied');
+      if (feedback) feedback.textContent = '';
+    };
+  }, 'copy-text');
+  each<HTMLButtonElement>('[data-sk-toggle-pressed], [data-sk-password-toggle]', (button) => {
+    const password = button.hasAttribute('data-sk-password-toggle');
+    const input = password ? resolve(button.getAttribute('aria-controls'), button) : null;
+    if (password && (!(input instanceof HTMLInputElement) || !['password', 'text'].includes(input.type))) return;
+    if (input instanceof HTMLInputElement) button.setAttribute('aria-pressed', String(input.type === 'text'));
+    const toggle = (): void => {
+      if (button.matches(':disabled, [aria-disabled="true"], [aria-busy="true"]') || input?.matches(':disabled')) return;
+      const pressed = button.getAttribute('aria-pressed') !== 'true';
+      if (input instanceof HTMLInputElement) input.type = pressed ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(pressed));
+    };
+    button.addEventListener('click', toggle);
+    return () => button.removeEventListener('click', toggle);
+  }, 'toggle-pressed');
   each<HTMLFormElement>('form', (form) => {
     const handler = (event: SubmitEvent): void => {
       const button = event.submitter ?? form.querySelector('[type="submit"][aria-busy="true"]');
@@ -119,17 +177,37 @@ function enhanceOwned(root: ParentNode, owner?: Set<Cleanup>): EnhanceResult {
   each<HTMLElement>('.sk-slider--range:not([data-sk-custom-slider])', root => createRangeSlider(root).destroy, 'range-slider');
   each<HTMLInputElement>('.sk-slider__input', input => { if (!input.closest('.sk-slider--range, [data-sk-custom-slider]')) return createSlider(input).destroy; }, 'slider');
 
+  each<HTMLElement>('.sk-progress--circular .sk-progress__track', track => {
+    const sync = (): void => {
+      const min = Number(track.getAttribute('aria-valuemin') ?? 0);
+      const max = Number(track.getAttribute('aria-valuemax') ?? 100);
+      const value = Number(track.getAttribute('aria-valuenow'));
+      const ready = track.hasAttribute('aria-valuenow') && [min, max, value].every(Number.isFinite) && max > min;
+      track.toggleAttribute('data-sk-progress-ready', ready);
+      if (ready) track.style.setProperty('--sk-progress-value', Math.max(0, Math.min(100, (value - min) * 100 / (max - min))) + '%');
+      else track.style.removeProperty('--sk-progress-value');
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(track, { attributeFilter: ['aria-valuemin', 'aria-valuemax', 'aria-valuenow'] });
+    return () => {
+      observer.disconnect();
+      track.removeAttribute('data-sk-progress-ready');
+      track.style.removeProperty('--sk-progress-value');
+    };
+  }, 'progress');
+
   /* ---- Disclosure ---- */
   each<HTMLElement>('[data-sk-disclosure]', (trigger) => {
     const panel = resolve(trigger.getAttribute('aria-controls') ?? trigger.dataset.skDisclosure ?? null, trigger);
     if (!panel) return;
-    return createDisclosure(trigger, panel, { findable: panel.hasAttribute('data-sk-findable') || panel.getAttribute('hidden') === 'until-found' || undefined }).destroy;
+    return createDisclosure(trigger, panel, { findable: !!trigger.closest('.sk-disclosure--findable') || panel.hasAttribute('data-sk-findable') || panel.getAttribute('hidden') === 'until-found' || undefined }).destroy;
   }, 'disclosure');
 
   /* ---- Accordion ---- */
   each<HTMLElement>('[data-sk-accordion]', (container) => {
     return createAccordion(container, {
-      single: container.dataset.skAccordion === 'single',
+      single: container.dataset.skAccordion === 'single' || container.classList.contains('sk-accordion--single'),
     }).destroy;
   }, 'accordion');
 
@@ -155,7 +233,7 @@ function enhanceOwned(root: ParentNode, owner?: Set<Cleanup>): EnhanceResult {
     return createTagInput(input, list, {
       value: raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : [],
       options: opts ? opts.split(',').map((s) => s.trim()).filter(Boolean) : [],
-      strict: input.hasAttribute('data-sk-strict'),
+      strict: input.hasAttribute('data-sk-strict') || !!input.closest('.sk-tag-input--strict'),
     }).destroy;
   }, 'tagInput');
 
@@ -190,7 +268,14 @@ function enhanceOwned(root: ParentNode, owner?: Set<Cleanup>): EnhanceResult {
   }, 'tabs');
 
   /* ---- Segmented ---- */
-  each<HTMLElement>('[data-sk-segmented]:not([data-sk-theme-control])', (group) => createSegmented(group).destroy, 'segmented');
+  each<HTMLElement>('[data-sk-segmented]:not([data-sk-theme-control])', (group) => {
+    const target = resolve(group.dataset.skDensityTarget ?? null, group);
+    return createSegmented(group, {
+      onChange(value) {
+        if (target && ['comfortable', 'compact', 'dense'].includes(value)) target.dataset.skDensity = value;
+      },
+    }).destroy;
+  }, 'segmented');
 
   /* ---- Menu ---- */
   each<HTMLElement>('[data-sk-menu-trigger]:not([data-sk-submenu])', (trigger) => {
@@ -211,7 +296,14 @@ function enhanceOwned(root: ParentNode, owner?: Set<Cleanup>): EnhanceResult {
       input
     );
     if (!listbox) return;
-    return createCombobox(input, listbox).destroy;
+    const idField = input.closest('.sk-user-picker')?.querySelector<HTMLInputElement>('[data-sk-user-id]');
+    const resetIdentity = () => { if (idField) idField.value = ''; };
+    if (idField) input.addEventListener('input', resetIdentity);
+    const combo = createCombobox(input, listbox, {
+      displayLabel: input.hasAttribute('data-sk-display-label'),
+      onChange(values) { if (idField) idField.value = values[0] ?? ''; },
+    });
+    return () => { input.removeEventListener('input', resetIdentity); combo.destroy(); };
   }, 'combobox');
 
   /* ---- Dialog ---- */
@@ -267,6 +359,9 @@ function enhanceOwned(root: ParentNode, owner?: Set<Cleanup>): EnhanceResult {
     };
   }, 'tooltip');
 
+  each<HTMLElement>('[data-sk-product-tool]', installProductTools, 'product-tool');
+  each<HTMLElement>('[data-sk-data-grid]', installGridTools, 'data-grid');
+  each<HTMLElement>('[data-sk-sort-table]', installTableSort, 'sort-table');
   /* ---- Table selection ---- */
   each<HTMLElement>('[data-sk-selection]', (container) => {
     return createSelection(container, { noun: container.dataset.skSelection || 'items' }).destroy;

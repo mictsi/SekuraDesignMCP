@@ -5,6 +5,8 @@
  * components combine to solve a problem that shows up on every other screen.
  */
 
+import { formChoicesExample } from './components/form-choices.js';
+
 export interface Pattern {
   id: string;
   name: string;
@@ -16,9 +18,73 @@ export interface Pattern {
   accessibility: string[];
   antiPatterns: string[];
   html?: string;
+  reading?: { title: string; url: string };
 }
 
 export const patterns: Pattern[] = [
+  {
+    id: 'operational-data', name: 'Operational data and saved views',
+    summary: 'Coordinate dense grids, search, filters, selection and inspection with one record identity.',
+    problem: 'Operations teams need to scan many rows without losing scope when columns change or a filter hides a record.',
+    solution: 'Choose a table for reading and a data grid for cell navigation, column controls and editing. Provide the same record context in the mobile cards. Show the active query and selection count next to actions.',
+    rules: [
+      'Keep stable row and column IDs across sorting, renames and pagination. Save only presentation preferences and permitted filter values.',
+      'Name page selection and all-matching selection separately. Confirm destructive scope and return per-record outcomes.',
+      'Retry only failed IDs. Keep edited drafts and return focus to the originating cell after commit or cancellation.',
+      'Use Dense for pointer-heavy scanning. Keep a local density override separate from the page preference.',
+    ],
+    components: ['data-grid', 'column-chooser', 'filter-builder', 'filter-chips', 'saved-views', 'bulk-actions-bar', 'record-inspector'],
+    accessibility: ['Keep a single grid tab stop and support arrow keys, Home, End and Escape.', 'Give every card field its visible column name and preserve actions at 320px.'],
+    antiPatterns: ['Concealing unauthorized data with CSS.', 'Replaying a whole batch after partial success.'],
+  },
+  {
+    id: 'session-recovery', name: 'Offline, expiry and stale edits',
+    summary: 'Keep drafts recoverable when authentication or connectivity changes.',
+    problem: 'A slow or interrupted save leaves people uncertain whether a draft reached the server.',
+    solution: 'Keep an explicit local draft, distinguish queued from committed changes and give the user a choice when newer data exists. Reauthenticate in context and resume the original task.',
+    rules: [
+      'On expiry, preserve the draft in memory and verify the returning identity before showing it again.',
+      'After reconnection, check server state and the last confirmed revision before resending. Use an operation ID to reconcile an uncertain result.',
+      'Show a comparison and require an explicit choice before replacing either revision. Offer discard separately from retry.',
+    ],
+    components: ['save-bar', 'revision-history', 'save-state', 'one-time-code', 'password-field'],
+    accessibility: ['Announce pending, local and confirmed outcomes separately.', 'Return to the editing control after authentication.'],
+    antiPatterns: ['Persisting secrets alongside drafts.', 'Automatically replaying a timed-out write.'],
+  },
+  {
+    id: 'review-generated-content', name: 'AI proposals and human approval',
+    summary: 'Make generated content, its sources and its proposed impact inspectable.',
+    problem: 'Users can mistake a partial or speculative draft for an approved change.',
+    solution: 'Separate generated text from the current record. Show the sources and edit surface, label generation progress, and offer stop, retry and rejection. Commit only after explicit review and approval.',
+    rules: [
+      'Confirm source access and target permissions on the server. Treat generated content as untrusted text.',
+      'Disable approval for incomplete, stopped, blank or stale proposals. Compare a fresh revision before applying.',
+      'Show the actor, changed record and outcome in activity. Allow a reversible change to be undone without erasing its history.',
+    ],
+    components: ['ai-review', 'revision-history', 'audit-log', 'progress', 'notification-center'],
+    accessibility: ['Announce milestones without streaming each token to a live region.', 'Support the full review and reject path by keyboard.'],
+    antiPatterns: ['Using a sparkle icon as the only AI disclosure.', 'Executing an agent recommendation before approval.'],
+  },
+  {
+    id: 'long-running-operations', name: 'Background operations and outcomes',
+    summary: 'Keep an operation and its result discoverable after a user leaves the initiating screen.',
+    problem: 'A transient success toast cannot carry an export, partial failure or approval request.',
+    solution: 'Link an ongoing task to a durable notification with the same operation ID. On return, fetch the latest status and offer a result, recovery or a reason it expired.',
+    rules: ['Name the job, owner, start time and scope.', 'Report cancellation only after the service acknowledges it.', 'Retain the original query and provide a fresh authorized download when needed.'],
+    components: ['background-jobs', 'notification-center', 'progress', 'file-preview', 'audit-log'],
+    accessibility: ['Describe progress with text and a bounded progress element where known.', 'Keep the initiating page usable and make outcomes keyboard reachable.'],
+    antiPatterns: ['Claiming completion at request acceptance.', 'Losing access to an outcome when a toast closes.'],
+  },
+  {
+    id: 'collaborative-document', name: 'Document editing and discussion',
+    summary: 'Preserve the relationship between navigation, open documents, comments and revisions.',
+    problem: 'Switching records can discard unfinished work or make a previous revision indistinguishable from the published document.',
+    solution: 'Separate fixed navigation from open records. Keep drafts keyed by identity, prompt before discard and restore older revisions as new entries. Keep discussion available after resolution.',
+    rules: ['Use stable IDs for records and people.', 'Apply formatting only from an explicit allowlist. Retain a keyboard-editable plain text path.', 'Keep resizing confined to the content and inspector panes.'],
+    components: ['open-documents', 'document-canvas', 'split-pane', 'rich-text-editor', 'comment-thread', 'revision-history', 'user-picker'],
+    accessibility: ['Name the document in each close action.', 'Move focus to a surviving document or the new-document command after closing.'],
+    antiPatterns: ['Saving by display name.', 'Using the navigation rail as a resizable inspector.'],
+  },
   {
     id: 'hierarchical-navigation',
     name: 'Hierarchical page navigation',
@@ -154,6 +220,39 @@ than protecting against the click.`,
   },
 
   {
+    id: 'form-choices',
+    name: 'Form choices with Combobox and Multi-select',
+    summary: 'Type to filter and select one option with Combobox or select many with Multi-select. Choose by task and number of allowed answers.',
+    problem: 'A project needs one owner and several reviewers. A typed name may match two people. A long dropdown makes both tasks hard, and a free-text tag can create an invalid assignment.',
+    solution: `For searchable choices, start with the number of values the form accepts. Multi-select uses the same Combobox controller in multiple mode. The search string narrows suggestions. Choosing a result commits its ID.
+
+| What the person needs | Preferred control | Example |
+|---|---|---|
+| Find and choose one existing item | Combobox | Owner |
+| Find and choose several existing items | Multi-select with removable chips | Reviewers |
+| Compare a few visible alternatives | Radio group for one, checkboxes for several | Access level, notification channels |
+| Choose one familiar value without searching | Native Select | Sort order |
+| Create or paste new labels | Tag input | Keywords |
+| Narrow a results list | Search field and filters | Search projects |`,
+    rules: [
+      'Use the same decision even for a short list when people know a name or code. Avoid a fixed option-count cutoff.',
+      'Give each field a visible label and a hint that says how many choices are allowed. Keep errors below the control. Align the outer control edges as chips wrap.',
+      'Use data-sk-combobox on the input and data-sk-display-label for a single friendly label. Editing it clears the old ID. Validate the chosen ID before submitting a required field.',
+      'For Multi-select add sk-combobox--multi and sk-combobox__field around an input with data-sk-multiple. Retain distinct choices across searches and clear only the search text after a pick.',
+      'Listen for sk:combobox:change and submit detail.values as stable IDs. Use one ownerId and repeated reviewerIds. Leave the search inputs unnamed and omit data-sk-allow-custom for existing records.',
+      'For remote options supply loadOptions(query, signal) to createCombobox. Keep earlier choices during loading, no matches and retry. For manual initialization omit the automatic marker.',
+    ],
+    components: ['form-field', 'combobox', 'user-picker', 'select', 'radio-group', 'checkbox', 'tag-input', 'search-field'],
+    accessibility: [
+      'Keep focus in the input. Arrow keys move the active option and Enter chooses it. Tab leaves without selecting. Escape dismisses suggestions and a second Escape clears the text.',
+      'Use aria-multiselectable on the multiple listbox. Label each remove button with its choice. Backspace in an empty input removes the last chip.',
+      'Distinguish duplicate names with visible team or role information. Announce loading, match counts and no matches politely.',
+    ],
+    antiPatterns: ['Submitting a typed label as an ID.', 'Committing the first match on blur.', 'Dropping earlier selections when the query changes.', 'Using a native multiple select for searchable records.'],
+    html: formChoicesExample,
+  },
+
+  {
     id: 'editing-and-commit', name: 'Editing and committed values',
     summary: 'Preserve draft text, commit valid values once, and make correction predictable.',
     problem: 'Formatting, validation and host callbacks can disagree about whether an edit is valid or saved.',
@@ -254,22 +353,26 @@ almost always what the user wants.
   {
     id: 'search-and-filter',
     name: 'Search and filtering',
-    summary: 'Filters are visible, removable, shareable, and reflected in the URL.',
-    problem:
-      'Users apply a filter, forget it, and then report that data is missing. Or they find the right view and cannot share it. Or a filter change silently strands them on page 7 of a 2-page result set.',
-    solution: `Keep every filter visible as a removable chip. Put the complete filter state
-in the URL so the view is shareable, bookmarkable, and survives a refresh. Show the
-result count and announce it. Offer "Clear all" whenever more than one filter is
-active. Reset to page 1 on any filter change, and say so.`,
+    summary: 'Decouple filters and search results. Keep controls in place and update matches as people refine the query.',
+    problem: 'Someone selects two teams and a due date in quick succession. A full refresh can lose the second selection, shift the controls or let an older response replace the correct rows.',
+    solution: `Render filters and results separately. Keep the search field and filter panel mounted. Record every edit immediately. Refresh the count, rows and pagination independently. Keep the panel open for the next choice. Done closes a live panel.
+
+| Interaction | Feedback |
+|---|---|
+| Change a checkbox, date or committed choice | Refresh matches immediately when valid. Keep focus and scroll position. |
+| Type a search | Filter local rows immediately. Debounce only expensive requests and repeated announcements. |
+| Wait for a response | Keep the last rows visible and mark the results busy. Show Updating results. |
+| Find no matches | Keep the query and chips visible. Offer Clear all. |
+| Encounter a request failure | Identify the last successful results and offer Retry with the current filters. |`,
     rules: [
-      'Every active filter is visible as a removable chip, not hidden behind a panel.',
-      'Filter state lives in the URL.',
-      'Show the result count and announce it politely.',
-      'Debounce free-text search at ~250ms and cancel superseded requests.',
-      'Reset to page 1 on filter change.',
-      'A no-results state names the filters and offers to clear them.',
+      'Place removable chips above the results, below the stable controls. Offer Clear all. Combine alternatives within a group with OR and different groups with AND unless explicitly configured.',
+      'For remote text search, start with a 250 ms debounce. Cancel obsolete requests and apply only the latest response, including errors and busy state. A results update must never disable, remount or scroll the filters.',
+      'Reset pagination to page 1. Clear and announce out-of-scope selections. Block bulk actions and exports when results are stale or the range is invalid.',
+      'Reflect shareable filters, sort and page in the URL. Restore controls and results together on reload, Back and Forward. Keep private queries out of shared URLs.',
+      'On small screens use a disclosure or full-height panel with a visible count. Keep choices editable and allow explicit return to results. Reserve Apply for intentional batches or expensive operations and distinguish pending choices.',
+      'Let the changed rows and count signal an update. If using a subtle transition, respect reduced motion. Avoid blinking, full-page loaders and automatic scrolling.',
     ],
-    components: ['search-field', 'popover', 'badge', 'button', 'empty-state', 'pagination', 'cluster'],
+    components: ['search-field', 'combobox', 'checkbox', 'filter-builder', 'filter-chips', 'popover', 'table', 'empty-state', 'pagination', 'cluster'],
     accessibility: [
       'The search form is role="search" — a landmark screen reader users jump to directly.',
       'Result counts go in an aria-live="polite" region, announced after the debounce settles rather than per keystroke.',
@@ -280,10 +383,11 @@ active. Reset to page 1 on any filter change, and say so.`,
     antiPatterns: [
       'Filters that persist across navigation with no visible indication.',
       'Search state kept only in component state, so a refresh loses it.',
-      'Searching on every keystroke with no debounce.',
+      'Sending an expensive request for every keystroke.',
       'Clearing the query when results return.',
-      'Hiding the count of excluded items.',
+      'Closing the filter panel after each choice.',
     ],
+    reading: { title: 'Filtering UX', url: 'https://smart-interface-design-patterns.com/articles/filtering-ux/' },
   },
 
   {

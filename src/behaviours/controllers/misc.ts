@@ -296,6 +296,40 @@ export function createToaster(region: HTMLElement, defaults: ToastOptions = {}):
  * Tri-state selection
  * ================================================================== */
 
+/** Opt-in sorting for local rows. Remote and paginated lists own their sort. */
+export function installTableSort(container: HTMLElement): Cleanup {
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  return on(container, 'click', (event: MouseEvent) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-sk-sort]');
+    if (!button || !container.contains(button) || button.matches(':disabled, [aria-disabled="true"], [aria-busy="true"]')) return;
+    const owner = button.closest('[data-sk-sort-table]');
+    if (owner && owner !== container && container.contains(owner)) return;
+    const column = button.closest('th');
+    const table = column?.closest('table');
+    if (!column || !table) return;
+    const descending = column.getAttribute('aria-sort') === 'ascending';
+    const direction = descending ? 'descending' : 'ascending';
+    const key = (row: HTMLTableRowElement): string => {
+      const cell = row.cells[column.cellIndex];
+      return cell?.dataset.skSortValue ?? cell?.textContent?.trim() ?? '';
+    };
+    for (const body of table.tBodies) {
+      const sorted = Array.from(body.rows).sort((a, b) => collator.compare(key(a), key(b)) * (descending ? -1 : 1));
+      body.append(...sorted);
+    }
+    for (const header of table.querySelectorAll('th[aria-sort]')) {
+      if (header.closest('table') === table) header.removeAttribute('aria-sort');
+    }
+    column.setAttribute('aria-sort', direction);
+    for (const item of table.querySelectorAll('[data-sk-sort]')) {
+      if (item.closest('table') !== table) continue;
+      item.querySelector('svg use')?.setAttribute('href', item === button
+        ? (descending ? '#sk-icon-sort-desc' : '#sk-icon-sort-asc') : '#sk-icon-sort-unsorted');
+    }
+    announce(`Sorted by ${button.textContent?.trim()}, ${direction}.`);
+  });
+}
+
 export interface SelectionOptions {
   onChange?: (selected: HTMLInputElement[]) => void;
   /** Label for the announcement. Default "items". */
@@ -320,10 +354,44 @@ export function createSelection(
   options: SelectionOptions = {}
 ): Selection {
   const noun = options.noun ?? 'items';
-  const all = () => container.querySelector<HTMLInputElement>('[data-sk-select-all]');
-  const allRows = () => Array.from(container.querySelectorAll<HTMLInputElement>('[data-sk-select-row]'));
-  const rows = () => allRows().filter(row => !row.disabled && !row.closest('[hidden]'));
+  const owns = (row: Element): boolean => {
+    const owner = row.closest('[data-sk-selection]');
+    return !owner || owner === container || !container.contains(owner);
+  };
+  const all = () => Array.from(container.querySelectorAll<HTMLInputElement>('[data-sk-select-all]')).find(owns);
+  const allRows = () => Array.from(container.querySelectorAll<HTMLInputElement>('[data-sk-select-row]')).filter(owns);
+  const rows = () => allRows().filter(row => !row.matches(':disabled, [aria-disabled="true"]') && !row.closest('[hidden]'));
   const selected = () => rows().filter((r) => r.checked);
+  let anchor: HTMLInputElement | undefined;
+
+  function extend(row: HTMLInputElement, shift: boolean): void {
+    const list = rows();
+    const start = anchor ? list.indexOf(anchor) : -1;
+    const end = list.indexOf(row);
+    if (end < 0) return;
+    if (!shift || start < 0) {
+      anchor = row;
+      return;
+    }
+    for (const item of list.slice(Math.min(start, end), Math.max(start, end) + 1)) item.checked = row.checked;
+  }
+
+  // Native checkbox clicks have already toggled checked before the event
+  // reaches this listener. Let the following change event publish the range.
+  const offClick = on(container, 'click', (event: MouseEvent) => {
+    const row = event.target as HTMLInputElement;
+    if (row.matches('[data-sk-select-row]') && owns(row)) extend(row, event.shiftKey);
+  });
+  const offKey = on(container, 'keydown', (event: KeyboardEvent) => {
+    const row = event.target as HTMLInputElement;
+    if (event.key !== ' ' || !event.shiftKey || !row.matches('[data-sk-select-row]:enabled') || !owns(row)) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    row.checked = !row.checked;
+    extend(row, true);
+    row.dispatchEvent(new Event('input', { bubbles: true }));
+    row.dispatchEvent(new Event('change', { bubbles: true }));
+  });
 
   function sync(notify = true): void {
     const head = all();
@@ -337,7 +405,8 @@ export function createSelection(
       // "mixed".
       head.indeterminate = chosen.length > 0 && chosen.length < list.length;
     }
-    for (const row of list) {
+    if (anchor && !list.includes(anchor)) anchor = undefined;
+    for (const row of allRows()) {
       row.closest('tr')?.setAttribute('aria-selected', String(row.checked));
     }
     const bulk = document.getElementById(container.dataset.skBulkBar ?? '');
@@ -359,7 +428,9 @@ export function createSelection(
 
   const offAll = on(container, 'change', (event: Event) => {
     const target = event.target as HTMLInputElement;
+    if (!owns(target)) return;
     if (target.matches('[data-sk-select-all]')) {
+      anchor = undefined;
       for (const row of rows()) row.checked = target.checked;
       sync();
       announce(
@@ -373,11 +444,21 @@ export function createSelection(
   });
 
   sync(false);
-  const observer = new MutationObserver(() => sync());
-  observer.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
+  const observer = new MutationObserver(records => {
+    // Opening a menu or announcing a count must not publish a selection change.
+    if (records.some(record => {
+      const target = record.target as Element;
+      if (!owns(target)) return false;
+      if (record.type === 'attributes') return target.matches('[data-sk-select-row]') || !!target.querySelector('[data-sk-select-row]');
+      return [...record.addedNodes, ...record.removedNodes].some(node => node instanceof Element &&
+        (node.matches('[data-sk-select-all], [data-sk-select-row]') || node.querySelector('[data-sk-select-all], [data-sk-select-row]')));
+    })) sync();
+  });
+  observer.observe(container, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'aria-disabled'] });
   const bulk = document.getElementById(container.dataset.skBulkBar ?? '');
   const clearButton = bulk?.querySelector<HTMLElement>('[data-sk-clear-selection]');
   const clear = (): void => {
+    anchor = undefined;
     for (const row of allRows()) row.checked = false;
     sync(); rows()[0]?.focus(); announce('Selection cleared.');
   };
@@ -388,11 +469,12 @@ export function createSelection(
       return selected();
     },
     clear() {
+      anchor = undefined;
       for (const row of rows()) row.checked = false;
       sync();
       announce('Selection cleared.');
     },
-    destroy: combine(offAll, offClear, () => observer.disconnect()),
+    destroy: combine(offClick, offKey, offAll, offClear, () => observer.disconnect()),
   };
 }
 
@@ -419,13 +501,38 @@ export function createAsyncSwitch(
 ): { destroy: Cleanup } {
   const wrapper = input.closest<HTMLElement>('.sk-switch') ?? input.parentElement ?? input;
 
+  let pending = false;
+  let destroyed = false;
+  let previousDisabled: string | null;
+  let previousBusy: string | null;
+  const clearPending = (): void => {
+    if (!pending) return;
+    pending = false;
+    if (previousDisabled === null) input.removeAttribute('aria-disabled');
+    else input.setAttribute('aria-disabled', previousDisabled);
+    if (previousBusy === null) input.removeAttribute('aria-busy');
+    else input.setAttribute('aria-busy', previousBusy);
+    wrapper.removeAttribute('data-pending');
+  };
+  // Keep the focused switch available to assistive technology while saving.
+  // Cancelling the click also cancels native keyboard and label activation.
+  const offClick = on(input, 'click', (event: MouseEvent) => {
+    if (pending || input.matches('[aria-disabled="true"], [aria-busy="true"]')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
   const off = on(input, 'change', async () => {
+    if (pending || input.matches(':disabled, [aria-disabled="true"], [aria-busy="true"]')) return;
     const intended = input.checked;
-    const label = options.label ?? input.getAttribute('aria-label') ?? 'Setting';
+    const label = options.label ?? input.getAttribute('aria-label') ?? input.labels?.[0]?.textContent?.trim() ?? 'Setting';
 
     // Revert until confirmed — do not claim a state we have not reached.
     input.checked = !intended;
-    input.disabled = true;
+    pending = true;
+    previousDisabled = input.getAttribute('aria-disabled');
+    previousBusy = input.getAttribute('aria-busy');
+    input.setAttribute('aria-disabled', 'true');
     input.setAttribute('aria-busy', 'true');
     toggleAttr(wrapper, 'data-pending', true);
     announce(`${label}, saving.`);
@@ -437,10 +544,9 @@ export function createAsyncSwitch(
       ok = false;
     }
 
+    if (destroyed) return;
     input.checked = ok ? intended : !intended;
-    input.disabled = false;
-    input.removeAttribute('aria-busy');
-    wrapper.removeAttribute('data-pending');
+    clearPending();
 
     announce(
       ok
@@ -450,5 +556,5 @@ export function createAsyncSwitch(
     );
   });
 
-  return { destroy: off };
+  return { destroy: combine(off, offClick, () => { destroyed = true; clearPending(); }) };
 }

@@ -5,10 +5,12 @@ import { type ComponentSpec } from '../data/components/types.js';
 import { FRAMEWORKS, generateCode, type Framework } from './codegen.js';
 import { validateMarkup, type Finding } from './validate.js';
 import { VERSION } from './version.js';
+import { designSchema } from '../data/components/design-contract.js';
 import { runtimeContractSchema } from './runtime-contract.js';
 
 const eventSchema = z.object({ name: z.string(), detail: z.record(z.string(), z.string()), source: z.enum(['native', 'controller']), applicationRequired: z.boolean() });
 export const implementationSchema = z.object({
+  design: designSchema,
   runtime: runtimeContractSchema,
   rootClass: z.string(), cssDependencies: z.array(z.string()), svgSymbols: z.array(z.string()),
   controller: z.string().nullable(), behavior: z.enum(['native', 'controller', 'application']),
@@ -103,7 +105,7 @@ export function validateIntegration(input: z.input<typeof integrationInput>) {
     if (ids.has(id)) issue('duplicate-id', `Duplicate ID: ${id}.`, 'Assign unique IDs per instance and update every reference.');
     ids.add(id);
   }
-  const references = ['for', 'aria-controls', 'aria-labelledby', 'aria-describedby', 'aria-activedescendant', 'data-sk-disclosure', 'data-sk-menu-trigger', 'data-sk-combobox', 'data-sk-popover-trigger', 'data-sk-dialog-open', 'data-sk-drawer-open', 'data-sk-tooltip-target', 'data-sk-palette-open', 'data-sk-slider-value'];
+  const references = ['for', 'aria-controls', 'aria-labelledby', 'aria-describedby', 'aria-activedescendant', 'data-sk-disclosure', 'data-sk-menu-trigger', 'data-sk-combobox', 'data-sk-popover-trigger', 'data-sk-dialog-open', 'data-sk-drawer-open', 'data-sk-tooltip-target', 'data-sk-palette-open', 'data-sk-bulk-bar', 'data-sk-density-target', 'data-sk-slider-value'];
   for (const node of nodes) {
     for (const name of references) for (const id of (attr(node, name) ?? '').split(/\s+/).filter(Boolean)) {
       if (!ids.has(id.replace(/^#/, ''))) issue('missing-target', `${name} points to missing target ${id}.`, 'Include the target in markup or declare its ID in externalIds.');
@@ -123,6 +125,13 @@ export function validateIntegration(input: z.input<typeof integrationInput>) {
     const roots = nodes.filter(n => attr(n, 'class')?.split(/\s+/).includes(impl.rootClass));
     if (!roots.length) issue('missing-root', `${id} requires .${impl.rootClass}.`, 'Use its reference markup and actual root class.');
     if (native[id] && roots.some(n => !native[id]!.includes(n.tagName))) issue('wrong-element', `${id} uses an incompatible native element.`, `Use ${native[id]!.join(' or ')} for .${impl.rootClass}.`);
+    if (impl.autoMarker === 'data-sk-product-tool' && args.initialization === 'auto' &&
+        roots.some(node => attr(node, 'data-sk-product-tool') !== id)) {
+      issue('wrong-tool-marker', `${id} requires its own data-sk-product-tool value.`, 'Retain the matching marker on each component root.');
+    }
+    if (roots.some(node => attr(node, 'data-sk-demo') !== undefined || attr(node, 'data-grid-demo') !== undefined)) {
+      issue('simulated-outcome', `${id} uses a local simulation.`, 'Remove demo markers and connect the operation to an authorized service before release.', 'warning');
+    }
     if (impl.runtime.requirements) {
       for (const requirement of impl.runtime.requirements) {
         const matched = nodes.filter(node => within(node, roots)
@@ -150,6 +159,28 @@ export function validateIntegration(input: z.input<typeof integrationInput>) {
       if (args.initialization === 'manual' && !args.controllers.includes(impl.controller)) issue('missing-controller', `${impl.controller} was not declared.`, 'Attach the controller to its required native element and declare it.');
       if (args.initialization === 'auto' && impl.autoMarker && !nodes.some(n => attr(n, impl.autoMarker!) !== undefined)) issue('missing-marker', `${id} needs ${impl.autoMarker} for automatic enhancement.`, 'Preserve the reference initialization marker.');
     }
+    if (id === 'combobox' && args.initialization === 'auto') for (const root of roots) {
+      const inputs = nodes.filter(node => node.tagName === 'input' && within(node, [root]));
+      const input = inputs.find(node => attr(node, 'data-sk-combobox') !== undefined);
+      if (!input) {
+        if (nodes.some(node => attr(node, 'data-sk-combobox') !== undefined)) {
+          issue('missing-marker', 'One Combobox has no automatic controller.', 'Place data-sk-combobox on each input that needs automatic enhancement.');
+        }
+        continue;
+      }
+      const multiple = attr(input, 'data-sk-multiple') !== undefined;
+      if (multiple !== hasClass(root, 'sk-combobox--multi')) {
+        issue('combobox-mode-conflict', 'Combobox styling and selection mode disagree.', 'Use sk-combobox--multi and data-sk-multiple together for several choices. Omit both for one.');
+      }
+      if (multiple && !nodes.some(node => hasClass(node, 'sk-combobox__field') && within(node, [root]) && within(input, [node]))) {
+        issue('missing-combobox-field', 'Multi-select needs a shared field for chips and the search input.', 'Wrap the input in .sk-combobox__field inside .sk-combobox--multi.');
+      }
+      const target = attr(input, 'data-sk-combobox') || attr(input, 'aria-controls');
+      const list = target && nodes.find(node => attr(node, 'id') === target.replace(/^#/, ''));
+      if (list && attr(list, 'aria-multiselectable') !== undefined && (attr(list, 'aria-multiselectable') === 'true') !== multiple) {
+        issue('combobox-list-mode', 'The listbox announces a different selection mode.', 'Use aria-multiselectable="true" only on the listbox for Multi-select.');
+      }
+    }
     if (id === 'tree-view') for (const root of roots.filter(root => attr(root, 'data-sk-tree-navigation') !== undefined)) {
       if (!args.handledEvents.includes('tree-view:sk:tree:activate')) issue('unhandled-tree-navigation', 'Navigation tree activation has no declared application outcome.', 'Wire onActivate or sk:tree:activate to navigation and declare tree-view:sk:tree:activate in handledEvents. Set current only after success.', 'warning');
       if (hasClass(root, 'sk-tree--multi') || attr(root, 'aria-multiselectable') === 'true') issue('tree-mode-conflict', 'Navigation mode cannot also be a checkbox selection tree.', 'Use separate navigation and multi-select trees.');
@@ -164,6 +195,7 @@ export function validateIntegration(input: z.input<typeof integrationInput>) {
       if (items.filter(item => attr(item, 'aria-current') === 'page').length > 1) issue('multiple-current-tree-items', 'A navigation tree has more than one current page.', 'Set aria-current="page" only on the active destination.');
     }
     for (const event of impl.events.filter(event => event.applicationRequired)) {
+      if (id === 'table' && event.name === 'sk:selection:change' && !controllers.has('createSelection')) continue;
       if (id === 'tree-view' && event.name === 'sk:tree:select' && roots.length > 0 && roots.every(root => attr(root, 'data-sk-tree-navigation') !== undefined)) continue;
       if (!args.handledEvents.includes(`${id}:${event.name}`)) issue('unhandled-action', `${id}:${event.name} has no declared application handler.`, 'Wire an outcome, or explicitly document why local/native state is sufficient.', 'warning');
     }

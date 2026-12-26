@@ -1,3 +1,6 @@
+import { designContract } from './design-contract.js';
+import { enhancedProductIds } from './product-tools.js';
+import { gridComponents } from './grid-tools.js';
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from 'parse5';
 import type { ComponentSpec } from './types.js';
 import { runtimeContract, type RuntimeContract } from '../behavior-contracts.js';
@@ -14,6 +17,9 @@ export const rootClasses: Record<string, string> = {
 export function rootClass(spec: ComponentSpec): string { return rootClasses[spec.id] ?? `sk-${spec.id}`; }
 
 export const controllers: Record<string, string> = {
+  ...Object.fromEntries(enhancedProductIds.map(id => [id, 'installProductTools'])),
+  ...Object.fromEntries(gridComponents.map(({ id }) => [id, 'createDataGrid'])),
+  'top-bar': 'enhance', 'code-block': 'enhance', 'user-picker': 'createCombobox', 'password-field': 'enhance',
   button: 'guardAction', 'icon-button': 'guardAction', 'split-button': 'createMenu',
   'tree-view': 'createTree', 'file-upload': 'createUpload',
   'command-palette': 'createCommandPalette',
@@ -27,6 +33,7 @@ export const controllers: Record<string, string> = {
 };
 
 export interface ImplementationSpec {
+  design: ReturnType<typeof designContract>;
   runtime: RuntimeContract;
   rootClass: string;
   cssDependencies: string[];
@@ -80,18 +87,54 @@ export function referenceMarkup(spec: ComponentSpec): string {
   return openers.join('\n') + '\n' + serialize(fragment);
 }
 
+// Additional class families owned by a component alongside its primary root.
+// A contextual selector such as .sk-split-pane .sk-field never transfers ownership.
+const additionalFamilies: Record<string, string[]> = {
+  'form-field': ['sk-field-row'],
+  'text-field': ['sk-input-group'],
+  select: ['sk-select-wrapper'],
+  'radio-group': ['sk-radio'],
+  'date-picker': ['sk-calendar'],
+  toast: ['sk-toast-region'],
+  spinner: ['sk-spinner-region'],
+  skeleton: ['sk-skeleton-group'],
+  card: ['sk-card-grid'],
+  'stat-tile': ['sk-stat-grid'],
+  avatar: ['sk-avatar-group', 'sk-avatar-with-name'],
+  'code-block': ['sk-code'],
+  'tree-view': ['sk-tree-panel'],
+};
+
+// These classes are inserted by controllers after the reference HTML is mounted.
+const generatedFamilies: Record<string, string[]> = {
+  'data-grid': ['sk-button', 'sk-input', 'sk-select'],
+  'date-range-picker': ['sk-calendar'],
+  'file-upload': ['sk-field'],
+};
+
 export function implementation(spec: ComponentSpec, catalogue: ComponentSpec[]): ImplementationSpec {
-  const used = new Set([...spec.html.matchAll(/class="([^"]+)"/g)].flatMap(m => m[1]!.split(/\s+/)));
-  const dependencies = catalogue.filter(c => c.id !== spec.id && [...c.css.matchAll(/\.(sk-[\w-]+)/g)].some(m => used.has(m[1]!))).map(c => c.id);
+  const families = new Set(generatedFamilies[spec.id]);
+  function collect(node: DefaultTreeAdapterMap['node']): void {
+    if ('attrs' in node) for (const { name, value } of node.attrs) {
+      if (name === 'data-sk-tooltip' && value) families.add('sk-tooltip');
+      if (name === 'class') for (const cls of value.split(/\s+/)) families.add(cls.split(/__|--/, 1)[0]!);
+    }
+    if ('childNodes' in node) node.childNodes.forEach(collect);
+  }
+  collect(parseFragment(spec.html));
+  const dependencies = catalogue.filter(c => c.id !== spec.id && (
+    families.has(rootClass(c)) || additionalFamilies[c.id]?.some(name => families.has(name))
+  )).map(c => c.id);
   return {
+    design: designContract(spec),
     runtime: runtimeContract(spec.id),
     rootClass: rootClass(spec), cssDependencies: dependencies,
     svgSymbols: [...new Set([...spec.html.matchAll(/href="#(sk-[^"]+)"/g)].map(match => match[1]!))],
     controller: controllers[spec.id] ?? null,
-    behavior: controllers[spec.id] ? 'controller' : ['text-field', 'textarea', 'select', 'checkbox', 'radio-group', 'link'].includes(spec.id) ? 'native' : 'application',
+    behavior: controllers[spec.id] ? 'controller' : ['text-field', 'textarea', 'select', 'checkbox', 'radio-group', 'link', 'time-picker', 'one-time-code', 'contextual-help', 'chart'].includes(spec.id) ? 'native' : 'application',
     frameworkOutput: 'reference-recipe',
-    nativeReactExport: ({ button: 'Button', 'text-field': 'TextField', textarea: 'Textarea', select: 'Select', checkbox: 'Checkbox', switch: 'Switch' } as Record<string, string>)[spec.id] ?? null,
-    designKit: ['button', 'text-field', 'textarea', 'select', 'checkbox', 'switch'].includes(spec.id),
+    nativeReactExport: ({ button: 'Button', 'text-field': 'TextField', textarea: 'Textarea', select: 'Select', checkbox: 'Checkbox', switch: 'Switch', table: 'Table', 'side-nav': 'SideNav', dialog: 'Dialog', drawer: 'Drawer', badge: 'Badge', card: 'Card', alert: 'Alert' } as Record<string, string>)[spec.id] ?? null,
+    designKit: ['button', 'text-field', 'textarea', 'select', 'checkbox', 'switch', 'table', 'side-nav', 'dialog', 'drawer', 'badge', 'card', 'alert'].includes(spec.id),
     events: componentEvents[spec.id] ?? [], autoMarker: componentMarkers[spec.id] ?? null,
     applicationResponsibilities: ['Provide real content and application state.', 'Handle persistence, permissions, network errors and navigation.', 'Include the listed SVG symbols in your icon sprite, or replace them with equivalent accessible icons.',
       ...(spec.id === 'switch' ? ['Pass an onToggle callback to createAsyncSwitch for persisted switches.'] : []),

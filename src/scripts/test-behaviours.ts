@@ -60,6 +60,7 @@ const FIXTURES: Record<string, string> = {
       <li role="option" id="o1" data-value="alpha">alpha</li>
       <li role="option" id="o2" data-value="beta">beta</li>
       <li role="option" id="o3" data-value="gamma">gamma</li>
+      <li role="option" id="unavailable" data-value="delta" hidden>delta</li>
     </ul>`,
 
   disclosure: `
@@ -316,6 +317,13 @@ async function main(): Promise<void> {
     await p.keyboard.press('Escape');
     check('combobox: second Escape clears',
       await p.evaluate(() => (document.getElementById('input') as HTMLInputElement).value === ''));
+    await p.locator('#input').fill('delta');
+    check('combobox: search respects options hidden by the application', await p.locator('#unavailable').isHidden());
+    await p.locator('#input').fill('gamma');
+    await p.keyboard.press('ArrowDown');
+    await p.keyboard.press('Enter');
+    await p.keyboard.press('ArrowDown');
+    check('combobox: a new search restores only available options', (await p.locator('#list [role=option]:visible').count()) === 3 && await p.locator('#unavailable').isHidden());
 
     await p.close();
   }

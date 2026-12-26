@@ -4,6 +4,14 @@ interface Variant {
   fontSize: number; lineHeight: number; paddingX: number; paddingY: number;
   surface: string; text: string; secondary: string; error: string; thumb: string | null;
   implementation: Record<string, unknown>;
+  layout?: Layer | null;
+}
+interface Layer {
+  name: string; width: number; height: number; horizontal: boolean; text: string;
+  start: { width: number; inset: number; color: string } | null;
+  background: string; color: string; fontSize: number; lineHeight: number; bold: boolean;
+  radius: number; border: string; edges: number[]; padding: number[]; gap: number;
+  align: string; center: boolean; children: Layer[];
 }
 declare const __KIT__: { version: string; coverage: string[]; items: Variant[] };
 function paint(css: string): SolidPaint[] {
@@ -22,8 +30,54 @@ function frame(): FrameNode {
   const node = figma.createFrame(); node.fills = []; node.layoutMode = 'HORIZONTAL';
   node.primaryAxisSizingMode = 'AUTO'; node.counterAxisSizingMode = 'AUTO'; node.counterAxisAlignItems = 'CENTER'; return node;
 }
+/** Preserve the measured width of each track. Text and rows can grow vertically. */
+function layout(source: Layer): FrameNode {
+  const box = frame();
+  box.name = source.name;
+  box.layoutMode = source.horizontal ? 'HORIZONTAL' : 'VERTICAL';
+  box.primaryAxisSizingMode = source.horizontal ? 'FIXED' : 'AUTO';
+  box.counterAxisSizingMode = source.horizontal ? 'AUTO' : 'FIXED';
+  box.resize(Math.max(1, source.width), Math.max(1, source.height));
+  box.minHeight = source.height;
+  box.itemSpacing = source.gap;
+  box.primaryAxisAlignItems = source.align === 'flex-end' ? 'MAX' : source.align === 'center' ? 'CENTER' : 'MIN';
+  box.counterAxisAlignItems = source.center ? 'CENTER' : 'MIN';
+  box.fills = paint(source.background);
+  box.cornerRadius = source.radius;
+  if (source.edges.some(Boolean)) {
+    box.strokes = paint(source.border);
+    box.strokeAlign = 'INSIDE';
+    [box.strokeTopWeight, box.strokeRightWeight, box.strokeBottomWeight, box.strokeLeftWeight] = source.edges;
+  }
+  [box.paddingTop, box.paddingRight, box.paddingBottom, box.paddingLeft] = source.padding.map((padding, i) => padding + source.edges[i]);
+  if (source.text) {
+    const text = label(source.text, source.color, source.fontSize);
+    if (source.bold) text.fontName = { family: 'Inter', style: 'Semi Bold' };
+    text.lineHeight = { unit: 'PIXELS', value: source.lineHeight };
+    box.appendChild(text);
+    if (!source.horizontal) {
+      text.layoutAlign = 'STRETCH';
+      text.textAutoResize = 'HEIGHT';
+      box.primaryAxisAlignItems = 'CENTER';
+    }
+  }
+  for (const child of source.children) box.appendChild(layout(child));
+  if (source.start?.width) {
+    const bar = figma.createRectangle();
+    bar.name = 'Current indicator';
+    box.appendChild(bar);
+    bar.layoutPositioning = 'ABSOLUTE';
+    bar.fills = paint(source.start.color);
+    bar.resize(source.start.width, Math.max(1, source.height - 2 * source.start.inset));
+    bar.x = 0;
+    bar.y = source.start.inset;
+    bar.constraints = { horizontal: 'MIN', vertical: 'STRETCH' };
+  }
+  return box;
+}
 async function main() {
   await figma.loadFontAsync({ family: 'Inter', style: 'Regular' });
+  await figma.loadFontAsync({ family: 'Inter', style: 'Semi Bold' });
   const page = figma.createPage(); page.name = `Sekura controls ${__KIT__.version}`; await figma.setCurrentPageAsync(page);
   let y = 0; const sets: ComponentSetNode[] = [];
   for (const id of __KIT__.coverage) {
@@ -33,6 +87,11 @@ async function main() {
       component.layoutMode = 'VERTICAL'; component.primaryAxisSizingMode = 'AUTO'; component.counterAxisSizingMode = 'AUTO'; component.itemSpacing = 8;
       component.fills = paint(v.surface); component.description = `${id} · ${__KIT__.version}. CSS-derived starter control. Application owns validation, persistence and permissions. ${JSON.stringify(v.implementation)}`;
       component.setPluginData('sekura', JSON.stringify({ version: __KIT__.version, componentId: id, implementation: v.implementation }));
+      if (v.layout) {
+        component.appendChild(layout(v.layout));
+        variants.push(component);
+        continue;
+      }
       const check = id === 'checkbox' || id === 'switch';
       if (!check && id !== 'button') {
         const fieldLabel = label(id === 'text-field' ? 'Project name' : id === 'select' ? 'Team' : 'Notes', v.text);
@@ -66,9 +125,14 @@ async function main() {
           error.name = 'Error'; component.appendChild(error);
         }
       }
-      component.x = (variants.length % 4) * 400; component.y = Math.floor(variants.length / 4) * 180;
       variants.push(component);
     }
+    const columnWidth = Math.max(...variants.map(v => v.width), 352) + 48;
+    const rowHeight = Math.max(...variants.map(v => v.height), 140) + 48;
+    variants.forEach((v, index) => {
+      v.x = (index % 3) * columnWidth;
+      v.y = Math.floor(index / 3) * rowHeight;
+    });
     const set = figma.combineAsVariants(variants, page); set.name = `Sekura / ${id}`; set.x = 0; set.y = y; y += set.height + 120; sets.push(set);
     // Interactive state changes are explicit examples, not promises of backend persistence.
     if (id === 'button' || id === 'checkbox' || id === 'switch') {

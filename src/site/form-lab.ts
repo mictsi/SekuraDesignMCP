@@ -1,4 +1,5 @@
-import { Page } from './shell.js';
+import { formChoicesExample } from '../data/components/form-choices.js';
+import { Page, demo } from './shell.js';
 
 export function formLabPage(): Page {
   const p = new Page({ file: 'form-lab.html', title: 'Forms under real conditions', eyebrow: 'Examples', lead: 'Try long labels, mixed hints, dependent choices, delayed validation and permissions changing while you edit.' });
@@ -28,5 +29,12 @@ export function formLabPage(): Page {
     <p id="lab-result" role="status" aria-atomic="true">Unsaved project.</p>
   </form>`);
   p.section('Integration contract', `<div class="sk-prose"><p>Validation cancels stale requests. Team changes replace dependent choices and announce the new selection. Saving disables the fields; permission changes cancel pending work and retain the draft. Known failures focus the error summary. Lost responses and cancellation leave the outcome unknown until the latest saved revision has been checked.</p><p>Conflicts load a field comparison. Choose the latest values or retain your draft for an explicit save against the reviewed version; concurrent changes still fail the revision check. If the saved values already match the submitted draft, the example confirms that state without another write. A request still processing keeps retry disabled until another check.</p><p>The reusable <a href="assets/request.js">request adapter</a> accepts an AbortSignal, checks HTTP status and JSON, and times out. It never automatically retries writes. Cancellation stops waiting; it cannot guarantee rollback. Both transports keep demonstration data in memory, so a saved response is not a promise of durable storage. Production APIs need authentication, authorization, durable storage and application-specific conflict handling.</p></div>`);
+  p.section('Searchable choices', `<p class="docs-para">Use <strong>Combobox</strong> for one owner and
+    <strong>Multi-select</strong> for several reviewers. <a class="sk-link" href="patterns.html#form-choices">Compare control types</a>.</p>`
+    + demo(formChoicesExample, formChoicesExample, { id: 'choices-demo', label: 'One owner and several reviewers' })
+    + `<p class="docs-para">Load the behavior bundle and call <code>Sekura.enhance(form)</code> once.
+      The host listens for <code>sk:combobox:change</code> and maps <code>event.detail.values</code>
+      to one <code>ownerId</code> and repeated <code>reviewerIds</code>. The search fields have no
+      name, so unfinished queries stay out of the submission. See the <a class="sk-link" href="component-combobox.html">Combobox contract</a>.</p>`, 'searchable-choices');
   return p;
 }

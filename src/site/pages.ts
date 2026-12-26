@@ -202,8 +202,12 @@ export function overviewPage(): Page {
     <a class="docs-card" href="workbench.html"><span class="docs-card__title">Design a screen</span><span class="docs-card__body">Compare states, themes and control sizes, then explore the document example.</span></a>
     <a class="docs-card" href="support.html"><span class="docs-card__title">Build with a framework</span><span class="docs-card__body">Choose a native package or editable recipe and check its integration responsibilities.</span></a>
     <a class="docs-card" href="develop.html"><span class="docs-card__title">Connect MCP</span><span class="docs-card__body">Set up the server, discover components and retrieve implementation guidance.</span></a>
-    <a class="docs-card" href="migration.html"><span class="docs-card__title">Upgrade to ${VERSION}</span><span class="docs-card__body">Choose the path from v2, v3.0 or v3.1. Install a matching set of artifacts.</span></a>
+    <a class="docs-card" href="migration.html"><span class="docs-card__title">Upgrade to ${VERSION}</span><span class="docs-card__body">Choose the path from v2 through v3.2. Install a matching set of artifacts.</span></a>
     </div><p class="docs-para"><a class="sk-link" href="example-workspace.html">Explore the document example</a> or <a class="sk-link" href="components.html">browse the component catalog</a>.</p>`);
+
+  p.add(`<p class="docs-para">Learn how to <a class="sk-link" href="patterns.html#form-choices">choose a form control</a>,
+    <a class="sk-link" href="patterns.html#search-and-filter">keep filters usable during updates</a> and
+    <a class="sk-link" href="content.html#my-your-or-neither">write labels that clarify ownership</a>.</p>`);
 
   const stats = [
     { value: String(components.length), label: 'components' },
@@ -1879,14 +1883,18 @@ export function tokensPage(): Page {
   });
 
   p.add(
-    `<div class="docs-tokenfilter">
+    `<div class="docs-tokenfilter" role="search" aria-label="Tokens">
       <label class="sk-visually-hidden" for="token-search">Filter tokens</label>
       <div class="sk-search">
         ${icon('search', 16, 'sk-search__icon')}
         <input class="sk-search__input" id="token-search" type="search" autocomplete="off"
                placeholder="Filter by name or role" data-sk-token-filter />
+        <button type="button" class="sk-search__clear" aria-label="Clear token search" hidden>
+          ${icon('close', 16)}
+        </button>
       </div>
-      <p class="docs-muted" role="status" data-sk-token-count>${count} tokens</p>
+      <p class="docs-muted" data-sk-token-count>${count} tokens</p>
+      <span class="sk-visually-hidden" role="status" aria-atomic="true" data-sk-token-announcement></span>
     </div>`
   );
 
@@ -1939,7 +1947,7 @@ export function componentsIndexPage(): Page {
                 ${c.status !== 'stable' ? `<span class="sk-badge sk-badge--warning sk-badge--sm">${c.status}</span>` : ''}
               </span>
               <span class="docs-card__body">${escapeHtml(c.summary.split('. ')[0]!)}.</span>
-              <code class="docs-card__id">.sk-${escapeHtml(c.id)}</code>
+              <code class="docs-card__id">.${escapeHtml(c.implementation!.rootClass)}</code>
             </a>`
           )
           .join('')}
@@ -1989,7 +1997,7 @@ export function componentPage(id: string): Page {
     (isScaffold ? '' : `<div class="docs-preview-controls sk-cluster">
       <label>Preview theme <select class="sk-select" data-docs-preview-theme><option value="">Page theme</option>${THEMES.map(theme => `<option value="${theme}">${escapeHtml(themeInfo[theme].label)}</option>`).join('')}</select></label>
       <label>Preview density <select class="sk-select" data-docs-preview-density><option value="comfortable">Comfortable</option><option value="compact">Compact</option><option value="dense">Dense</option></select></label>
-      ${c.implementation!.nativeReactExport ? '<label>Preview state <select class="sk-select" data-docs-preview-state><option value="rest">Rest</option><option value="disabled">Disabled</option></select></label>' : ''}
+      ${['button', 'text-field', 'textarea', 'checkbox', 'switch', 'select'].includes(c.id) ? '<label>Preview state <select class="sk-select" data-docs-preview-state><option value="rest">Rest</option><option value="disabled">Disabled</option></select></label>' : ''}
     </div>`) + demo(isScaffold ? '' : `<div data-docs-component-preview>${c.html}</div>`, c.html, {
       id: `component-${c.id}-example`,
       expanded: isScaffold,
@@ -1998,6 +2006,18 @@ export function componentPage(id: string): Page {
     })
   );
 
+  if (['form-field', 'combobox', 'user-picker', 'select', 'tag-input', 'checkbox', 'radio-group'].includes(id)) {
+    p.add(`<p class="docs-para">For searchable choices, prefer <a class="sk-link" href="patterns.html#form-choices">Combobox for one and Multi-select for many</a>.
+      <a class="sk-link" href="example-form.html">Assign people in a project</a> or
+      <a class="sk-link" href="form-lab.html#searchable-choices">inspect submitted IDs in the form lab</a>.</p>`);
+  }
+  if (id === 'search-field') {
+    p.add(`<p class="docs-para">Try “design” to see two matches. The <a class="sk-link" href="assets/app.js">example’s search handler</a> filters the local list and delays the spoken count. When reusing the markup, connect input, submit and Clear search to your own data.</p>`);
+  }
+  if (['search-field', 'popover', 'table', 'data-grid', 'filter-builder', 'filter-chips'].includes(id)) {
+    p.add(`<p class="docs-para">Read the <a class="sk-link" href="patterns.html#search-and-filter">live filtering guidance</a> or
+      <a class="sk-link" href="example-list.html">try changing multiple filters in Projects</a>.</p>`);
+  }
   p.section(
     'Usage',
     `<div class="docs-twocol">
@@ -2013,6 +2033,17 @@ export function componentPage(id: string): Page {
   );
 
   p.section('Implementation', `<div class="sk-prose"><p><strong>Behavior:</strong> ${c.implementation!.controller ?? c.implementation!.behavior}. <strong>CSS dependencies:</strong> ${c.implementation!.cssDependencies.join(', ') || 'base styles'}.</p><p>Framework output: editable reference recipe. Application code owns data and action outcomes. <a class="sk-link" href="support.html">Read the integration contract</a> and <a class="sk-link" href="workbench.html">compare states and sizes</a>.</p></div>`);
+  const design = c.implementation!.design;
+  p.section('Layout and behavior guidance', `<div class="sk-prose">
+    <p>${escapeHtml(design.alignment)} ${escapeHtml(design.overflow)}</p>
+    <p>${escapeHtml(design.responsive)}</p>
+    ${design.example.startsWith('component-') ? '' : `<p><a class="sk-link" href="${escapeHtml(design.example)}">Try the worked example</a></p>`}
+    <ul>${[...c.implementation!.runtime.notes, ...design.simultaneousStates].map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>
+    <details><summary>Loading, empty and error states</summary>
+      <ul>${Object.values(design.outcomes).map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul></details>
+    <details><summary>Text and surface pairs</summary><ul>${design.colorPairs.map(pair =>
+      `<li><code>${escapeHtml(pair.foreground)}</code> on <code>${escapeHtml(pair.background)}</code> for ${escapeHtml(pair.use)}</li>`).join('')}</ul></details>
+    </div>`);
 
   p.section(
     'Anatomy',
@@ -2160,6 +2191,9 @@ export function patternsPage(): Page {
     p.section(
       pat.name,
       `<p class="docs-lead-sm">${escapeHtml(pat.summary)}</p>
+      ${pat.id === 'form-choices' ? '<p class="docs-para"><a class="sk-link" href="example-form.html">Assign an owner and reviewers</a> or <a class="sk-link" href="form-lab.html#searchable-choices">inspect the submitted IDs in the form lab</a>.</p>' : ''}
+      ${pat.id === 'search-and-filter' ? '<a class="sk-link" href="example-list.html">Try live filters in Projects</a>' : ''}
+      ${pat.id === 'form-validation' ? '<a class="sk-link" href="#form-choices">Choose a field for one or many values</a>' : ''}
       <h3 id="${pat.id}-problem">The problem</h3>
       <p class="docs-para">${escapeHtml(pat.problem)}</p>
       <h3 id="${pat.id}-solution">The solution</h3>
@@ -2167,7 +2201,7 @@ export function patternsPage(): Page {
         .split('\n\n')
         .map((block) =>
           block.trim().startsWith('|')
-            ? renderSimpleTable(block)
+            ? renderSimpleTable(block, pat.name)
             : `<p>${inlineLite(block)}</p>`
         )
         .join('')}</div>
@@ -2188,7 +2222,8 @@ export function patternsPage(): Page {
               : escapeHtml(cid)
           )
           .join(', ')}
-      </p>`,
+      </p>
+      ${pat.reading ? `<p class="docs-para">Further reading on Smart Interface Design Patterns · <a class="sk-link" href="${escapeHtml(pat.reading.url)}">${escapeHtml(pat.reading.title)}</a></p>` : ''}`,
       pat.id
     );
   }
@@ -2208,6 +2243,8 @@ export function recipesPage(): Page {
     p.section(
       l.name,
       `<p class="docs-lead-sm">${escapeHtml(l.summary)}</p>
+      ${l.id === 'form-page' ? '<a class="sk-link" href="patterns.html#form-choices">Choose a form control</a>' : ''}
+      ${l.id === 'list-page' ? '<a class="sk-link" href="patterns.html#search-and-filter">Wire live filters to the results region</a>' : ''}
       <h3 id="${l.id}-when">When to use</h3>
       <ul class="docs-list">${l.whenToUse.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}</ul>
       <h3 id="${l.id}-regions">Regions</h3>
@@ -2230,7 +2267,9 @@ export function recipesPage(): Page {
       <h3 id="${l.id}-a11y">Accessibility</h3>
       <ul class="docs-list">${l.accessibility.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
       ${callout('info', 'Dark mode', `<p>${escapeHtml(l.darkMode)}</p>`)}
-      ${demo('', l.html, { lang: 'html', label: 'Markup' })}`,
+      <p class="docs-para">Use <code>sekura.css</code> or import the component styles and <code>layouts.css</code>. Connect the sample URLs, form submissions and record actions to your application.</p>
+      ${demo('', l.html, { lang: 'html', label: 'Markup' })}
+      ${demo('', l.css, { lang: 'css', label: 'Recipe styles' })}`,
       l.id
     );
   }
@@ -2248,13 +2287,13 @@ function inlineLite(text: string): string {
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 
-function renderSimpleTable(block: string): string {
+function renderSimpleTable(block: string, label: string): string {
   const lines = block.trim().split('\n').filter((l) => l.trim().startsWith('|'));
   if (lines.length < 2) return `<p>${inlineLite(block)}</p>`;
   const cells = (line: string) => line.split('|').slice(1, -1).map((c) => c.trim());
   const header = cells(lines[0]!);
   const rows = lines.slice(2).map(cells);
-  return `<div class="sk-table" role="region" tabindex="0" aria-label="Table">
+  return `<div class="sk-table" role="region" tabindex="0" aria-label="${escapeHtml(label)}">
     <table>
       <thead><tr>${header.map((h) => `<th scope="col">${inlineLite(h)}</th>`).join('')}</tr></thead>
       <tbody>${rows
@@ -2522,7 +2561,7 @@ export function examplesIndexPage(entries: ExampleEntry[]): Page {
         (e) => `<article class="sk-card sk-card--interactive">
       <div class="sk-card__body sk-stack sk-stack--gap-8">
         <h3 class="sk-card__title" style="font-size:var(--sk-font-size-heading-xs)">
-          <a class="sk-link sk-link--quiet" href="${escapeHtml(e.file)}">${escapeHtml(e.title)}</a>
+          <a class="sk-card__link" href="${escapeHtml(e.file)}">${escapeHtml(e.title)}</a>
         </h3>
         <p style="margin:0;color:var(--sk-color-text-secondary);font-size:var(--sk-font-size-body-sm)">
           ${escapeHtml(e.description)}

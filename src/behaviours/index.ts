@@ -144,6 +144,7 @@ export {
 export {
   createAsyncSwitch,
   createSelection,
+  installTableSort,
   createThemeManager,
   createToaster,
   type AsyncSwitchOptions,
@@ -156,6 +157,10 @@ export {
   type Toaster,
   type ToastOptions,
 } from './controllers/misc.js';
+
+export { createDataGrid, installGridTools, type GridOptions } from './controllers/grid-tools.js';
+
+export { installProductTools } from './controllers/product-tools.js';
 
 /* Auto-initialisation. */
 export { autoEnhance, defineAutoEnhanceElement, dispose, enhance, getTheme, type EnhanceResult } from './auto.js';

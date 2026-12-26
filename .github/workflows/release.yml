@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing tag to release, e.g. v3.2.3'
+        description: 'Existing release tag, e.g. v3.3.0'
         required: true
 
 permissions:

@@ -9,7 +9,7 @@
       <header class="sk-page-header">
         <h1 class="sk-page-header__title">Preferences</h1>
         <p class="sk-page-header__description">
-          Preferences apply immediately and are stored on this device.
+          Preferences apply on this device. The demo sends no email and makes no account changes.
         </p>
       </header>
 
@@ -87,7 +87,7 @@
                   </div>
                   <div class="sk-alert sk-alert--warning sk-alert--compact">
                     <svg class="sk-alert__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-warning"></use></svg>
-                    <div class="sk-alert__content"><p class="sk-alert__body">4 tasks unassigned.</p></div>
+                    <div class="sk-alert__content"><p class="sk-alert__body">2 tasks unassigned.</p></div>
                   </div>
                 </div>
 
@@ -108,7 +108,7 @@
                   </div>
                   <div class="sk-alert sk-alert--warning sk-alert--compact">
                     <svg class="sk-alert__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-warning"></use></svg>
-                    <div class="sk-alert__content"><p class="sk-alert__body">4 tasks unassigned.</p></div>
+                    <div class="sk-alert__content"><p class="sk-alert__body">2 tasks unassigned.</p></div>
                   </div>
                 </div>
               </div>
@@ -146,8 +146,7 @@
                 <span class="sk-switch__content">
                   <label class="sk-switch__label" for="mono-ids">Monospace identifiers</label>
                   <span class="sk-switch__description" id="mono-ids-desc">
-                    Render task keys, IDs and hashes in JetBrains Mono, so they can be
-                    compared character by character.
+                    Use a fixed-width font for project keys and identifiers.
                   </span>
                 </span>
                 <input type="checkbox" role="switch" class="sk-switch__input" id="mono-ids"
@@ -220,6 +219,7 @@
               <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-sk-photo-open>Change photo</button>
             </div>
 
+            <p class="sk-field__hint" role="status" data-sk-photo-status>Photo changes are previews for this page only.</p>
             <dl class="sk-dl sk-dl--columns">
               <div class="sk-dl__group">
                 <dt class="sk-dl__term">Role</dt>
@@ -242,8 +242,7 @@
           <section class="sk-danger-zone" aria-labelledby="danger-h" id="danger" tabindex="-1">
             <h2 class="sk-fieldset__legend" id="danger-h" style="color:inherit">Delete account</h2>
             <p>
-              Permanently removes your account and transfers the 4 projects you own to
-              your team lead. This cannot be undone.
+              Preview the confirmation for permanent account deletion. This demo keeps all your data.
             </p>
             <button type="button" class="sk-button sk-button--danger" data-sk-dialog-open="delete-account-dialog">
               Delete account
@@ -254,7 +253,7 @@
       </div>
 
       <dialog class="sk-dialog sk-dialog--destructive sk-dialog--sm" id="delete-account-dialog"
-              aria-labelledby="da-title" data-sk-confirm-message="Account deletion requested. This is a demo, so nothing happened.">
+              aria-labelledby="da-title" data-sk-confirm-message="Confirmation complete. Your account is unchanged.">
         <form method="dialog" class="sk-dialog__panel">
           <header class="sk-dialog__header">
             <h2 class="sk-dialog__title" id="da-title">Delete your account?</h2>
@@ -265,8 +264,7 @@
           </header>
           <div class="sk-dialog__body">
             <p>
-              This removes your account and transfers <strong>4 projects</strong> to your
-              team lead. You will lose access immediately. This cannot be undone.
+              Deleting an account would transfer its projects to your team lead and immediately revoke your access. This demonstration only tests confirmation.
             </p>
             <div class="sk-field">
               <label class="sk-field__label" for="da-confirm">
@@ -288,4 +286,3 @@
       </dialog>
 
 <input type="file" accept="image/*" id="profile-photo" aria-label="Choose a profile photo" hidden />
-<p class="sk-visually-hidden" role="status" data-sk-photo-status></p>

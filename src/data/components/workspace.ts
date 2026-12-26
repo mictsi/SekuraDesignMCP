@@ -44,7 +44,7 @@ export const workspaceComponents: ComponentSpec[] = [
   <div class="sk-prose"><p>A calm canvas keeps the content in focus. Use compact controls around the document and comfortable text within it.</p><h2>Start with the reader</h2><p>Keep navigation, current location and the next useful action easy to find.</p></div>
 </article>`,
     css: `.sk-document { inline-size: 100%; max-inline-size: calc(var(--sk-layout-document-width) + 2 * var(--sk-space-48)); margin-inline: auto; padding: var(--sk-space-40) var(--sk-space-48); min-inline-size: 0; overflow-wrap: anywhere; }
-.sk-document__header { display: flex; flex-direction: column; gap: var(--sk-space-12); margin-block-end: var(--sk-space-32); }
+.sk-document__header { display: flex; flex-direction: column; gap: var(--sk-control-padding-inline); margin-block-end: var(--sk-section-gap); }
 .sk-document__eyebrow, .sk-document__meta { margin: 0; color: var(--sk-color-text-secondary); font-size: var(--sk-font-size-body-sm); line-height: var(--sk-line-height-body-sm); }
 .sk-document__title { margin: 0; font-size: var(--sk-font-size-heading-xl); line-height: var(--sk-line-height-heading-xl); font-weight: var(--sk-font-weight-bold); letter-spacing: var(--sk-letter-spacing-heading-xl); overflow-wrap: anywhere; }
 .sk-document--wide { max-inline-size: none; }
@@ -63,8 +63,9 @@ export const workspaceComponents: ComponentSpec[] = [
   <nav class="sk-breadcrumbs sk-content-header__context" aria-label="Content location"><ol class="sk-breadcrumbs__list"><li class="sk-breadcrumbs__item"><a class="sk-link" href="example-workspace.html">Handbook</a></li><li class="sk-breadcrumbs__item"><span aria-current="page">Working together</span></li></ol></nav>
   <div class="sk-content-header__actions"><a class="sk-button sk-button--secondary sk-button--sm" href="example-workspace.html">Open document example</a></div>
 </header>`,
-    css: `.sk-content-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sk-space-8) var(--sk-space-16); min-block-size: var(--sk-layout-content-header-height); padding: var(--sk-space-8) var(--sk-space-24); border-block-end: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle); background: var(--sk-color-surface-base); min-inline-size: 0; }
-.sk-content-header__context { flex: 1 1 14rem; min-inline-size: 0; }
+    css: `.sk-content-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sk-space-8) var(--sk-space-16); min-block-size: var(--sk-layout-content-header-height); padding: var(--sk-control-padding-block) var(--sk-space-24); border-block-end: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle); background: var(--sk-color-surface-base); min-inline-size: 0; }
+.sk-content-header__context { min-inline-size: 0; }
+.sk-content-header > .sk-content-header__context { flex: 1 1 14rem; }
 .sk-content-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sk-space-8); min-inline-size: 0; }
 .sk-content-header__actions > * { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
 .sk-content-header--sticky { position: sticky; inset-block-start: var(--sk-layout-content-header-offset, 0px); z-index: var(--sk-z-sticky); }
@@ -105,7 +106,7 @@ export const workspaceComponents: ComponentSpec[] = [
     props: [{ name: 'items', type: 'Array<{title, href, context?, datetime?}>', required: true, description: 'Application-rendered list data; use text nodes for content and validated URLs for links.' }],
     html: `<ul class="sk-activity-list" aria-label="Recent documents"><li class="sk-activity-list__item"><div class="sk-activity-list__content"><a class="sk-link sk-activity-list__title" href="example-workspace.html">Working together</a><p class="sk-activity-list__meta">Engineering / Handbook</p></div><time class="sk-activity-list__time" datetime="2026-10-02">2 October</time></li><li class="sk-activity-list__item"><div class="sk-activity-list__content"><a class="sk-link sk-activity-list__title" href="example-detail.html">Website redesign</a><p class="sk-activity-list__meta">Product / Projects</p></div><time class="sk-activity-list__time" datetime="2026-10-01">1 October</time></li></ul>`,
     css: `.sk-activity-list { list-style: none; margin: 0; padding: 0; }
-.sk-activity-list__item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sk-space-8) var(--sk-space-16); padding: var(--sk-space-12) 0; border-block-end: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle); min-inline-size: 0; }
+.sk-activity-list__item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sk-space-8) var(--sk-space-16); padding: var(--sk-row-padding-block) 0; border-block-end: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle); min-inline-size: 0; }
 .sk-activity-list__content { flex: 1 1 14rem; min-inline-size: 0; }
 .sk-activity-list__empty { padding-block: var(--sk-space-16); color: var(--sk-color-text-secondary); }
 .sk-activity-list__title { font-size: var(--sk-font-size-body-sm); font-weight: var(--sk-font-weight-medium); overflow-wrap: anywhere; }

@@ -1,17 +1,26 @@
 # Sekura design-tool starter library
 
-Build with `npm run build && npm run emit:css && npm run build:design-kit`. In Figma Desktop, create a development plugin and use the generated `dist-design-kit/code.js` and manifest settings, retaining the ID Figma assigns. Alternatively import the generated manifest if your Figma version permits a development manifest without an ID. Run in a scratch design file first.
+Build with `npm run build && npm run emit:css && npm run build:design-kit`. In Figma Desktop, create a development plugin and use the generated `dist-design-kit/code.js` and manifest settings, retaining the ID Figma assigns. Run it in a scratch design file first. Each run appends a new page. The plugin requests no network access.
 
-The plugin creates a new page with **six editable component sets and 216 variants**: Button, TextField, Textarea, Select, Checkbox and Switch × four themes × three densities × three relevant states. Frames use Auto Layout; labels are native editable text. Checkbox marks are editable vectors. Button and toggle variants include explicit click/change-state prototype reactions. Every component carries version and implementation metadata, including controller/event/application ownership.
+The generated library has **13 editable component sets and 468 variants**. Each set covers four themes, three densities and three states.
 
-The builder reads computed styles from the actual distributed CSS in Chromium. Colors, borders, radii, control heights and spacing are regenerated on every build. Figma uses Inter as a portable starter font; review font metrics against the web platform's system font. CSS effects, focus/hover behavior, browser-native select popups, indeterminate checkboxes and full composite/overlay widgets are not reproduced. Button busy variants retain their label, as the web control does; prototype transitions are demonstrations, not network requests.
+| Component | States |
+|---|---|
+| Button | Rest, busy, disabled |
+| TextField, Textarea, Select | Rest, invalid, disabled |
+| Checkbox, Switch | Rest, checked, disabled |
+| SideNav | Collapsed branch, expanded branch, current destination |
+| Table | Rest, selected, empty |
+| Dialog | Confirm, destructive, busy |
+| Drawer | Details, editing, empty |
+| Badge | Neutral, success, warning |
+| Card | Rest, compact, selected |
+| Alert | Info, warning, danger |
 
-This is a starter component library, not a claim that all 71 web components have production Figma equivalents. The complete web catalog remains available in the documentation and MCP. Import and visual review in Figma, then team-library publication, require a designer with access to the target workspace. The automated build and API typecheck do not establish Figma visual fidelity. Plugin runs append a new page so earlier design work is preserved. No network access is requested.
+The builder measures production CSS in Chromium. It transfers colours, borders, radii, dimensions and spacing into Auto Layout frames and editable text. Checkbox marks are vectors. Current navigation and selected table rows have a leading indicator. Button and toggle reactions demonstrate state changes. All components carry version and implementation metadata.
 
-API references: [component variants](https://developers.figma.com/docs/plugins/api/properties/figma-combineasvariants/), [plugin manifest](https://developers.figma.com/docs/plugins/manifest/).
+Fields follow label, hint, control and optional error order. Composite examples represent individual layouts at the measured size. Review reflow after changing text or container dimensions. Compare Inter typography against your application font. Verify hover and keyboard focus, native popups, overlay behaviour and responsive transitions in the browser.
 
-Use the release's `DESIGN-HANDOFF.md` for the comparison and acceptance matrix.
-Resting and invalid fields both use label → hint → control → error; the error
-slot appears only for invalid state. The build emits coverage and verification
-metadata with the component set rather than treating API stability as a design
-library approval. Reimport into a copy before replacing shared instances.
+Run `npm run build:react && npm run test:react-kit` to check coverage and generated layers against a local API-shaped host. Import, visual review and team publication require a designer with access to the target Figma file. Use `DESIGN-HANDOFF.md` for the acceptance matrix and verify a copy before replacing shared instances.
+
+See the [component variants API](https://developers.figma.com/docs/plugins/api/properties/figma-combineasvariants/) and [plugin manifest reference](https://developers.figma.com/docs/plugins/manifest/).

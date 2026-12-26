@@ -1,5 +1,7 @@
 # Design review after implementation
 
+See [the 3.3.0 review and acceptance checks](SYSTEM-REVIEW-3.3.0.md) for current scope. The previous findings and test results below describe their original releases.
+
 6 September 2026 · original review at version 2.0.0; follow-ups at version 2.1.0
 
 The 18 defects in [the original audit](DESIGN-AUDIT.md) are addressed. The documentation now runs the distributed controllers, framework output preserves native markup, and the worked examples demonstrate local application outcomes. The support matrix makes the remaining application responsibilities explicit.
@@ -8,10 +10,10 @@ The 18 defects in [the original audit](DESIGN-AUDIT.md) are addressed. The docum
 
 | Review priority | Implementation | Scope / acceptance |
 | --- | --- | --- |
-| Design-tool library | CSS-derived Figma development plugin; six native editable sets, 216 variants across four themes and three densities; button/toggle prototype reactions; ownership metadata. | Starter coverage is Button, TextField, Textarea, Select, Checkbox and Switch. API typecheck and build pass. A designer must import, inspect and approve it before team publication; the other 61 web components are not claimed as Figma equivalents. |
+| Design-tool library | CSS-derived Figma development plugin; 13 native editable sets, 468 variants across four themes and three densities; button/toggle prototype reactions; ownership metadata. | Starter coverage now includes Table, SideNav, Dialog, Drawer, Badge, Card and Alert alongside the six original controls. API typecheck and build pass. A designer must import, inspect and approve it before team publication; the other 90 web components are not claimed as Figma equivalents. |
 | Form composition | New form lab with mixed hints, long translated label, stale-request cancellation, dependent owner choices and changing permissions. | Browser tests exercise retained drafts and recovery paths. |
 | Accessibility and responsive review | Three-engine keyboard, narrow 320px, 200% text, RTL and forced-colors checks; corrected RTL button hit areas and checkbox/radio positioning. | Human screen-reader, browser-zoom, actual OS contrast and physical-touch acceptance remains pending. Exact protocol: [MANUAL-VALIDATION.md](MANUAL-VALIDATION.md). |
-| Framework-native API | Versioned `@sekura/react` build with six typed native controls, controlled values, refs, labels/hints/errors and busy buttons. | Public types compile; representative components mount and update in all three browser engines. Other components and frameworks remain editable recipes. |
+| Framework-native API | Versioned `@sekura/react` build with 13 typed native components, controlled values, refs, labels/hints/errors and busy buttons. | Public types compile; representative components mount and update in all three browser engines. Other components and frameworks remain editable recipes. |
 | Browser coverage | Chromium, Firefox and WebKit run the new workflow suite; CI installs locked browser revisions. | Existing broad all-page scans remain Chromium; cross-engine runtime coverage is representative. |
 | Request integration | Reusable JSON fetch adapter plus isolated localhost demo API. | Success, HTTP errors, malformed JSON, timeout, cancellation, explicit retries and optimistic concurrency are exercised. Memory storage is demonstration-only. |
 | Structured MCP | `get_component_code` output schema and structured recipe; manifest includes event payloads and native React availability. | Existing text/error responses remain compatible; structured responses are checked through a real MCP client. |

@@ -102,6 +102,7 @@ export function renderMarkdown(md: string, options: RenderOptions = {}): string 
   const offset = options.headingOffset ?? 0;
   const collect = options.headings;
   const idPrefix = options.idPrefix ?? '';
+  let sectionId = '';
   const lines = md.split('\n');
   const out: string[] = [];
   let i = 0;
@@ -172,7 +173,7 @@ export function renderMarkdown(md: string, options: RenderOptions = {}): string 
         )
         .join('');
       out.push(
-        `<div class="sk-table docs-table" role="region" tabindex="0" aria-label="Table">` +
+        `<div class="sk-table docs-table" role="region" tabindex="0" ${sectionId ? `aria-labelledby="${escapeHtml(sectionId)}"` : 'aria-label="Table"'}>` +
           `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>` +
         `</div>`
       );
@@ -186,6 +187,7 @@ export function renderMarkdown(md: string, options: RenderOptions = {}): string 
       const level = Math.min(6, heading[1]!.length + offset);
       const text = heading[2]!.trim();
       const id = `${idPrefix}${slugify(text)}`;
+      sectionId = id;
       collect?.push({ level, text, id });
       out.push(`<h${level} id="${id}">${inline(text)}</h${level}>`);
       i += 1;

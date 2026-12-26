@@ -13,7 +13,7 @@ Build the site, then run `npm run demo:server`. Use `/form-lab.html`, `/example-
 | Text settings | Enlarge browser default fonts to 200%; apply text spacing (line 1.5, paragraph 2, letter .12em, word .16em). Try long German label and RTL. | Labels, hints, errors and actions wrap without overlap; no content is hidden or truncated. |
 | Windows contrast themes | Enable an actual system contrast theme; use checkbox, switch, errors and modal. | Boundaries, checked/disabled/focus states remain distinguishable without relying on background color alone. |
 | Physical touch | iOS Safari and Android Chrome: tap labels, select owners, submit, cancel, open/dismiss overlays; rotate device and show virtual keyboard. | Targets can be activated reliably; adjacent actions do not intercept taps; focused fields and actions stay reachable. |
-| Figma library | Import the generated plugin into a scratch file; inspect all six sets, switch theme/density/state, resize instances, edit labels and play prototype toggles. | Editable layers, expected auto-layout, correct variant names and state transitions; compare appearance against the matching web workbench before publishing. |
+| Figma library | Import the generated plugin into a scratch file. Inspect all 13 sets, switch theme, density and state, resize instances, edit labels and play prototype toggles. | Check for editable layers, expected auto-layout, correct variant names and state transitions. Compare appearance against the matching web workbench before publishing. |
 
 ## Version 3 migration acceptance
 
@@ -96,6 +96,38 @@ Firefox; its geometry is covered, but it does not replace Windows review.
   before retrying; a confirmed matching write must not be sent twice.
 - Design handoff: compare the generated 3.2 kit with the matching web component
   page using `DESIGN-HANDOFF.md`; record actual import results and field order.
+
+## 3.3 interaction and visual checks
+
+- In `form-lab.html#searchable-choices`, choose an owner with arrows and Enter,
+  edit the name and verify the submitted ID clears. Tab away with a typed query.
+  Search twice for different reviewers. Check that the first chip remains, each
+  removal is named and reset clears all IDs. Repeat on a short screen with the
+  software keyboard open. Check that suggestions stay clear of the input.
+- In `example-list.html`, type rapidly and toggle two teams. Keep the panel open.
+  Verify focus, caret and scroll position stay put. Listen for a single settled
+  result count. Try no matches, Clear search, Clear all, Back and Forward.
+- Compare labels in navigation, headings, forms and spoken controls. Check that
+  “My” describes a personal collection and “your” addresses the person directly.
+  Confirm the scope of shared work and the source of suggested actions are clear.
+- On `grid-lab.html`, use the keyboard to edit an owner, recover from an empty
+  value, pin a column and apply a saved view. Check that the screen reader
+  announces the active row and column, the sort direction and the retry result.
+  At phone width, rotate the device and make sure selection survives the switch
+  between a table and cards.
+- On `workflows.html`, cancel a running export, interrupt a second attempt and
+  retry. Leave the page and return in the same tab. Check the unread count and
+  download. Repeat with storage blocked and confirm the controls still work.
+- Review a generated summary with keyboard and speech. Check that rejecting or
+  stopping it leaves the original intact. Approve an edit and undo it. Verify
+  focus and announcement order throughout.
+- Try both occurrences of a repeated local time and one skipped spring time.
+  Confirm that the description explains what to do. Reveal a private value
+  and move focus away. Check that both the field and the announcement reflect
+  the hidden state.
+- On `example-list.html`, test dense and comfortable layouts in all four themes.
+  Follow a project, open a second record, then return to the filtered list.
+  Inspect the field labels, controls, errors and action rows at 200% zoom.
 
 Automated tests cover representative versions of these tasks. Human acceptance
 remains **not performed** until a tester records actual results using the template.

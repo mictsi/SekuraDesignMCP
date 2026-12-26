@@ -1,11 +1,11 @@
 # Sekura Design System
 
-> Sekura 3 alpha redesign: a compact neutral workspace, clear blue actions and a
+> Sekura 3.3 uses compact neutral surfaces, clear blue actions and a
 > continuous content canvas. Existing integration names remain supported. Start
 > with [the migration plan](MIGRATION.md) before upgrading an application.
 
 
-**Version 1.0.0** · A design and UX specification for accessible, dark-mode-first
+**Version 3.3.0** · A design and UX specification for accessible, dark-mode-first
 product interfaces.
 
 This document is the human-readable specification. The same content is served
@@ -64,8 +64,8 @@ Three things are deliberately different from most design systems:
 - **Dark mode is specified, not derived.** Every component documents what changes in
   dark mode and why. Dark mode is a first-class theme with its own rules, not a
   filter applied to the light theme.
-- **The contrast contract is machine-verified.** The system declares 73 colour
-  pairings and verifies all of them across four themes — 344 checks — on every
+- **The contrast contract is machine-verified.** The system declares 113 colour
+  pairings and verifies all of them across four themes — 452 checks — on every
   build. A palette change that breaks a promise fails the build.
 - **Layout is flex-first.** Composition primitives wrap rather than overflow, and
   widths are ideals rather than demands, so most layouts respond to their
@@ -153,7 +153,7 @@ cobalt-600     →    color-action-primary-bg  →  .sk-button--primary
 `cobalt-600` means nothing on its own.
 
 **Semantic tokens** name roles. Each resolves to a different primitive per theme.
-120 tokens across nine groups: surface, text, border, focus, action, status, form,
+125 tokens across nine groups: surface, text, border, focus, action, status, form,
 chart, ai.
 
 **Components** consume semantic tokens and never choose a primitive.
@@ -217,7 +217,7 @@ semantic tokens, and palette changes must pass the declared contrast audit.
 
 ### 4.3 The contrast contract
 
-The system declares 86 pairings and verifies each in all four themes.
+The system declares 113 pairings and verifies each in all four themes.
 
 | Use | Ratio | Criterion |
 |---|---|---|
@@ -725,37 +725,47 @@ radio buttons, step progress and status indicators keep their semantic shapes.
 
 ## 13. Component catalogue
 
-**55 components across seven categories.** Full specifications are available via
-`get_component({ id })`.
+**103 components across seven categories.** Read the [component reference](sample/components.html)
+or use `get_component({ id })` for a full specification.
 
-### Layout (7)
+### Layout (10)
 `app-shell` · `page-header` · `stack` · `cluster` · `sidebar-layout` · `grid` ·
-`divider`
+`divider` · `document-canvas` · `content-header` · `split-pane`
 
-The composition primitives. Flex-first, so `stack`, `cluster` and `sidebar-layout`
-produce responsive results with no media queries.
+Use `stack`, `cluster` and `sidebar-layout` for layouts that wrap to fit their container.
 
-### Action (5)
-`button` · `icon-button` · `button-group` · `split-button` · `link`
+### Action (10)
+`button` · `icon-button` · `button-group` · `split-button` · `link` · `toolbar` ·
+`segmented-control` · `copyable-value` · `overflow-actions` · `reorder-list`
 
-### Form (12)
+### Form (22)
 `form-field` · `text-field` · `textarea` · `select` · `checkbox` · `radio-group` ·
-`switch` · `combobox` · `search-field` · `slider` · `file-upload` · `fieldset`
+`switch` · `combobox` · `search-field` · `slider` · `file-upload` · `fieldset` ·
+`number-input` · `tag-input` · `date-picker` · `date-range-picker` ·
+`password-field` · `one-time-code` · `time-picker` · `date-time-picker` ·
+`user-picker` · `rich-text-editor`
 
-The most accessibility-sensitive group. `form-field` does the label/hint/error
-association work once so no individual control repeats it.
+Use `form-field` to associate each control with its label, hint and error.
+For searchable choices, follow the [form control guide](#choosing-form-controls).
 
-### Navigation (9)
+### Navigation (12)
 `skip-link` · `top-bar` · `side-nav` · `breadcrumbs` · `tabs` · `pagination` ·
-`stepper` · `menu` · `command-palette`
+`stepper` · `menu` · `command-palette` · `open-documents` · `shortcuts` ·
+`command-history`
 
-### Feedback (8)
+### Feedback (18)
 `alert` · `toast` · `inline-message` · `progress` · `spinner` · `skeleton` ·
-`empty-state` · `status-indicator`
+`empty-state` · `status-indicator` · `meter` · `loading-screen` · `error-page` ·
+`error-boundary` · `save-state` · `contextual-help` · `notification-center` ·
+`background-jobs` · `save-bar` · `ai-review`
 
-### Data display (10)
+### Data display (27)
 `table` · `card` · `stat-tile` · `badge` · `avatar` · `description-list` ·
-`code-block` · `kbd` · `timeline` · `tree-view`
+`code-block` · `kbd` · `timeline` · `tree-view` · `disclosure` · `accordion` ·
+`activity-list` · `data-grid` · `column-chooser` · `filter-builder` · `filter-chips` ·
+`saved-views` · `bulk-actions-bar` · `record-inspector` · `sensitive-value` ·
+`file-preview` · `chart` · `audit-log` · `comment-thread` · `revision-history` ·
+`print-report`
 
 ### Overlay (4)
 `dialog` · `drawer` · `popover` · `tooltip`
@@ -783,15 +793,49 @@ accessibility obligations, dark-mode notes, and paste-ready markup:
 
 ## 15. UX patterns
 
-Fifteen recurring problems and their answers. Each documents the problem, the
-solution, the rules, the accessibility obligations, and the anti-patterns:
+The [pattern catalogue](sample/patterns.html) covers 25 recurring problems.
+Each entry includes the user task, an approach, accessibility checks and
+common mistakes. Retrieve the same guidance through MCP with `get_pattern`.
 
-`destructive-confirmation` · `form-validation` · `loading-states` ·
-`search-and-filter` · `bulk-actions` · `saving` · `notifications` · `permissions` ·
-`progressive-disclosure` · `keyboard-shortcuts` · `responsive-tables` ·
-`optimistic-ui` · `onboarding` · `error-recovery` · `theme-switching`
+### Choosing form controls
 
-Two worth highlighting here:
+| What the person needs to do | Preferred control | Example |
+|---|---|---|
+| Type to filter and select one existing value | Combobox | Owner |
+| Type to filter and select many existing values | Multi-select | Reviewers |
+| Compare a few visible options | Radio group for one, checkboxes for several | Access level, alert channels |
+| Pick one familiar value without searching | Select | Sort order |
+| Create new values | Tag input | Keywords |
+
+Label the field, explain the allowed number of choices beneath the label and
+keep errors below the control. Show identifying details for duplicate names.
+Typing narrows suggestions. Clicking an option or pressing Enter on the active
+option selects it. Tab leaves the field without choosing a match. Editing a
+single selection clears its previous ID. In Multi-select, keep selected chips
+while the person searches again. Each chip needs a named remove button.
+
+Try [one owner and several reviewers](sample/form-lab.html#searchable-choices).
+The example shows which IDs would be submitted. See `form-choices` for the
+markup and `sk:combobox:change` binding.
+
+### Live filters and results
+
+Keep the search field and filter controls mounted and editable. Update the
+count, rows and pagination separately on each valid change. Preserve focus,
+scroll position and the open panel. Put removable chips and Clear all above
+the results. Done closes a live panel. Reserve Apply for deliberate batches
+and show which edits are pending.
+
+Filter local data immediately. For remote searches, debounce expensive calls,
+cancel obsolete requests and accept only the latest response. Mark the results
+busy, retain the previous rows and offer Retry on failure. Announce the settled
+count politely. Keep the controls available even for zero matches. Avoid
+blinking or moving focus to draw attention to changes.
+
+Try [Projects](sample/example-list.html) and read the `search-and-filter`
+pattern, informed by [Filtering UX](https://smart-interface-design-patterns.com/articles/filtering-ux/).
+
+### Confirmation and scope
 
 **Destructive confirmation.** Match friction to consequence. Most destructive
 actions deserve **undo**, not a dialog — undo is faster for the common case and
@@ -813,6 +857,17 @@ entertained. No exclamation marks, no jokes in error states, and never the word
 "simply".
 
 **Sentence case everywhere** except proper nouns. Title Case slows reading.
+
+**Choose a point of view.** Prefer plain labels like “Projects” and “Settings”.
+Use “My” when it distinguishes a personal collection the person controls, like
+“My notes”. Use “your” when the product speaks directly to someone, as in
+“Check your email for a code”. Reserve “I agree” for an explicit commitment.
+Use precise relationships for shared work (“Assigned to me”) and credit
+suggestions to their source (“Suggested reviewers”). Keep the same wording
+in links, headings and accessible names.
+
+See [Content and voice](sample/content.html#my-your-or-neither) for examples
+informed by [Your vs. My?](https://smart-interface-design-patterns.com/articles/your-vs-my/).
 
 **Buttons** are verb plus object, naming the specific thing: "Delete zone", not
 "Delete" and never "OK". In a confirmation dialog the confirm button repeats the

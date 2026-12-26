@@ -1,16 +1,72 @@
 # @sekura/react
 
-Versioned native React components: **Button, TextField, Textarea, Select, Checkbox, Switch**. Built from this repository with `npm run build:react`; install the local `dist-react` directory or `npm pack ./dist-react`. This package is not yet published to a registry. React 18–19 is a peer dependency. Load the matching Sekura `sekura.css` separately.
+Build with `npm run build:react` and install the generated `dist-react` directory locally or run `npm pack ./dist-react`. React 18–19 is a peer dependency. Load the matching Sekura `sekura.css` separately. These 13 native exports manage their own markup and interactions. Avoid adding automatic enhancement markers to them.
+
+## Fields and actions
 
 ```tsx
 import { useState } from 'react';
 import { Button, TextField } from '@sekura/react';
-const [name, setName] = useState('');
-<TextField label="Project name" hint="Visible to your team" error={error}
-  value={name} onChange={e => setName(e.target.value)} required />
-<Button busy={pending} onClick={save}>Save project</Button>
+
+function NameForm() {
+  const [name, setName] = useState('');
+  return <form>
+    <TextField label="Project name" hint="Visible to your team" name="project"
+      value={name} onChange={event => setName(event.target.value)} required />
+    <Button type="submit">Save project</Button>
+  </form>;
+}
 ```
 
-All controls forward native props and refs. Fields require a visible `label`, accept `hint` and `error`, generate stable IDs with `useId`, and merge external `aria-describedby` references. Provide an explicit ID when linking an external error summary. Controlled values and application outcomes belong to the application. Errors are associated descriptions; announce submission failures through one summary/live region in the form, avoiding duplicate announcements. `Button` defaults to `type="button"`; set `type="submit"` explicitly. Its `busy` prop disables activation while retaining the label; announce progress and the outcome separately. TextField `size` is `sm | md | lg`, rather than the native character count.
+`TextField`, `Textarea`, `Select`, `Checkbox` and `Switch` require a visible `label`. They accept `hint` and `error`, generate stable IDs with `useId`, and preserve external `aria-describedby` references. Provide an explicit ID for targets of an external error summary. Announce submission errors once through a summary or live region. TextField sizes are `sm`, `md` and `lg`.
 
-Checkbox and Switch use native checked/onChange semantics. They support controlled and uncontrolled use. Switch changes are local until your application persists them; implement rollback on failed requests. These six controls need no automatic enhancement. Overlay and composite widgets remain reference recipes plus the behavior package; they are not exports of this package. The public types and package version define the supported API, independently of editable MCP recipes.
+Checkbox and Switch support controlled or uncontrolled checked state. Persist changes and roll back failed requests in your application. `Button` defaults to `type="button"`. Its `busy` prop disables activation and keeps the label. Announce progress and outcomes separately.
+
+## Navigation and records
+
+```tsx
+import { SideNav, Table, Badge, Card, Alert } from '@sekura/react';
+
+function Reviews() {
+  return <>
+    <SideNav label="Primary" currentHref="/reviews"
+      items={[{ label: 'Projects', href: '/projects', children: [{ label: 'Reviews', href: '/reviews' }] }]}
+      openItems={[{ label: 'Atlas billing', href: '/atlas' }]} />
+    <Card heading="Service reviews" description="Next review on Friday" href="/reviews"
+      actions={<Badge tone="warning">Review</Badge>}>
+      <Alert tone="info">Two reviews are due.</Alert>
+    </Card>
+    <Table caption="Services" density="dense">
+      <thead><tr><th scope="col">Name</th><th scope="col">Region</th></tr></thead>
+      <tbody><tr><th scope="row">Atlas billing</th><td>North</td></tr></tbody>
+    </Table>
+  </>;
+}
+```
+
+Use stable, distinct destination URLs. Pass `currentHref` on route changes. SideNav expands the active branch and keeps its disclosure separate from the destination. The optional open items section omits entries already in navigation. The host supplies responsive shell controls.
+
+Table forwards its ref to the native table and supplies a named scrolling region. Use native table sections and provide sorting or selection state in your application. Use the separate Data grid controller for advanced cell navigation. Card links use the heading as their accessible name. Provide meaningful badge text. Alert defaults to a static message. Use `role="status"` for routine updates or `role="alert"` for urgent dynamic errors.
+
+## Dialog and drawer
+
+```tsx
+import { useState } from 'react';
+import { Button, Dialog, Drawer } from '@sekura/react';
+
+function ReviewTools() {
+  const [editing, setEditing] = useState(false);
+  const [details, setDetails] = useState(false);
+  return <>
+    <Button onClick={() => setDetails(true)}>Inspect</Button>
+    <Drawer heading="Service details" open={details} onOpenChange={setDetails}>
+      <Button onClick={() => setEditing(true)}>Edit owner</Button>
+    </Drawer>
+    <Dialog heading="Edit owner" open={editing} onOpenChange={setEditing}>
+      Choose a service owner.
+    </Dialog>
+  </>;
+}
+```
+
+Dialog uses native modal focus containment. Drawer is a docked, non-modal inspector. Both accept `heading`, `footer`, `closeLabel`, controlled `open` and `onOpenChange`. Escape and Close request dismissal. Keep the opener mounted for focus restoration. Use the separate drawer behaviour for responsive modal transitions. Application code owns validation, permissions, persistence and recovery.

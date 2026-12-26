@@ -43,6 +43,13 @@ export const resetCss = `/*
     text-rendering: optimizeLegibility;
   }
 
+  /* A nested theme needs its own text and canvas pair. Already computed
+     colours otherwise inherit from the host even when the tokens change. */
+  :where([data-sk-theme]) {
+    color: var(--sk-color-text-primary);
+    background-color: var(--sk-color-surface-base);
+  }
+
   /* Inputs do not inherit fonts by default. This is almost never what you want. */
   input, button, textarea, select { font: inherit; color: inherit; }
 
@@ -199,7 +206,8 @@ export const utilitiesCss = `@layer sk-utilities {
   @media (pointer: coarse) {
     .sk-button, .sk-icon-button, .sk-side-nav__item, .sk-menu__item, .sk-segmented__option { min-block-size: var(--sk-layout-touch-target); }
     .sk-icon-button { min-inline-size: var(--sk-layout-touch-target); }
-    .sk-field-row :is(.sk-input, .sk-search, .sk-select, .sk-button) { --sk-control-size: var(--sk-layout-touch-target); }
+    .sk-field-row :is(.sk-input, .sk-search, .sk-select, .sk-button),
+    .sk-field :is(.sk-input, .sk-select) { --sk-control-size: var(--sk-layout-touch-target); }
   }
 
 }`;

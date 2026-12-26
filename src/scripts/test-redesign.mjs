@@ -8,6 +8,8 @@ import { generateCode } from '../../dist/lib/codegen.js';
 const server = createDemoServer();
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
+// Measure the five peer controls. Clear search sits inside the search border.
+const filterControls = '[data-sk-project-filters] .sk-field__control, [data-sk-project-filters] .sk-field-row__action-group > button';
 mkdirSync('.run/review', { recursive: true });
 let passed = 0;
 const failures = [];
@@ -35,11 +37,12 @@ try {
     try {
       await test('project search, dates and filters share border alignment in every density', async () => {
         await page.goto(base + '/example-list.html');
-        const selector = '[data-sk-project-filters] .sk-field__control, [data-sk-project-filters] button';
+        const selector = filterControls;
         for (const [density, height] of [['comfortable', 32], ['compact', 28], ['dense', 24]]) {
           await page.evaluate(mode => document.documentElement.dataset.skDensity = mode, density);
           await page.waitForFunction(({ selector, height }) => Array.from(document.querySelectorAll(selector)).every(el => Math.abs(el.getBoundingClientRect().height - height) < 1), { selector, height }, { timeout: 1500 });
           const boxes = await page.locator(selector).evaluateAll(es => es.map(el => { const r = el.getBoundingClientRect(); return { top: r.top, height: r.height }; }));
+          assert.equal(boxes.length, 5);
           assert.ok(boxes.every(r => Math.abs(r.height - height) < 1 && Math.abs(r.top - boxes[0].top) < 1), JSON.stringify({ density, boxes }));
         }
         await page.locator('label[for=due-from]').evaluate(el => { el.textContent = 'Earliest planned delivery date for the selected project group'; });
@@ -66,7 +69,7 @@ try {
         await page.goto(base + '/example-list.html');
         const group = page.locator('[data-sk-project-filters] .sk-field-row__action-group');
         await page.locator('#project-q-hint').evaluate(el => { el.textContent = 'Long translated project guidance. '.repeat(10); });
-        const boxes = await page.locator('[data-sk-project-filters] .sk-field__control, [data-sk-project-filters] button').evaluateAll(es => es.map(el => el.getBoundingClientRect().top));
+        const boxes = await page.locator(filterControls).evaluateAll(es => es.map(el => el.getBoundingClientRect().top));
         assert.ok(Math.max(...boxes) - Math.min(...boxes) < 1, 'hints moved the action row');
         await page.locator('#project-q').fill('Website');
         await page.locator('#due-from').fill('2026-08-01');
@@ -78,7 +81,7 @@ try {
         assert.equal(await page.locator('#project-table tbody tr:visible').count(), 4);
         await group.locator('button').first().evaluate(el => {
           el.style.maxInlineSize = '7rem';
-          el.querySelector('.sk-button__label').textContent = 'Apply all project filters';
+          el.querySelector('.sk-button__label').textContent = 'Choose project filters';
         });
         for (const direction of ['ltr', 'rtl']) {
           await page.evaluate(dir => document.documentElement.dir = dir, direction);
@@ -296,8 +299,16 @@ try {
         const touch = await browser.newContext({ hasTouch: true, viewport: { width: 1440, height: 1000 } });
         try {
           const mobile = await touch.newPage(); await mobile.goto(base + '/example-list.html');
-          const heights = await mobile.locator('[data-sk-project-filters] .sk-field__control, [data-sk-project-filters] button').evaluateAll(es => es.map(el => el.getBoundingClientRect().height));
+          const heights = await mobile.locator(filterControls).evaluateAll(es => es.map(el => el.getBoundingClientRect().height));
+          assert.equal(heights.length, 5);
           assert.ok(heights.every(h => h >= 44) && Math.max(...heights) - Math.min(...heights) < 1, JSON.stringify(heights));
+          await mobile.locator('#project-q').fill('Website');
+          const clear = mobile.getByRole('button', { name: 'Clear search', exact: true });
+          const box = await clear.boundingBox();
+          assert.ok(box.width >= 44 && box.height >= 44);
+          assert.deepEqual(await mobile.locator(filterControls).evaluateAll(es => es.map(el => el.getBoundingClientRect().height)), heights);
+          await clear.tap();
+          assert.equal(await mobile.locator('#project-q').inputValue(), '');
         } finally { await touch.close(); }
       });
       await test('notes and stars persist locally; storage failure preserves the draft', async () => {

@@ -4,10 +4,22 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../server.js';
 import { validateMarkup } from '../lib/validate.js';
 import { components } from '../data/components/index.js';
+import { formChoicesExample, projectPeopleFields } from '../data/components/form-choices.js';
 import { componentRecipe, recipeSchema, validateIntegration } from '../lib/integration.js';
 
 const oldField = '<div class="sk-field"><label class="sk-field__label" for="test-field">Project</label><input id="test-field" class="sk-input sk-field__control" aria-describedby="test-hint"/><div class="sk-field__support"><p class="sk-field__hint" id="test-hint">An exact key.</p></div></div>';
 assert.ok(validateMarkup(oldField).some(f => f.rule === 'field-hint-order'));
+for (const [markup, expected] of [
+  ['<button class="sk-button sk-button--mega">Approve</button>', 'unknown-modifier'],
+  ['<p class="sk-example-typo">Unknown</p>', 'unknown-class'],
+  ['<p style="color:var(--sk-color-text-primary);background:var(--sk-color-surface-inverse)">Hidden</p>', 'inline-contrast'],
+  ['<div class="sk-cluster"><button class="sk-button sk-button--sm">Save</button><button class="sk-button">Cancel</button></div>', 'mixed-control-sizes'],
+  ['<div class="sk-page-header__actions"><button class="sk-button sk-button--primary">Save</button><button class="sk-button sk-button--primary">Send</button></div>', 'competing-actions'],
+  ['<article class="sk-card"><article class="sk-card"></article></article>', 'nested-surface'],
+  ['<div class="sk-table" style="overflow:hidden"></div>', 'clipped-table'],
+  ['<button data-sk-toggle-pressed>Pin</button>', 'missing-toggle-state'],
+] as const) assert.ok(validateMarkup(markup).some(f => f.rule === expected), expected);
+assert.ok(!validateMarkup('<input class="sk-input" aria-label="Project">', 'text-field').some(f => f.rule === 'component-class-missing'));
 const orderedField = '<div class="sk-field"><label class="sk-field__label" for="test-field">Project</label><p class="sk-field__hint" id="test-hint">An exact key.</p><input id="test-field" class="sk-input sk-field__control" aria-describedby="test-hint"/><p class="sk-field__error">Try again.</p></div>';
 assert.ok(!validateMarkup(orderedField).some(f => f.rule === 'field-hint-order'));
 
@@ -19,6 +31,19 @@ assert.ok(!validateMarkup('<nav id="workspace" aria-label="Documents"><a href="e
 for (const component of components) recipeSchema.parse(componentRecipe(component, 'html'));
 const valid = { componentIds: ['button'], markup: '<button class="sk-button" type="button">Save</button>', stylesheets: ['assets/sekura.css'], initialization: 'auto' as const, handledEvents: ['button:click'] };
 assert.equal(validateIntegration(valid).valid, true);
+const pair = { ...valid, componentIds: ['combobox'], markup: formChoicesExample, handledEvents: ['combobox:sk:combobox:change'] };
+const choiceCheck = validateIntegration(pair);
+assert.equal(choiceCheck.valid, true, JSON.stringify(choiceCheck.findings));
+assert.ok(!choiceCheck.findings.some(f => f.rule === 'unhandled-action'), 'one change handler covers picks and removals');
+for (const [remove, rule] of [
+  ['data-sk-multiple', 'combobox-mode-conflict'], ['sk-combobox--multi', 'combobox-mode-conflict'],
+  ['sk-combobox__field', 'missing-combobox-field'], ['data-sk-combobox', 'missing-marker'],
+  [' data-sk-multiple', 'combobox-list-mode'],
+] as const) {
+  const result = validateIntegration({ ...pair, markup: formChoicesExample.replace(remove, '') });
+  assert.ok(result.findings.some(f => f.rule === rule), rule);
+}
+assert.equal(validateIntegration({ ...pair, markup: projectPeopleFields, initialization: 'manual', controllers: ['createCombobox'] }).valid, true);
 const broken = validateIntegration({ ...valid, markup: '<div class="sk-button" id="a" aria-describedby="gone">Save</div><span id="a"></span>', stylesheets: [], initialization: 'none', handledEvents: [] });
 for (const rule of ['wrong-element', 'duplicate-id', 'missing-target', 'missing-stylesheet', 'missing-behavior', 'unhandled-action']) assert.ok(broken.findings.some(f => f.rule === rule), rule);
 assert.equal(broken.valid, false);

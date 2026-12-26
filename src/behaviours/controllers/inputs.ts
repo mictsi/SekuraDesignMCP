@@ -154,11 +154,17 @@ export function createNumberInput(
     return initial === null ? null : clamp(quantise(initial));
   };
   let value = normaliseInitial();
+  const wrapper = input.closest('.sk-number');
+  const bounds = (next: number | null): void => {
+    wrapper?.toggleAttribute('data-at-min', next !== null && next <= min);
+    wrapper?.toggleAttribute('data-at-max', next !== null && next >= max);
+  };
 
   function write(next: number | null, notify: boolean, nativeEvents = true): void {
     const changed = next !== value;
     value = next;
     input.value = next === null ? '' : nf.format(next);
+    bounds(next);
     renderedText = input.value;
     validation.setError(null);
     if (next === null) input.removeAttribute('aria-valuenow');
@@ -238,6 +244,7 @@ export function createNumberInput(
       renderedText = null;
       if (composing) return;
       const draft = parse(input.value);
+      bounds(draft);
       if (draft === null) { input.removeAttribute('aria-valuenow'); input.removeAttribute('aria-valuetext'); }
       else { input.setAttribute('aria-valuenow', String(draft)); input.setAttribute('aria-valuetext', nf.format(draft)); }
     }),
@@ -246,6 +253,7 @@ export function createNumberInput(
     validation.destroy,
     () => {
       destroyed = true;
+      bounds(null);
       // Formatting belongs to this enhancement. Restore its canonical value on
       // teardown so an ambiguous grouping mark cannot become an ASCII decimal
       // when the same field is mounted again. Leave an editable draft untouched.
@@ -588,15 +596,20 @@ export function createToolbar(container: HTMLElement, options: ToolbarOptions = 
   container.setAttribute('role', 'toolbar');
   container.setAttribute('aria-orientation', orientation);
 
+  const controls = 'button, [role="button"], a[href], [role="checkbox"], [role="radio"]';
+  // aria-disabled actions remain discoverable with the arrow keys. Include
+  // them in the roving set so they never become an extra Tab stop.
   const roving = rovingTabindex(container, {
     orientation,
-    items: () =>
-      Array.from(
-        container.querySelectorAll<HTMLElement>(
-          'button, [role="button"], a[href], [role="checkbox"], [role="radio"]'
-        )
-      ).filter((el) => el.getAttribute('aria-disabled') !== 'true' && !el.hasAttribute('disabled')),
+    items: () => Array.from(container.querySelectorAll<HTMLElement>(controls))
+      .filter(el => el.closest('[role="toolbar"]') === container && !el.matches(':disabled') && !el.closest('[hidden]')),
   });
-
-  return { destroy: roving.destroy };
+  const offClick = on(container, 'click', (event: MouseEvent) => {
+    const button = (event.target as Element).closest(controls);
+    if (button?.closest('[role="toolbar"]') === container && button.matches('[aria-disabled="true"], [aria-busy="true"]')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  return { destroy: combine(roving.destroy, offClick) };
 }

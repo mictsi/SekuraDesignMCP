@@ -20,6 +20,8 @@ export interface PositionOptions {
   padding?: number;
   /** Reposition on scroll and resize. Default true. */
   track?: boolean;
+  /** Keep a vertically placed list clear of its anchor, scrolling when space is limited. */
+  fitHeight?: boolean;
 }
 
 export interface Positioner {
@@ -52,19 +54,22 @@ export function position(
     surface.style.position = 'fixed';
     surface.style.insetInlineStart = 'auto';
     const vw = document.documentElement.clientWidth;
-    const vh = document.documentElement.clientHeight;
+    const viewport = options.fitHeight ? window.visualViewport : null;
+    const viewportTop = viewport?.offsetTop ?? 0;
+    const vh = viewport?.height ?? document.documentElement.clientHeight;
+    const viewportBottom = viewportTop + vh;
     surface.style.maxWidth = `${Math.max(0, vw - padding * 2)}px`;
     surface.style.maxHeight = `${Math.max(0, vh - padding * 2)}px`;
     surface.style.overflow = 'auto';
     const a = anchor.getBoundingClientRect();
-    const s = surface.getBoundingClientRect();
+    let s = surface.getBoundingClientRect();
 
     let side = physicalSide(requested, surface);
 
     // Flip when there is not room on the requested side but there is opposite.
     const room = {
-      top: a.top - padding,
-      bottom: vh - a.bottom - padding,
+      top: a.top - viewportTop - padding,
+      bottom: viewportBottom - a.bottom - padding,
       left: a.left - padding,
       right: vw - a.right - padding,
     };
@@ -76,6 +81,14 @@ export function position(
     let left: number;
 
     if (side === 'top' || side === 'bottom') {
+      if (options.fitHeight && room[side] < need) {
+        // A wrapping Multi-select and an on-screen keyboard can leave neither
+        // side large enough. Scroll the list on the side with more room.
+        side = room.top > room.bottom ? 'top' : 'bottom';
+        const available = Math.max(0, Math.min(vh - padding * 2, room[side] - offset));
+        surface.style.maxHeight = `${available}px`;
+        s = surface.getBoundingClientRect();
+      }
       top = side === 'bottom' ? a.bottom + offset : a.top - s.height - offset;
       const edge = direction(anchor) === 'rtl' ? (align === 'start' ? 'end' : align === 'end' ? 'start' : align) : align;
       left =
@@ -92,7 +105,7 @@ export function position(
 
     // Shift back into the viewport rather than letting the surface leave it.
     left = Math.max(padding, Math.min(left, vw - s.width - padding));
-    top = Math.max(padding, Math.min(top, vh - s.height - padding));
+    top = Math.max(viewportTop + padding, Math.min(top, viewportBottom - s.height - padding));
 
     surface.style.left = `${Math.round(left)}px`;
     surface.style.top = `${Math.round(top)}px`;
@@ -106,8 +119,15 @@ export function position(
   if (track) {
     // Capture, so scrolling any ancestor container repositions — not just the
     // window.
-    cleanups.push(on(window, 'scroll', update, true));
+    cleanups.push(on(window, 'scroll', event => {
+      if (event.target instanceof Node && surface.contains(event.target)) return;
+      update();
+    }, true));
     cleanups.push(on(window, 'resize', update));
+    if (options.fitHeight && window.visualViewport) {
+      cleanups.push(on(window.visualViewport, 'scroll', update));
+      cleanups.push(on(window.visualViewport, 'resize', update));
+    }
   }
 
   return { update, destroy: combine(...cleanups) };

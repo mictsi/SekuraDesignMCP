@@ -105,7 +105,7 @@
     var code = $('.docs-demo__code code', section);
     var original = code ? code.textContent : '';
     var controls = $$('input, button, textarea, select', preview);
-    var disabled = controls.map(function (control) { return control.disabled; });
+    var disabled = null;
     function apply() {
       var theme = $('[data-docs-preview-theme]', section).value;
       var density = $('[data-docs-preview-density]', section).value;
@@ -113,7 +113,14 @@
       var isDisabled = stateControl && stateControl.value === 'disabled';
       if (theme) preview.setAttribute('data-sk-theme', theme); else preview.removeAttribute('data-sk-theme');
       preview.setAttribute('data-sk-density', density);
-      controls.forEach(function (control, index) { control.disabled = isDisabled || disabled[index]; });
+      // A theme change must not undo in-progress validation or enable a pending action.
+      if (isDisabled && !disabled) {
+        disabled = controls.map(function (control) { return control.disabled; });
+        controls.forEach(function (control) { control.disabled = true; });
+      } else if (!isDisabled && disabled) {
+        controls.forEach(function (control, index) { control.disabled = disabled[index]; });
+        disabled = null;
+      }
       if (code) {
         var template = document.createElement('template'); template.innerHTML = original;
         if (isDisabled) $$('input, button, textarea, select', template.content).forEach(function (control) { control.disabled = true; });
@@ -132,6 +139,8 @@
     var input = $('[data-sk-token-filter]');
     if (!input) return;
     var counter = $('[data-sk-token-count]');
+    var live = $('[data-sk-token-announcement]');
+    var clear = $('.sk-search__clear', input.closest('.sk-search'));
     var timer;
 
     function apply() {
@@ -160,26 +169,28 @@
       });
       document.dispatchEvent(new CustomEvent('sk:docs:filter'));
 
-      if (counter) {
-        counter.textContent = q
-          ? shown + (shown === 1 ? ' token matches' : ' tokens match') + ' "' + input.value.trim() + '"'
-          : shown + ' tokens';
-      }
+      clear.hidden = !input.value;
+      counter.textContent = q
+        ? shown + (shown === 1 ? ' token matches' : ' tokens match') + ' "' + input.value.trim() + '"'
+        : shown + ' tokens';
+      clearTimeout(timer);
+      timer = setTimeout(function () { live.textContent = counter.textContent; }, 250);
     }
 
-    // Debounced, and the count is announced only after it settles rather than
-    // on every keystroke.
-    input.addEventListener('input', function () {
-      clearTimeout(timer);
-      timer = setTimeout(apply, 200);
-    });
+    function resetSearch() {
+      input.value = '';
+      input.focus();
+      apply();
+    }
+    input.addEventListener('input', apply);
+    clear.addEventListener('click', resetSearch);
     input.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && input.value) {
-        input.value = '';
-        apply();
+      if (e.key === 'Escape' && !e.isComposing && input.value) {
+        e.preventDefault();
+        resetSearch();
       }
     });
-    apply();
+    if (input.value) apply();
   }
 
   /* ================================================================== *

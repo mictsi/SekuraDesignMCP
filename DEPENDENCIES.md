@@ -1,4 +1,6 @@
-# Dependency baseline for Sekura 3.2.3
+# Dependency baseline for Sekura 3.3.0
+
+The dependency versions and Node 26 requirement carry forward from 3.2.3. The review below records when they were last selected.
 
 Reviewed on **10 December 2026**. Use `npm ci` to reproduce this release's
 `package-lock.json`. Registry metadata was checked for all 23 direct packages.
@@ -94,7 +96,7 @@ Angular `ngc` application build for every generated recipe.
 Generated `@sekura/behaviours` remains dependency-free. Generated `@sekura/react`
 keeps its existing supported React peer range; its build and browser checks use
 the selected React release above. Both artifacts take their package version from
-the root 3.2.3 manifest.
+the root package manifest.
 
 The 11 remaining GitHub Actions used by CI and release workflows were checked against
 their upstream releases on 10 December 2026. Existing major-version references

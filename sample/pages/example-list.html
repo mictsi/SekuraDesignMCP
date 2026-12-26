@@ -10,7 +10,7 @@
         <div class="sk-page-header__main">
           <div class="sk-page-header__titles">
             <h1 class="sk-page-header__title">Projects</h1>
-            <p class="sk-page-header__description">18 active projects across 4 teams.</p>
+            <p class="sk-page-header__description">Browse projects by owner, team and due date.</p>
           </div>
           <div class="sk-page-header__actions">
             <button type="button" class="sk-button sk-button--secondary"
@@ -32,21 +32,24 @@
       <div class="sk-field-row" data-sk-project-filters>
         <div class="sk-field">
           <label class="sk-field__label" for="project-q">Search projects</label>
-          <p class="sk-field__hint" id="project-q-hint">Search projects and owners; leave blank to show all projects.</p>
+          <p class="sk-field__hint" id="project-q-hint">Search by name, key, owner or reviewer.</p>
           <form class="sk-search sk-search--sm sk-field__control" role="search" onsubmit="return false">
             <svg class="sk-search__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-search"></use></svg>
             <input class="sk-search__input" id="project-q" type="search" autocomplete="off"
-                   placeholder="Projects and owners" aria-describedby="project-q-hint" aria-controls="project-table" data-sk-filter-input="#project-table" />
+                   placeholder="Projects and people" aria-describedby="project-q-hint" aria-controls="project-table" data-sk-filter-input="#project-table" />
+            <button type="button" class="sk-search__clear" aria-label="Clear search" hidden>
+              <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-close" /></svg>
+            </button>
           </form>
           <div class="sk-field__support"></div>
         </div>
-        <div class="sk-field">
+        <div class="sk-field" data-project-date>
           <label class="sk-field__label" for="due-from">Due from</label>
-          <input class="sk-input sk-input--sm sk-field__control" id="due-from" type="date" autocomplete="off" />
+          <input class="sk-input sk-input--sm sk-field__control" id="due-from" type="date" autocomplete="off" aria-controls="project-table" />
         </div>
-        <div class="sk-field">
+        <div class="sk-field" data-project-date>
           <label class="sk-field__label" for="due-to">Due to</label>
-          <input class="sk-input sk-input--sm sk-field__control" id="due-to" type="date" autocomplete="off" />
+          <input class="sk-input sk-input--sm sk-field__control" id="due-to" type="date" autocomplete="off" aria-controls="project-table" />
         </div>
         <div class="sk-field-row__actions">
           <div class="sk-field-row__action-group">
@@ -60,60 +63,87 @@
           </div>
         </div>
       </div>
-      <div class="sk-cluster sk-cluster--gap-8">
-        <span class="sk-cluster sk-cluster--gap-8" data-sk-filter-chips></span>
+      <div class="sk-cluster sk-cluster--gap-8" data-project-tools>
+        <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-project-expand aria-expanded="false" aria-controls="due-from due-to project-density">Dates and density</button>
+        <details data-project-views>
+          <summary class="sk-link">Saved views</summary>
+          <div class="sk-stack sk-stack--gap-8">
+            <form class="sk-cluster sk-cluster--gap-8">
+              <label for="view-name" class="sk-field__label">View name</label>
+              <input class="sk-input sk-input--sm" id="view-name" maxlength="40" required />
+              <button class="sk-button sk-button--secondary sk-button--sm">Save view</button>
+            </form>
+            <p class="sk-field__hint">Save filters and sorting on this device. Copy this page’s address to share the current view.</p>
+            <div class="sk-stack sk-stack--gap-8" data-project-bookmarks></div>
+          </div>
+        </details>
         <span class="sk-cluster__push"></span>
-        <div class="sk-segmented" role="radiogroup" aria-label="Project row density"
+        <div class="sk-segmented sk-segmented--fitted" id="project-density" role="radiogroup" aria-label="Project row density"
              aria-describedby="project-density-hint" data-sk-segmented data-sk-density-target="project-table">
           <button type="button" class="sk-segmented__option" role="radio" data-sk-density-option="comfortable">Comfortable</button>
           <button type="button" class="sk-segmented__option" role="radio" data-sk-density-option="compact">Compact</button>
           <button type="button" class="sk-segmented__option" role="radio" data-sk-density-option="dense">Dense</button>
         </div>
       </div>
-      <p class="sk-field__hint" id="project-density-hint">Changes project rows only. Choose Comfortable whenever you need more room to scan or select.</p>
+      <p class="sk-field__hint" id="project-density-hint">Changes project rows only.</p>
 
-      <div class="sk-popover sk-popover--arrow" id="project-filters" hidden>
+      <p class="sk-field__error" id="date-range-error" role="alert" hidden>Due to must be on or after Due from. Change one of the dates.</p>
+      <div class="sk-cluster sk-cluster--gap-8" data-sk-filter-chips role="group" aria-label="Applied filters"></div>
+
+      <div class="sk-popover sk-popover--arrow" id="project-filters" role="group" aria-labelledby="project-filters-title" hidden>
         <header class="sk-popover__header">
-          <h2 class="sk-popover__title">Filter projects</h2>
+          <h2 class="sk-popover__title" id="project-filters-title">Filter projects</h2>
+          <span class="sk-field__hint" data-project-matches></span>
         </header>
         <div class="sk-popover__body">
           <fieldset class="sk-fieldset">
             <legend class="sk-fieldset__legend">Team</legend>
             <div class="sk-fieldset__body">
               <label class="sk-checkbox">
-                <input type="checkbox" class="sk-checkbox__input" />
+                <input type="checkbox" class="sk-checkbox__input" autocomplete="off" aria-controls="project-table" value="Product" />
                 <span class="sk-checkbox__box" aria-hidden="true"></span>
                 <span class="sk-checkbox__content"><span class="sk-checkbox__label">Product</span></span>
               </label>
               <label class="sk-checkbox">
-                <input type="checkbox" class="sk-checkbox__input" />
+                <input type="checkbox" class="sk-checkbox__input" autocomplete="off" aria-controls="project-table" value="Marketing" />
                 <span class="sk-checkbox__box" aria-hidden="true"></span>
                 <span class="sk-checkbox__content"><span class="sk-checkbox__label">Marketing</span></span>
               </label>
               <label class="sk-checkbox">
-                <input type="checkbox" class="sk-checkbox__input" />
+                <input type="checkbox" class="sk-checkbox__input" autocomplete="off" aria-controls="project-table" value="Platform" />
                 <span class="sk-checkbox__box" aria-hidden="true"></span>
                 <span class="sk-checkbox__content"><span class="sk-checkbox__label">Platform</span></span>
               </label>
               <label class="sk-checkbox">
-                <input type="checkbox" class="sk-checkbox__input" />
+                <input type="checkbox" class="sk-checkbox__input" autocomplete="off" aria-controls="project-table" value="Research" />
                 <span class="sk-checkbox__box" aria-hidden="true"></span>
                 <span class="sk-checkbox__content"><span class="sk-checkbox__label">Research</span></span>
               </label>
             </div>
           </fieldset>
+          <label class="sk-checkbox">
+            <input id="project-risk" type="checkbox" autocomplete="off" aria-controls="project-table" class="sk-checkbox__input" />
+            <span class="sk-checkbox__box" aria-hidden="true"></span>
+            <span class="sk-checkbox__content"><span class="sk-checkbox__label">At risk or behind</span></span>
+          </label>
         </div>
         <footer class="sk-popover__footer">
-          <button type="button" class="sk-button sk-button--ghost sk-button--sm" data-sk-filter-clear data-sk-popover-close>Clear</button>
-          <button type="button" class="sk-button sk-button--primary sk-button--sm" data-sk-filter-apply data-sk-popover-close>Apply</button>
+          <button type="button" class="sk-button sk-button--ghost sk-button--sm" data-sk-filter-clear>Clear all</button>
+          <button type="button" class="sk-button sk-button--primary sk-button--sm" data-sk-popover-close>Done</button>
         </footer>
       </div>
 
+      <div class="sk-alert sk-alert--warning" data-project-partial hidden>
+        <p class="sk-alert__body" role="status"></p>
+        <button type="button" class="sk-button sk-button--secondary sk-button--sm">Retry failed projects</button>
+      </div>
       <!-- Appears on first selection. The count is always visible, and the
            destructive button names it — "Archive 3 projects", never "Archive". -->
       <div class="sk-bulk-bar sk-cluster sk-cluster--gap-12" id="project-bulk-bar"
            role="region" aria-label="Bulk actions" hidden>
         <span class="sk-bulk-bar__count" data-sk-selection-count>0 projects selected</span>
+        <span data-project-scope></span>
+        <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-project-all hidden>Select all matching projects</button>
         <button type="button" class="sk-button sk-button--secondary sk-button--sm"
                 data-sk-portfolio>Add to portfolio</button>
         <button type="button" class="sk-button sk-button--danger-ghost sk-button--sm"
@@ -127,16 +157,16 @@
       <!-- The scroll container needs tabindex, role and a name, or keyboard
            users cannot scroll it at all. The page never scrolls sideways;
            the table does. That is WCAG 1.4.10 Reflow. -->
-      <div class="sk-table sk-table--sticky-head" id="project-table" role="region" aria-labelledby="projects-caption" tabindex="0" data-sk-density="comfortable"
+      <div class="sk-table sk-table--sticky-head project-table" id="project-table" role="region" aria-labelledby="projects-caption" tabindex="0" data-sk-density="comfortable"
            data-sk-table data-sk-bulk-bar="project-bulk-bar">
-        <table>
+        <table role="table">
           <caption id="projects-caption" class="sk-table__caption">
             Projects
-            <span class="sk-table__caption-detail">Showing 1 to 8 of 18, sorted by name</span>
+            <span class="sk-table__caption-detail">Use column headings to sort.</span>
           </caption>
-          <thead>
-            <tr>
-              <th scope="col" class="sk-table__select-col">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col" class="sk-table__select-col">
                 <label class="sk-checkbox">
                   <input type="checkbox" class="sk-checkbox__input" data-sk-select-all />
                   <span class="sk-checkbox__box" aria-hidden="true"></span>
@@ -145,327 +175,72 @@
                   </span>
                 </label>
               </th>
-              <th scope="col" class="sk-table__column--sortable" aria-sort="ascending">
+              <th role="columnheader" scope="col" class="sk-table__column--sortable" aria-sort="ascending">
                 <button type="button" class="sk-table__sort" data-sk-sort>
                   Project
                   <svg aria-hidden="true" focusable="false" width="14" height="14"><use href="#sk-icon-sort-asc"></use></svg>
                 </button>
               </th>
-              <th scope="col">Owner</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="sk-table__column--sortable" aria-sort="none">
+              <th role="columnheader" scope="col">Owner</th>
+              <th role="columnheader" scope="col">Status</th>
+              <th role="columnheader" scope="col" class="sk-table__column--sortable" aria-sort="none">
                 <button type="button" class="sk-table__sort" data-sk-sort>
                   Progress
                   <svg aria-hidden="true" focusable="false" width="14" height="14"><use href="#sk-icon-sort-unsorted"></use></svg>
                 </button>
               </th>
-              <th scope="col">Due</th>
-              <th scope="col"><span class="sk-visually-hidden">Actions</span></th>
+              <th role="columnheader" scope="col">Due</th>
+              <th role="columnheader" scope="col"><span class="sk-visually-hidden">Actions</span></th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>
-                <label class="sk-checkbox">
-                  <input type="checkbox" class="sk-checkbox__input" data-sk-select-row />
-                  <span class="sk-checkbox__box" aria-hidden="true"></span>
-                  <span class="sk-checkbox__content"><span class="sk-visually-hidden">Select Accessibility audit</span></span>
-                </label>
-              </td>
-              <th scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html">Accessibility audit</a></th>
-              <td>
-                <!-- Initials, not a photo. An avatar that fails to load must
-                     still identify the person, so the initials are the content
-                     and any image is layered on top. -->
-                <span class="sk-avatar-with-name">
-                  <span class="sk-avatar sk-avatar--sm" aria-hidden="true">PR</span>
-                  Priya Raman
-                </span>
-              </td>
-              <td>
-                <span class="sk-status sk-status--success">
-                  <span class="sk-status__dot" aria-hidden="true"></span>
-                  <span class="sk-status__label">On track</span>
-                </span>
-              </td>
-              <td class="sk-table__cell--numeric">24%</td>
-              <td><time datetime="2026-09-30">30 Sep</time></td>
-              <td>
-                <button type="button" class="sk-icon-button sk-icon-button--sm"
-                        aria-haspopup="menu" aria-expanded="false" aria-controls="row-menu-1">
-                  <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more"></use></svg>
-                  <span class="sk-visually-hidden">Actions for Accessibility audit</span>
-                </button>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <label class="sk-checkbox">
-                  <input type="checkbox" class="sk-checkbox__input" data-sk-select-row />
-                  <span class="sk-checkbox__box" aria-hidden="true"></span>
-                  <span class="sk-checkbox__content"><span class="sk-visually-hidden">Select Billing overhaul</span></span>
-                </label>
-              </td>
-              <th scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html">Billing overhaul</a></th>
-              <td>
-                <span class="sk-avatar-with-name">
-                  <span class="sk-avatar sk-avatar--sm" aria-hidden="true">AK</span>
-                  Andre Kim
-                </span>
-              </td>
-              <td>
-                <span class="sk-status sk-status--pending">
-                  <span class="sk-status__dot" aria-hidden="true"></span>
-                  <span class="sk-status__label">In review</span>
-                </span>
-              </td>
-              <td class="sk-table__cell--numeric">77%</td>
-              <td><time datetime="2026-08-28">28 Aug</time></td>
-              <td>
-                <button type="button" class="sk-icon-button sk-icon-button--sm"
-                        aria-haspopup="menu" aria-expanded="false" aria-controls="row-menu-2">
-                  <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more"></use></svg>
-                  <span class="sk-visually-hidden">Actions for Billing overhaul</span>
-                </button>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <label class="sk-checkbox">
-                  <input type="checkbox" class="sk-checkbox__input" data-sk-select-row />
-                  <span class="sk-checkbox__box" aria-hidden="true"></span>
-                  <span class="sk-checkbox__content"><span class="sk-visually-hidden">Select Design system rollout</span></span>
-                </label>
-              </td>
-              <th scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html">Design system rollout</a></th>
-              <td>
-                <span class="sk-avatar-with-name">
-                  <span class="sk-avatar sk-avatar--sm" aria-hidden="true">PR</span>
-                  Priya Raman
-                </span>
-              </td>
-              <td>
-                <span class="sk-status sk-status--success">
-                  <span class="sk-status__dot" aria-hidden="true"></span>
-                  <span class="sk-status__label">On track</span>
-                </span>
-              </td>
-              <td class="sk-table__cell--numeric">92%</td>
-              <td><time datetime="2026-08-29">29 Aug</time></td>
-              <td>
-                <button type="button" class="sk-icon-button sk-icon-button--sm"
-                        aria-haspopup="menu" aria-expanded="false" aria-controls="row-menu-3">
-                  <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more"></use></svg>
-                  <span class="sk-visually-hidden">Actions for Design system rollout</span>
-                </button>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <label class="sk-checkbox">
-                  <input type="checkbox" class="sk-checkbox__input" data-sk-select-row />
-                  <span class="sk-checkbox__box" aria-hidden="true"></span>
-                  <span class="sk-checkbox__content"><span class="sk-visually-hidden">Select Help centre refresh</span></span>
-                </label>
-              </td>
-              <th scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html">Help centre refresh</a></th>
-              <td>
-                <span class="sk-avatar-with-name">
-                  <span class="sk-avatar sk-avatar--sm" aria-hidden="true">LO</span>
-                  Lena Ohlsson
-                </span>
-              </td>
-              <td>
-                <span class="sk-status sk-status--neutral">
-                  <span class="sk-status__dot" aria-hidden="true"></span>
-                  <span class="sk-status__label">Not started</span>
-                </span>
-              </td>
-              <td class="sk-table__cell--numeric">0%</td>
-              <td><time datetime="2026-11-13">13 Nov</time></td>
-              <td>
-                <button type="button" class="sk-icon-button sk-icon-button--sm"
-                        aria-haspopup="menu" aria-expanded="false" aria-controls="row-menu-4">
-                  <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more"></use></svg>
-                  <span class="sk-visually-hidden">Actions for Help centre refresh</span>
-                </button>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <label class="sk-checkbox">
-                  <input type="checkbox" class="sk-checkbox__input" data-sk-select-row />
-                  <span class="sk-checkbox__box" aria-hidden="true"></span>
-                  <span class="sk-checkbox__content"><span class="sk-visually-hidden">Select Mobile onboarding</span></span>
-                </label>
-              </td>
-              <th scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html">Mobile onboarding</a></th>
-              <td>
-                <span class="sk-avatar-with-name">
-                  <span class="sk-avatar sk-avatar--sm" aria-hidden="true">AS</span>
-                  Ana Silva
-                </span>
-              </td>
-              <td>
-                <span class="sk-status sk-status--danger">
-                  <span class="sk-status__dot" aria-hidden="true"></span>
-                  <span class="sk-status__label">Behind</span>
-                </span>
-              </td>
-              <td class="sk-table__cell--numeric">41%</td>
-              <td><time datetime="2026-08-14">14 Aug</time></td>
-              <td>
-                <button type="button" class="sk-icon-button sk-icon-button--sm"
-                        aria-haspopup="menu" aria-expanded="false" aria-controls="row-menu-5">
-                  <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more"></use></svg>
-                  <span class="sk-visually-hidden">Actions for Mobile onboarding</span>
-                </button>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <label class="sk-checkbox">
-                  <input type="checkbox" class="sk-checkbox__input" data-sk-select-row />
-                  <span class="sk-checkbox__box" aria-hidden="true"></span>
-                  <span class="sk-checkbox__content"><span class="sk-visually-hidden">Select Onboarding emails</span></span>
-                </label>
-              </td>
-              <th scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html">Onboarding emails</a></th>
-              <td>
-                <span class="sk-avatar-with-name">
-                  <span class="sk-avatar sk-avatar--sm" aria-hidden="true">LO</span>
-                  Lena Ohlsson
-                </span>
-              </td>
-              <td>
-                <span class="sk-status sk-status--success">
-                  <span class="sk-status__dot" aria-hidden="true"></span>
-                  <span class="sk-status__label">On track</span>
-                </span>
-              </td>
-              <td class="sk-table__cell--numeric">55%</td>
-              <td><time datetime="2026-09-04">4 Sep</time></td>
-              <td>
-                <button type="button" class="sk-icon-button sk-icon-button--sm"
-                        aria-haspopup="menu" aria-expanded="false" aria-controls="row-menu-6">
-                  <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more"></use></svg>
-                  <span class="sk-visually-hidden">Actions for Onboarding emails</span>
-                </button>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <label class="sk-checkbox">
-                  <input type="checkbox" class="sk-checkbox__input" data-sk-select-row />
-                  <span class="sk-checkbox__box" aria-hidden="true"></span>
-                  <span class="sk-checkbox__content"><span class="sk-visually-hidden">Select Search relevance</span></span>
-                </label>
-              </td>
-              <th scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html">Search relevance</a></th>
-              <td>
-                <span class="sk-avatar-with-name">
-                  <span class="sk-avatar sk-avatar--sm" aria-hidden="true">AK</span>
-                  Andre Kim
-                </span>
-              </td>
-              <td>
-                <span class="sk-status sk-status--warning">
-                  <span class="sk-status__dot" aria-hidden="true"></span>
-                  <span class="sk-status__label">At risk</span>
-                </span>
-              </td>
-              <td class="sk-table__cell--numeric">63%</td>
-              <td><time datetime="2026-08-21">21 Aug</time></td>
-              <td>
-                <button type="button" class="sk-icon-button sk-icon-button--sm"
-                        aria-haspopup="menu" aria-expanded="false" aria-controls="row-menu-7">
-                  <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more"></use></svg>
-                  <span class="sk-visually-hidden">Actions for Search relevance</span>
-                </button>
-              </td>
-            </tr>
-
-            <tr>
-              <td>
-                <label class="sk-checkbox">
-                  <input type="checkbox" class="sk-checkbox__input" data-sk-select-row />
-                  <span class="sk-checkbox__box" aria-hidden="true"></span>
-                  <span class="sk-checkbox__content"><span class="sk-visually-hidden">Select Website redesign</span></span>
-                </label>
-              </td>
-              <th scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html">Website redesign</a></th>
-              <td>
-                <span class="sk-avatar-with-name">
-                  <span class="sk-avatar sk-avatar--sm" aria-hidden="true">AS</span>
-                  Ana Silva
-                </span>
-              </td>
-              <td>
-                <span class="sk-status sk-status--warning">
-                  <span class="sk-status__dot" aria-hidden="true"></span>
-                  <span class="sk-status__label">At risk</span>
-                </span>
-              </td>
-              <td class="sk-table__cell--numeric">68%</td>
-              <td><time datetime="2026-08-21">21 Aug</time></td>
-              <td>
-                <button type="button" class="sk-icon-button sk-icon-button--sm"
-                        aria-haspopup="menu" aria-expanded="false" aria-controls="row-menu-8">
-                  <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more"></use></svg>
-                  <span class="sk-visually-hidden">Actions for Website redesign</span>
-                </button>
-              </td>
-            </tr>
-          </tbody>
+          <tbody role="rowgroup"></tbody>
         </table>
       </div>
 
-      <!-- No-results state. Names the filters that caused it and offers to
-           clear them, which is almost always what the user wants. Different
-           copy from the first-use state, deliberately. -->
-      <div class="sk-empty-state" data-sk-filter-empty hidden>
-        <svg class="sk-empty-state__icon" aria-hidden="true" focusable="false" width="48" height="48"><use href="#sk-icon-search"></use></svg>
-        <h2 class="sk-empty-state__heading">No projects match your filters</h2>
-        <p class="sk-empty-state__body">
-          No projects match <strong>“<span data-sk-filter-term></span>”</strong> in the
-          <strong>Product</strong> team. Try a different search term, or clear the
-          team filter.
-        </p>
-        <div class="sk-empty-state__actions">
-          <button type="button" class="sk-button sk-button--secondary"
-                  onclick="var i=document.getElementById('project-q');i.value='';i.dispatchEvent(new Event('input'));i.focus()">
-            Clear all filters
-          </button>
-        </div>
-      </div>
-
-      <nav class="sk-pagination" aria-label="Project pages" data-sk-local-pagination>
-        <p class="sk-pagination__status" data-sk-filter-status role="status"></p>
-        <div class="sk-cluster sk-cluster--gap-8">
-          <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-sk-page-prev>Previous</button>
-          <span data-sk-page-label></span>
-          <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-sk-page-next>Next</button>
-        </div>
-      </nav>
-
-      <!-- Row action menus. Destructive item last, behind a separator. -->
-      <div class="sk-menu" id="row-menu-1" role="menu" hidden>
-        <a class="sk-menu__item" role="menuitem" href="example-detail.html" data-sk-demo="false">
+      <template id="project-row">
+            <tr role="row">
+              <td role="cell">
+                <label class="sk-checkbox">
+                  <input type="checkbox" class="sk-checkbox__input" data-sk-select-row />
+                  <span class="sk-checkbox__box" aria-hidden="true"></span>
+                  <span class="sk-checkbox__content"><span class="sk-visually-hidden">Select </span></span>
+                </label>
+              </td>
+              <th role="rowheader" scope="row"><a class="sk-link sk-link--quiet" href="example-detail.html"></a></th>
+              <td role="cell">
+                <span class="sk-avatar-with-name">
+                  <span class="sk-avatar sk-avatar--sm" aria-hidden="true"></span>
+                  <span data-project-owner></span>
+                </span>
+              </td>
+              <td role="cell">
+                <span class="sk-status sk-status--success">
+                  <span class="sk-status__dot" aria-hidden="true"></span>
+                  <span class="sk-status__label"></span>
+                </span>
+              </td>
+              <td role="cell" class="sk-table__cell--numeric"></td>
+              <td role="cell"><time></time></td>
+              <td role="cell">
+                <button type="button" class="sk-icon-button sk-icon-button--sm"
+                        aria-haspopup="menu" aria-expanded="false" data-project-trigger>
+                  <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-more"></use></svg>
+                  <span class="sk-visually-hidden">Actions for </span>
+                </button>
+              </td>
+            </tr>
+      </template>
+      <template id="project-menu">
+      <div class="sk-menu" data-project-menu role="menu" hidden>
+        <a class="sk-menu__item" role="menuitem" href="example-form.html" data-sk-demo="false">
           <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-edit"></use></svg>
           <span class="sk-menu__label">Edit project</span>
-          <kbd class="sk-menu__shortcut">E</kbd>
         </a>
-        <button type="button" class="sk-menu__item" role="menuitem">
+        <button data-project-action="duplicate" type="button" class="sk-menu__item" role="menuitem">
           <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-copy"></use></svg>
           <span class="sk-menu__label">Duplicate project</span>
         </button>
-        <button type="button" class="sk-menu__item" role="menuitem">
+        <button data-project-action="csv" type="button" class="sk-menu__item" role="menuitem">
           <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-download"></use></svg>
           <span class="sk-menu__label">Export as CSV</span>
         </button>
@@ -476,83 +251,37 @@
           <span class="sk-menu__label">Delete project</span>
         </button>
       </div>
+      </template>
 
-      <div class="sk-menu" id="row-menu-2" role="menu" hidden>
-        <a class="sk-menu__item" role="menuitem" href="example-detail.html" data-sk-demo="false">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-edit"></use></svg>
-          <span class="sk-menu__label">Edit project</span>
-        </a>
-        <hr class="sk-menu__separator" role="separator" />
-        <button type="button" class="sk-menu__item sk-menu__item--danger" role="menuitem"
-                data-sk-demo="false" data-sk-dialog-open="delete-project-dialog">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-trash"></use></svg>
-          <span class="sk-menu__label">Delete project</span>
-        </button>
-      </div>
-
-      <div class="sk-menu" id="row-menu-3" role="menu" hidden>
-        <button type="button" class="sk-menu__item" role="menuitem">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-check-circle"></use></svg>
-          <span class="sk-menu__label">Mark as complete</span>
-        </button>
-        <a class="sk-menu__item" role="menuitem" href="example-detail.html" data-sk-demo="false">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-edit"></use></svg>
-          <span class="sk-menu__label">Edit project</span>
-        </a>
-        <hr class="sk-menu__separator" role="separator" />
-        <button type="button" class="sk-menu__item sk-menu__item--danger" role="menuitem"
-                data-sk-demo="false" data-sk-dialog-open="delete-project-dialog">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-trash"></use></svg>
-          <span class="sk-menu__label">Delete project</span>
-        </button>
+      <!-- No-results state. Names the filters that caused it and offers to
+           clear them, which is almost always what the user wants. Different
+           copy from the first-use state, deliberately. -->
+      <div class="sk-empty-state" data-sk-filter-empty hidden>
+        <svg class="sk-empty-state__icon" aria-hidden="true" focusable="false" width="48" height="48"><use href="#sk-icon-search"></use></svg>
+        <h2 class="sk-empty-state__heading">No projects match your filters</h2>
+        <p class="sk-empty-state__body">Try another search or clear the active filters.</p>
+        <div class="sk-empty-state__actions">
+          <button type="button" class="sk-button sk-button--secondary" data-sk-filter-clear>
+            Clear all filters
+          </button>
+        </div>
       </div>
 
-      <div class="sk-menu" id="row-menu-4" role="menu" hidden>
-        <button type="button" class="sk-menu__item" role="menuitem">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-users"></use></svg>
-          <span class="sk-menu__label">Assign an owner</span>
-        </button>
-        <hr class="sk-menu__separator" role="separator" />
-        <button type="button" class="sk-menu__item sk-menu__item--danger" role="menuitem"
-                data-sk-demo="false" data-sk-dialog-open="delete-project-dialog">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-trash"></use></svg>
-          <span class="sk-menu__label">Delete project</span>
-        </button>
-      </div>
+      <nav class="sk-pagination" aria-label="Project pages" data-sk-local-pagination>
+        <p class="sk-pagination__status" data-sk-filter-status></p>
+        <span class="sk-visually-hidden" data-project-announcement role="status" aria-atomic="true"></span>
+        <div class="sk-cluster sk-cluster--gap-8">
+          <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-sk-page-prev>Previous</button>
+          <span data-sk-page-label></span>
+          <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-sk-page-next>Next</button>
+        </div>
+      </nav>
 
-      <div class="sk-menu" id="row-menu-5" role="menu" hidden>
-        <a class="sk-menu__item" role="menuitem" href="example-detail.html" data-sk-demo="false">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-edit"></use></svg>
-          <span class="sk-menu__label">Edit project</span>
-        </a>
-      </div>
-      <div class="sk-menu" id="row-menu-6" role="menu" hidden>
-        <a class="sk-menu__item" role="menuitem" href="example-detail.html" data-sk-demo="false">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-edit"></use></svg>
-          <span class="sk-menu__label">Edit project</span>
-        </a>
-      </div>
-      <div class="sk-menu" id="row-menu-7" role="menu" hidden>
-        <a class="sk-menu__item" role="menuitem" href="example-detail.html" data-sk-demo="false">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-edit"></use></svg>
-          <span class="sk-menu__label">Edit project</span>
-        </a>
-      </div>
-      <div class="sk-menu" id="row-menu-8" role="menu" hidden>
-        <a class="sk-menu__item" role="menuitem" href="example-detail.html" data-sk-demo="false">
-          <svg class="sk-menu__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-edit"></use></svg>
-          <span class="sk-menu__label">Edit project</span>
-        </a>
-      </div>
-
-      <!-- Single delete: irreversible and high impact, so it asks for the
-           project name to be typed. Cancel is focused, never the destructive
-           option. -->
       <dialog class="sk-dialog sk-dialog--destructive sk-dialog--sm" id="delete-project-dialog" data-sk-local-delete
-              aria-labelledby="dp-title" data-sk-confirm-message="Project Website redesign deleted.">
+              aria-labelledby="dp-title">
         <form method="dialog" class="sk-dialog__panel">
           <header class="sk-dialog__header">
-            <h2 class="sk-dialog__title" id="dp-title">Delete Website redesign?</h2>
+            <h2 class="sk-dialog__title" id="dp-title">Delete project?</h2>
             <button type="button" class="sk-icon-button sk-icon-button--sm" data-sk-dialog-close>
               <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-close"></use></svg>
               <span class="sk-visually-hidden">Close dialog</span>
@@ -565,10 +294,10 @@
             </p>
             <div class="sk-field">
               <label class="sk-field__label" for="dp-confirm">
-                Type <code class="sk-code">Website redesign</code> to confirm
+                Type <code class="sk-code"></code> to confirm
               </label>
               <input class="sk-input" id="dp-confirm" type="text" autocomplete="off"
-                     data-sk-confirm-phrase="Website redesign" />
+                     data-sk-confirm-phrase="" />
             </div>
           </div>
           <footer class="sk-dialog__footer">
@@ -584,12 +313,11 @@
               aria-labelledby="bd-title" data-sk-confirm-message="Selected projects deleted.">
         <form method="dialog" class="sk-dialog__panel">
           <header class="sk-dialog__header">
-            <h2 class="sk-dialog__title" id="bd-title">Delete the selected projects?</h2>
+            <h2 class="sk-dialog__title" id="bd-title">Delete selected projects?</h2>
           </header>
           <div class="sk-dialog__body">
             <p>
-              Every task, comment and attachment in each selected project is removed.
-              This cannot be undone.
+              This removes the selected projects and their tasks from this tab. Choose Undo in the confirmation to restore them.
             </p>
           </div>
           <footer class="sk-dialog__footer">

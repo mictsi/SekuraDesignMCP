@@ -8,24 +8,33 @@ Agents and developers can inspect the same tokens, native markup and interaction
 Application behavior still needs implementation and accessibility verification.
 
 ```
-71 components · 16 foundations · 19 UX patterns · 9 layout recipes
-120 semantic tokens · 4 themes · 3 densities · 8 target frameworks
+103 components · 16 foundations · 25 UX patterns · 9 layout recipes
+125 semantic tokens · 4 themes · 3 densities · 8 target frameworks
 Build-derived counts and support: sample/assets/component-manifest.json
 ```
 
-The human-readable specification is [`DESIGN.md`](./DESIGN.md), and there is an
-107-page [documentation site](./sample) — generated from the same data — that
+The human-readable specification is [`DESIGN.md`](./DESIGN.md), and there is a
+141-page [documentation site](./sample) — generated from the same data — that
 explains it with live demos, a full colour guide and worked examples.
+
+| Task | MCP guidance | Example in the docs site |
+|---|---|---|
+| Choose one searchable value with Combobox or many with Multi-select | `get_pattern({ id: "form-choices" })` | `form-lab.html#searchable-choices` |
+| Keep filters usable while results update | `get_pattern({ id: "search-and-filter" })` | `example-list.html` |
+| Write labels for personal, shared and suggested work | `get_foundation({ id: "content-and-voice" })` | `content.html#my-your-or-neither` |
 
 ---
 
 ## Integration and migration
 
-**Sekura 3.2.3** updates every direct package to its latest stable release,
-refreshes transitive dependencies and uses Node 26 exclusively. Docker and
-`.nvmrc` pin Node 26.15.0; Angular reference checks use 22.3.3. Review the
-[dependency record](./DEPENDENCIES.md) and [migration guide](./MIGRATION.md)
-before updating the server or build environment.
+**Sekura 3.3.0** adds an [interactive grid](src/site/grid-tools.ts),
+[product workflows](src/site/workflows.ts), responsive project examples and
+machine-readable design guidance. The [review checklist](SYSTEM-REVIEW-3.3.0.md)
+maps changes to the screens and checks that exercise them. Node 26 remains the
+only supported runtime. The [dependency record](DEPENDENCIES.md) still applies.
+
+After building the [sample site](sample/README.md), open `grid-lab.html` and
+`workflows.html` from its Examples page. These pages use local sample data.
 
 Navigation keeps the fixed system width with **no width control in the UI**.
 The Documents sample has its own app frame, scoped page search and mobile
@@ -34,12 +43,10 @@ API maturity, native framework support, design-kit coverage and verification.
 The Form integration lab demonstrates draft retention and revision comparison
 after a conflict or uncertain save acknowledgment.
 
-Read the [migration plan](./MIGRATION.md) for separate v2, v3.0.0 and v3.1.0
-upgrade paths, HTTP configuration changes and rollback. Public-name checks cover
-recorded v2.1, v3.0.0 and v3.1.0 baselines. The source patch targets **3.1.0**
-commit `115375177e0aff5e8dbadf39bdb55d0b10948f2c`; older source branches must
-first integrate that upstream base. New design files use the versioned
-[handoff guide](./DESIGN-HANDOFF.md).
+The [migration plan](MIGRATION.md) covers v2 through v3.2, matching asset
+rollout and rollback. Public-name checks cover the recorded 2.1.0, 3.0.0,
+3.1.0 and 3.2.3 baselines. Use the [design handoff](DESIGN-HANDOFF.md)
+for new design files and application acceptance.
 
 Existing applications also need the [example-identity cleanup](./MIGRATION.md#remove-inherited-example-identity):
 remove inherited Workspace labels from markup and runtime updates while keeping
@@ -50,7 +57,7 @@ controllers, and application-owned actions. The [workbench](./sample/workbench.h
 compares every control size and density and demonstrates pending, failure, retry,
 cancellation and real undo. Example data stays local; simulated remote actions are labelled.
 
-All 71 components have stable API maturity; native implementation and verification coverage are reported separately. The completed implementations include multi-select and async search, a reusable
+All 103 components have stable API maturity; native implementation and verification coverage are reported separately. The completed implementations include multi-select and async search, a reusable
 command palette, exact/range sliders, tri-state lazy trees, cancellable upload
 retries, and complete workspace/timeline states. `npm run test:completion` checks
 these contracts in Chromium, Firefox and WebKit. Human screen-reader and
@@ -107,7 +114,7 @@ reports it.
 ./run.sh start-build          # then open http://localhost:8080/docs/
 ```
 
-A 107-page documentation site — explanations, a full colour guide, a type
+A 141-page documentation site — explanations, a full colour guide, a type
 specimen, live demos, a complete component reference and ten worked examples.
 
 **It is generated from the design system's own data**, so the colour guide shows
@@ -116,7 +123,7 @@ specification the MCP server serves. Browser regression tests check that the doc
 
 | | |
 |---|---|
-| `color.html` | Every ramp step with its contrast against white *and* black, all 120 semantic tokens in four themes, and the full 86-pairing contrast contract with measured ratios |
+| `color.html` | Every ramp step with its contrast against white *and* black, all 125 semantic tokens in four themes, and the full 113-pairing contrast contract with measured ratios |
 | `dark-mode.html` | The elevation inversion, demonstrated with the same markup under both themes side by side — plus the nine things that break silently |
 | `layout.html` | Flex-first, with **resizable** demos that reflow on container width |
 | `tokens.html` | Filterable reference for every token |
@@ -190,7 +197,7 @@ table:
 
 [mcp_servers.sekura-design]
 command = "docker"
-args = ["run", "-i", "--rm", "-e", "SEKURA_MCP_TRANSPORT=stdio", "sekura-design-mcp:3.2.3"]
+args = ["run", "-i", "--rm", "-e", "SEKURA_MCP_TRANSPORT=stdio", "sekura-design-mcp:3.3.0"]
 
 # The first call builds a 5,900-line overview, so allow a little headroom.
 startup_timeout_sec = 30
@@ -209,7 +216,7 @@ Recent Codex versions can add it for you:
 
 ```bash
 codex mcp add sekura-design -- docker run -i --rm \
-  -e SEKURA_MCP_TRANSPORT=stdio sekura-design-mcp:3.2.3
+  -e SEKURA_MCP_TRANSPORT=stdio sekura-design-mcp:3.3.0
 
 codex mcp list          # confirm it registered
 ```
@@ -244,7 +251,7 @@ to start, but these help:
     "sekura-design": {
       "command": "docker",
       "args": ["run", "-i", "--rm", "-e", "SEKURA_MCP_TRANSPORT=stdio",
-               "sekura-design-mcp:3.2.3"]
+               "sekura-design-mcp:3.3.0"]
     }
   }
 }
@@ -331,7 +338,7 @@ review and break in production — the unstyleable Chrome autofill background, S
 chevrons baked into data URIs, WebKit's search clear button, scrims that are too
 weak on dark, and so on.
 
-**The contrast contract is machine-verified.** 86 declared pairings × 4 themes = 344
+**The contrast contract is machine-verified.** 113 declared pairings × 4 themes = 452
 checks, run on every build and by the container's health check. Two neutral steps
 are pinned by contrast rather than by eye: `neutral-400` is the lightest grey
 clearing 3:1 on white, and `neutral-500` the lightest clearing 4.5:1 on the subtle
@@ -378,7 +385,7 @@ two-column `sidebar-layout`, which stacks purely through flex wrapping.
   → ❌ button-accessible-name, with the fix and the WCAG criterion
 
 > audit_theme
-  → 344/344 pairings satisfied across all four themes
+  → 452/452 pairings satisfied across all four themes
 ```
 
 ---
@@ -395,7 +402,7 @@ non-zero, so a change that breaks a promise cannot merge green:
 | `check:version` | No version literal has drifted from `package.json` |
 | `check:deps` | No pre-release dependencies; every Node reference an LTS line |
 | `check:env` | `.env.example` documents every setting, and only real ones |
-| `audit:contrast` | 344 checks — 86 declared pairings across four themes |
+| `audit:contrast` | 452 checks — 113 declared pairings across four themes |
 | `lint:css` | Structure, tokens only, no physical properties |
 | `smoke` | Every MCP tool, component, framework and export format |
 | `test:color` | Colour maths against WCAG reference values |
@@ -403,6 +410,8 @@ non-zero, so a change that breaks a promise cannot merge green:
 | `test:reliability:server` | Bounded validation, composited contrast, exact token exports, HTTP boundaries, cache refresh and artifact health |
 | `test:reliability:inputs` | Locale drafts, shared date validation, keyboard suggestions, nested cleanup and focused toast queue |
 | `test:reliability:product` | Storage failure, filtered contents, dedicated Workspace and component preview behavior |
+| `test:choices` | Single and multiple ID submission, wrapping chips, keyboard navigation, short screens and touch targets |
+| `test:projects` | Project assignments, live filters, history, saved views and bulk actions |
 | `test:reliability:form` | Conflict comparison, uncertain save outcomes and explicit recovery without draft loss |
 | `test:consumers` | Packed ESM/CJS, strict declarations, real Angular SSR/hydration and Blazor Server cleanup |
 | `test:release-policy` | Existing-tag resolution and verified-artifact release invariants |
@@ -421,7 +430,7 @@ non-zero, so a change that breaks a promise cannot merge green:
 
 **`release.yml`** runs on a `v*` tag and publishes artifacts.
 
-The 3.2.3 source patch already sets the release version. Commit and push the
+The 3.3.0 source patch already sets the release version. Commit and push the
 reviewed source on `main` first. When ready to publish that committed version,
 tag it without running another version bump:
 
@@ -451,7 +460,7 @@ Stable releases also publish a multi-arch image to GHCR, tagged `1.2.3`, `1.2`,
 `latest`. After publishing the release:
 
 ```bash
-docker run -d -p 8080:8080 ghcr.io/mictsi/sekuradesignmcp:3.2.3
+docker run -d -p 8080:8080 ghcr.io/mictsi/sekuradesignmcp:3.3.0
 ```
 
 Releases package the documentation as a downloadable archive and serve it in the
@@ -459,7 +468,7 @@ container. The release workflow does not deploy to GitHub Pages.
 
 For an existing release whose tagged workflow still contains the removed Pages
 job, start **Actions → Release → Run workflow**, select **main**, and enter the
-existing tag (for example `v3.2.3`). This uses the current workflow while resolving
+existing tag (for example `v3.3.0`). This uses the current workflow while resolving
 and verifying the original tagged source. Re-running the old tag-triggered run
 uses its original workflow and retains the blocked Pages job.
 
@@ -487,11 +496,11 @@ npm run check:deps      # dependency policy: stable releases, Node LTS only
 npm run check:env       # .env.example matches what the code actually reads
 npm run test:color      # colour maths vs WCAG reference values
 npm run test:urls       # URL generation under prefixes and reverse proxies
-npm run audit:contrast  # 344 contrast checks — build gate
+npm run audit:contrast  # 452 contrast checks — build gate
 npm run lint:css        # structural CSS lint over all 83 emitted stylesheets
 npm run smoke           # checks every tool, component and export
 npm run emit:css        # write dist-css/ and the dependency/event manifest
-npm run site:build      # regenerate the 107-page documentation site
+npm run site:build      # regenerate the 141-page documentation site
 npm run verify:sample   # lint every page against the design system itself
 ```
 
@@ -518,13 +527,13 @@ src/
 │   └── pages.ts          every page, built from the data below
 ├── data/
 │   ├── primitives.ts     ramps, scales, type scale, elevation, motion, breakpoints
-│   ├── semantic.ts       120 tokens × 4 themes + the contrast contract
+│   ├── semantic.ts       125 tokens × 4 themes + the contrast contract
 │   ├── tokens.ts         resolution and audit
 │   ├── base-css.ts       reset, utilities, prose, theme runtime
-│   ├── foundations.ts    15 foundation documents
+│   ├── foundations.ts    16 foundation documents
 │   ├── layouts.ts        9 page recipes
-│   ├── patterns.ts       15 UX patterns
-│   └── components/       67 component specifications
+│   ├── patterns.ts       25 UX patterns
+│   └── components/       103 component specifications
 └── lib/
     ├── color.ts          WCAG luminance, contrast, compositing
     ├── exporters.ts      11 output formats
@@ -572,7 +581,7 @@ so the host toolchain is never involved:
 ./run.sh build --image      # or plain: docker build -t sekura-design-mcp .
 ```
 
-The source-build path is self-contained. For 3.2.3, local checks cover the
+The source-build path is self-contained. For 3.3.0, local checks cover the
 Docker/release policy and the HTTP readiness contract; an actual image build,
 container probe and live workflow run remain release acceptance steps.
 
@@ -652,7 +661,7 @@ location /design-system/ {
 docker run -d -p 127.0.0.1:8080:8080 \
   -e SEKURA_BASE_PATH=/design-system \
   -e SEKURA_EXTERNAL_URL=https://example.com/design-system \
-  sekura-design-mcp:3.2.3
+  sekura-design-mcp:3.3.0
 ```
 
 **If the proxy strips the prefix**, the app still listens at the root but has no
@@ -668,7 +677,7 @@ location /design-system/ {
 ```bash
 docker run -d -p 8080:8080 \
   -e SEKURA_EXTERNAL_URL=https://example.com/design-system \
-  sekura-design-mcp:3.2.3
+  sekura-design-mcp:3.3.0
 ```
 
 **With Traefik or ingress-nginx**, pin `SEKURA_EXTERNAL_URL` when the public URL
@@ -727,7 +736,7 @@ where a link, a bookmark or a proxy rule eventually points at the wrong one.
 | `/tokens.json` | W3C DTCG format |
 | `/css/sekura.css` | The complete stylesheet; `/css/` also has per-component files |
 | `/js/sekura.iife.min.js` | Behaviours, drop-in `<script>`; `.esm.min.js` alongside |
-| `/docs/` | The 107-page documentation site |
+| `/docs/` | The 141-page documentation site |
 
 Do not assemble those paths by hand from a base you assume. Fetch
 `/manifest.json`, or call the `get_endpoints` MCP tool — only the server knows
@@ -789,7 +798,7 @@ returned a default", and the second is a false claim of safety.
 npm run site:publish        # -> dist-site/
 ```
 
-`dist-site/` is self-contained: 107 pages, the assets, and a 404 page. Upload it
+`dist-site/` is self-contained: 141 pages, the assets, and a 404 page. Upload it
 anywhere. Every reference in it is relative, so the same bundle serves from a
 domain root or any subdirectory with no rebuild:
 
@@ -815,8 +824,11 @@ Contributing: [`CONTRIBUTING.md`](./CONTRIBUTING.md) · Security: [`SECURITY.md`
 
 ## Review follow-ups
 
-- `npm run build:react`: builds the versioned local `@sekura/react` package with Button, TextField, Textarea, Select, Checkbox and Switch. See [the API contract](src/react/README.md).
-- `npm run build:design-kit`: derives six Figma component sets (216 theme/density/state variants) from emitted CSS. See [import instructions and coverage](design-tools/figma/README.md). It is a starter library requiring visual review in Figma before publication.
+- `npm run test:review` checks visual states, copied fragments, project and grid workflows, the React and Figma packages, and modular CSS parity. Run after building all artifacts or use `npm run verify`.
+- `implementation.design` in the manifest and MCP recipes includes declared color pairs, state priority, alignment, density, overflow, responsive checks and the worked example. Use the accompanying runtime contract to connect application outcomes.
+
+- `npm run build:react`: builds the versioned local `@sekura/react` package with Button, TextField, Textarea, Select, Checkbox, Switch, Table, SideNav, Dialog, Drawer, Badge, Card and Alert. See [the API contract](src/react/README.md).
+- `npm run build:design-kit`: derives 13 Figma component sets (468 theme/density/state variants) from emitted CSS. See [import instructions and coverage](design-tools/figma/README.md). It is a starter library requiring visual review in Figma before publication.
 - `npm run demo:server`: serves the form-composition lab at `http://127.0.0.1:4173/form-lab.html`, with same-origin HTTP validation, save and version-conflict endpoints. Data lives in memory. These endpoints are not mounted by the MCP server.
 - `npm run test:browsers`: exercises native React controls, HTTP workflows, cancellation, permission changes, keyboard overlays, RTL and enlarged text in Chromium, Firefox and WebKit.
 - `get_component_code` retains readable text and adds an output schema and `structuredContent`. Recipes include stylesheet dependencies, initialization instructions, native React export availability and public event payloads.
@@ -838,12 +850,12 @@ Run `npm run test:integration` for structured MCP contracts and `npm run test:re
 
 ### Runtime and migration discovery through MCP
 
-- `get_component({ id })` returns the complete specification as text and structured data. `sekura://components` contains all 71 stable components.
+- `get_component({ id })` returns the complete specification as text and structured data. `sekura://components` contains all 103 stable components.
 - `get_component_code({ id, framework })` includes CSS dependencies, primary controller, all runtime factories, automatic selectors, manual-only APIs, events and application responsibilities.
 - `get_behavior({ id })` accepts a component ID or any public behavior export name. It returns generated TypeScript declarations with supporting types, initialization and cleanup instructions. Omit `id` for the complete API catalogue; `sekura://behaviors` exposes the same catalogue as a resource.
-- `get_migration_guide({ componentId, fromVersion })` returns the complete canonical plan and source-specific steps. `fromVersion` accepts `2.x`, `3.0.0`, `3.0.x`, `3.1.0` or `3.1.x`; omitting it preserves the complete legacy response. Public-name baselines cover v2.1, v3.0.0 and v3.1.0. The legacy `sekura://migration/v2-to-v3` resource remains available alongside `sekura://migration/v3.2`, `sekura://migration/v3.1-to-v3.2` and `sekura://migration/v3.0-to-v3.2`. Older v3.1 URIs remain aliases.
+- `get_migration_guide({ componentId, fromVersion })` returns the complete canonical plan and source-specific steps. `fromVersion` accepts `2.x`, `3.0.0`, `3.0.x`, `3.1.0`, `3.1.x`, `3.2.0`, `3.2.x` or `3.2.3`. Omitting it preserves the complete legacy response. Public-name baselines cover v2.1, v3.0.0, v3.1.0 and v3.2.3. The legacy `sekura://migration/v2-to-v3` resource remains available alongside `sekura://migration/v3.3`, `sekura://migration/v3.2-to-v3.3`, `sekura://migration/v3.2`, `sekura://migration/v3.1-to-v3.2` and `sekura://migration/v3.0-to-v3.2`. Older v3.1 URIs remain aliases.
 - `search` supports `behavior` and `migration` kinds as well as the existing design records.
 
 The build embeds declarations and migration content in `dist/data/mcp-reference.json`, so stdio and HTTP installations work without source files or the original working directory. Rebuild after changing behavior APIs or migration documentation. `npm run test:mcp` checks all component specifications, every recipe format, public APIs and resources through an MCP client.
 
-Dependency policy: use the latest stable package releases and Node 26 LTS exclusively. See [the release dependency record](./DEPENDENCIES.md) for verified versions and source links. Angular packages validate templates, wrapper code and an actual server-render/hydration fixture; a consuming Angular application must use its own supported Angular/TypeScript toolchain. These checks are not a complete `ngc` application build. The package version is `3.2.3`; component maturity does not mean the manual acceptance record is complete.
+Dependency policy: use the latest stable package releases and Node 26 LTS exclusively. See [the release dependency record](./DEPENDENCIES.md) for verified versions and source links. Angular packages validate templates, wrapper code and an actual server-render/hydration fixture; a consuming Angular application must use its own supported Angular/TypeScript toolchain. These checks are not a complete `ngc` application build. The package version is `3.3.0`; component maturity does not mean the manual acceptance record is complete.

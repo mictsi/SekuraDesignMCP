@@ -155,6 +155,7 @@ export const layoutComponents: ComponentSpec[] = [
 }
 
 .sk-app-shell__detail { flex: 0 0 auto; }
+.sk-app-shell--with-detail .sk-app-shell__detail { max-inline-size: min(100%, 28rem); overflow-y: auto; }
 
 .sk-app-shell--full .sk-app-shell__nav { display: none; }
 
@@ -260,9 +261,9 @@ export const layoutComponents: ComponentSpec[] = [
     css: `.sk-page-header {
   display: flex;
   flex-direction: column;
-  gap: var(--sk-space-12);
+  gap: var(--sk-control-padding-inline);
   min-inline-size: 0;
-  padding-block-end: var(--sk-space-16);
+  padding-block-end: var(--sk-stack-gap);
   border-block-end: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
   margin-block-end: 0;
 }
@@ -274,9 +275,10 @@ export const layoutComponents: ComponentSpec[] = [
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--sk-space-16);
+  gap: var(--sk-stack-gap);
   min-inline-size: 0;
 }
+.sk-page-header--detail > :is(nav, .sk-tabs) { min-inline-size: 0; max-inline-size: 100%; }
 
 /* flex-basis of 20rem means: take a whole row below ~20rem of available space,
    share the row above it. */

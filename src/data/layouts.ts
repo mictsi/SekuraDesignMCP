@@ -46,7 +46,7 @@ export const layouts: LayoutRecipe[] = [
       { name: 'Primary panel', description: 'The main chart or the most important table.', responsive: 'Full width; the chart scrolls inside its own container if needed.' },
       { name: 'Secondary column', description: 'Recent activity, alerts, quick actions.', responsive: 'Sits beside the primary panel above roughly 64rem, wraps beneath it below that.' },
     ],
-    components: ['page-header', 'stat-tile', 'card', 'timeline', 'alert', 'grid', 'sidebar-layout'],
+    components: ['page-header', 'stat-tile', 'segmented-control', 'table', 'card', 'timeline', 'alert', 'grid', 'sidebar-layout'],
     responsive:
       'Built from an auto-fit Grid for the metric row and a Sidebar layout for the panel row. Both reflow on container width, so the dashboard behaves correctly inside a narrow region as well as at full width — which a viewport-breakpoint layout would not.',
     accessibility: [
@@ -70,10 +70,10 @@ export const layouts: LayoutRecipe[] = [
           <p class="sk-page-header__description">Project and task health across every team.</p>
         </div>
         <div class="sk-page-header__actions">
-          <div class="sk-button-group sk-button-group--segmented" role="radiogroup" aria-label="Time range">
-            <button type="button" class="sk-button-group__segment" role="radio" aria-checked="false" tabindex="-1">24h</button>
-            <button type="button" class="sk-button-group__segment" role="radio" aria-checked="true"  tabindex="0">7d</button>
-            <button type="button" class="sk-button-group__segment" role="radio" aria-checked="false" tabindex="-1">30d</button>
+          <div class="sk-segmented" data-sk-segmented role="radiogroup" aria-label="Time range">
+            <button type="button" class="sk-segmented__option" role="radio" aria-checked="false" tabindex="-1">24h</button>
+            <button type="button" class="sk-segmented__option" role="radio" aria-checked="true"  tabindex="0">7d</button>
+            <button type="button" class="sk-segmented__option" role="radio" aria-checked="false" tabindex="-1">30d</button>
           </div>
         </div>
       </div>
@@ -112,7 +112,7 @@ export const layouts: LayoutRecipe[] = [
           <div class="sk-card__header"><h2 class="sk-card__title">Resolution volume</h2></div>
           <div class="sk-card__body">
             <figure>
-              <div class="sk-chart" role="img" aria-labelledby="chart-desc"> ... </div>
+              <svg class="sk-dashboard-chart" viewBox="0 0 200 60" role="img" aria-labelledby="chart-desc"><path d="M5 50L83 25L120 38L195 5" fill="none" stroke="currentColor" stroke-width="3"/></svg>
               <figcaption id="chart-desc">
                 Queries rose steadily from 1.2M on 28 July to 1.9M on 4 August, with a
                 dip on 1 August.
@@ -120,7 +120,7 @@ export const layouts: LayoutRecipe[] = [
             </figure>
             <details>
               <summary>View as table</summary>
-              <div class="sk-table" role="region" aria-label="Resolution volume data" tabindex="0"> ... </div>
+              <div class="sk-table" role="region" aria-label="Resolution volume data" tabindex="0"><table><thead><tr><th scope="col">Date</th><th scope="col">Queries</th></tr></thead><tbody><tr><td>28 July</td><td>1.2M</td></tr><tr><td>31 July</td><td>1.6M</td></tr><tr><td>1 August</td><td>1.4M</td></tr><tr><td>4 August</td><td>1.9M</td></tr></tbody></table></div>
             </details>
           </div>
         </section>
@@ -135,7 +135,7 @@ export const layouts: LayoutRecipe[] = [
         </div>
         <section class="sk-card">
           <div class="sk-card__header"><h2 class="sk-card__title">Recent changes</h2></div>
-          <div class="sk-card__body"><ol class="sk-timeline"> ... </ol></div>
+          <div class="sk-card__body"><ol class="sk-timeline"><li>Sam completed the review.</li><li>Kim published the update.</li></ol></div>
         </section>
       </aside>
     </div>
@@ -145,7 +145,7 @@ export const layouts: LayoutRecipe[] = [
     css: `/* Nothing bespoke: the recipe is composed entirely from Grid, Sidebar layout
    and Stack, all of which respond to container width rather than the viewport.
    The only rule needed is the chart's own scroll container. */
-.sk-chart {
+.sk-dashboard-chart {
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 16rem;
@@ -161,18 +161,19 @@ export const layouts: LayoutRecipe[] = [
     whenToUse: ['Browsing a collection of resources.', 'Anywhere users search, filter and act in bulk.'],
     regions: [
       { name: 'Page header', description: 'Title, count, primary create action.', responsive: 'Wraps to stacked when the row cannot hold both.' },
-      { name: 'Toolbar', description: 'Search, filters, view controls, bulk action bar.', responsive: 'A Cluster: wraps to as many rows as needed, never overflows.' },
+      { name: 'Toolbar', description: 'Keep search, filters and view controls mounted while the results update. Place removable chips and bulk actions below them.', responsive: 'Wrap the toolbar. On mobile keep a count and Done in the open filter panel.' },
       { name: 'Table', description: 'The data, in its own scroll container.', responsive: 'Scrolls horizontally inside itself so the page never does.' },
-      { name: 'Pagination', description: 'Range status and page controls.', responsive: 'Page numbers hide below 30rem, leaving Previous/Next and the status.' },
+      { name: 'Pagination', description: 'Range status and page controls.', responsive: 'Keep the current page and adjacent links visible.' },
     ],
-    components: ['page-header', 'search-field', 'popover', 'table', 'pagination', 'checkbox', 'menu', 'empty-state', 'cluster'],
+    components: ['page-header', 'search-field', 'segmented-control', 'select', 'popover', 'table', 'pagination', 'checkbox', 'menu', 'empty-state', 'cluster'],
     responsive:
       'The toolbar is a Cluster, so it reflows to multiple rows rather than overflowing. The table gets its own scroll container with tabindex="0" and a name, which is how the page satisfies WCAG 1.4.10 Reflow without hiding columns.',
     accessibility: [
       'Table scroll container needs tabindex="0", role="region" and an accessible name, or keyboard users cannot scroll it.',
-      'Announce result counts politely after filtering — the visual change is silent.',
+      'Apply valid filters immediately and refresh only the results, count and pagination. Keep keyboard focus, text selection and panel scroll stable. See the search-and-filter pattern.',
+      'Mark the results busy during a request. Discard stale responses and announce the settled count politely outside the busy region.',
       'The bulk action bar appears on selection and must announce the selected count.',
-      'Keep search, filter, sort and page state in the URL so results are shareable and survive a refresh.',
+      'Keep shareable search, filter, sort and page state in the URL. Exclude sensitive data.',
       'Never show a count that includes rows the user is not permitted to see.',
     ],
     darkMode:
@@ -184,56 +185,71 @@ export const layouts: LayoutRecipe[] = [
       <div class="sk-page-header__main">
         <div class="sk-page-header__titles">
           <h1 class="sk-page-header__title">Projects</h1>
-          <p class="sk-page-header__description">128 projects across 4 teams.</p>
+          <p class="sk-page-header__description">4 projects across 2 teams.</p>
         </div>
         <div class="sk-page-header__actions">
-          <button type="button" class="sk-button sk-button--primary">Create project</button>
+          <a class="sk-button sk-button--primary" href="/projects/new">Create project</a>
         </div>
       </div>
     </header>
 
     <!-- Cluster: wraps to multiple rows rather than overflowing -->
-    <div class="sk-cluster sk-cluster--gap-8" role="search">
+    <div class="sk-cluster sk-cluster--gap-8">
       <form class="sk-search sk-search--sm" role="search">
         <label class="sk-visually-hidden" for="q">Search projects</label>
         <svg class="sk-search__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-search" /></svg>
-        <input class="sk-search__input" id="q" type="search" placeholder="Search projects and owners" />
+        <input class="sk-search__input" id="q" name="query" type="search" aria-controls="project-results" placeholder="Search projects and owners" />
       </form>
 
       <button type="button" class="sk-button sk-button--secondary sk-button--sm"
-              popovertarget="filters" aria-expanded="false">
+              data-sk-popover-trigger="filters" aria-controls="filters" aria-expanded="false">
         <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-filter" /></svg>
         Filters
-        <span class="sk-badge sk-badge--brand sk-badge--sm">2</span>
       </button>
+      <div class="sk-popover" id="filters" hidden>
+        <div class="sk-popover__body">
+        <label for="project-state">Status</label>
+        <select class="sk-select" id="project-state" name="status" aria-controls="project-results"><option value="">All statuses</option><option>Active</option><option>Paused</option></select>
+        </div>
+        <footer class="sk-popover__footer">
+          <button class="sk-button sk-button--secondary sk-button--sm" type="button" data-sk-popover-close>Done</button>
+        </footer>
+      </div>
 
       <span class="sk-cluster__push"></span>
 
-      <div class="sk-button-group sk-button-group--segmented" role="radiogroup" aria-label="Density">
-        <button type="button" class="sk-button-group__segment" role="radio" aria-checked="true" tabindex="0">Comfortable</button>
-        <button type="button" class="sk-button-group__segment" role="radio" aria-checked="false" tabindex="-1">Compact</button>
+      <div class="sk-segmented" data-sk-segmented data-sk-density-target="project-results" role="radiogroup" aria-label="Density">
+        <button type="button" class="sk-segmented__option" role="radio" aria-checked="true" tabindex="0" data-value="comfortable" data-sk-density-option="comfortable">Comfortable</button>
+        <button type="button" class="sk-segmented__option" role="radio" aria-checked="false" tabindex="-1" data-value="compact" data-sk-density-option="compact">Compact</button>
+        <button type="button" class="sk-segmented__option" role="radio" aria-checked="false" tabindex="-1" data-value="dense" data-sk-density-option="dense">Dense</button>
       </div>
     </div>
 
+    <!-- The host listens for search input and status changes. Keep this status mounted. -->
+    <p role="status" aria-atomic="true" id="project-count">Showing 1 to 2 of 4 projects.</p>
+    <div class="sk-cluster" role="group" aria-label="Applied filters" id="project-chips" hidden></div>
     <!-- Appears only when rows are selected -->
-    <div class="sk-bulk-bar sk-cluster sk-cluster--gap-12" role="region" aria-label="Bulk actions" hidden>
-      <span class="sk-bulk-bar__count" role="status">3 projects selected</span>
-      <button type="button" class="sk-button sk-button--secondary sk-button--sm">Add tag</button>
-      <button type="button" class="sk-button sk-button--danger-ghost sk-button--sm">Delete 3 projects</button>
-      <button type="button" class="sk-button sk-button--ghost sk-button--sm sk-cluster__push">Clear selection</button>
+    <div id="project-actions" class="sk-bulk-bar sk-cluster sk-cluster--gap-12" role="region" aria-label="Bulk actions" hidden>
+      <span class="sk-bulk-bar__count" data-sk-selection-count role="status">0 projects selected</span>
+      <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-action="tag">Add tag</button>
+      <button type="button" class="sk-button sk-button--danger-ghost sk-button--sm" data-action="confirm-delete">Delete selected</button>
+      <button type="button" class="sk-button sk-button--ghost sk-button--sm sk-cluster__push" data-sk-clear-selection>Clear selection</button>
     </div>
 
     <!-- tabindex + role + label: without these a keyboard user cannot scroll it -->
-    <div class="sk-table" role="region" aria-labelledby="projects-caption" tabindex="0">
+    <div class="sk-table" id="project-results" data-sk-selection="projects" data-sk-bulk-bar="project-actions" data-sk-sort-table role="region" aria-labelledby="projects-caption" tabindex="0">
       <table>
-        <caption id="projects-caption" class="sk-visually-hidden">Projects, sorted by name</caption>
-        <thead> ... </thead>
-        <tbody> ... </tbody>
+        <caption id="projects-caption" class="sk-visually-hidden">Projects</caption>
+        <thead><tr><th scope="col"><input type="checkbox" data-sk-select-all aria-label="Select this page"></th>
+          <th scope="col" aria-sort="ascending"><button type="button" class="sk-table__sort" data-sk-sort>Project</button></th><th scope="col">Owner</th></tr></thead>
+        <tbody>
+          <tr><td><input type="checkbox" data-sk-select-row aria-label="Select Atlas" value="atlas"></td><th scope="row"><a class="sk-link" href="/projects/atlas">Atlas</a></th><td>Kim</td></tr>
+          <tr><td><input type="checkbox" data-sk-select-row aria-label="Select Orbit" value="orbit"></td><th scope="row"><a class="sk-link" href="/projects/orbit">Orbit</a></th><td>Sam</td></tr>
+        </tbody>
       </table>
     </div>
 
-    <nav class="sk-pagination" aria-label="Pagination"> ... </nav>
-    <p class="sk-visually-hidden" role="status">Showing 1 to 20 of 128 projects.</p>
+    <nav class="sk-pagination" aria-label="Pagination"><a class="sk-link" href="?page=1" aria-current="page">1</a> <a class="sk-link" href="?page=2">2</a> </nav>
 
   </div>
 </main>`,
@@ -287,24 +303,25 @@ export const layouts: LayoutRecipe[] = [
     html: `<div class="sk-app-shell__body">
   <main class="sk-app-shell__main" id="main" tabindex="-1">
     <div class="sk-app-shell__content">
-      <table class="sk-list-detail__list"> ... </table>
+      <table class="sk-list-detail__list"><caption>Tasks</caption><tbody><tr><th scope="row"><button class="sk-button sk-button--secondary" type="button" aria-controls="task-details" data-sk-drawer-open="task-details">Pricing table variants</button></th><td>In review</td></tr></tbody></table>
     </div>
   </main>
 
   <!-- Above lg: a flex sibling, no aria-modal, focus not trapped -->
   <aside class="sk-drawer sk-drawer--inline sk-list-detail__detail"
-         data-open aria-labelledby="detail-title">
+         id="task-details" data-sk-drawer data-sk-modal="(max-width: 63.999rem)" hidden aria-labelledby="detail-title">
     <header class="sk-drawer__header">
       <h2 class="sk-drawer__title" id="detail-title">Pricing table variants</h2>
-      <button type="button" class="sk-icon-button sk-icon-button--sm">
+      <button type="button" class="sk-icon-button sk-icon-button--sm" data-sk-drawer-close>
         <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-close" /></svg>
         <span class="sk-visually-hidden">Close details panel</span>
       </button>
     </header>
-    <div class="sk-drawer__body"><dl class="sk-dl"> ... </dl></div>
+    <div class="sk-drawer__body"><dl class="sk-dl"><dt>Owner</dt><dd>Sam</dd><dt>Due</dt><dd>4 August</dd></dl></div>
   </aside>
 </div>`,
-    css: `.sk-list-detail__detail { flex: 0 0 28rem; }
+    css: `.sk-list-detail__list { inline-size: 100%; overflow-wrap: anywhere; }
+.sk-list-detail__detail { flex: 0 0 28rem; }
 
 @media (max-width: 63.999rem) {
   /* Below lg the panel becomes a modal drawer. The JS must ALSO switch it to
@@ -330,7 +347,7 @@ export const layouts: LayoutRecipe[] = [
     regions: [
       { name: 'Page header', description: 'Title and cancel.', responsive: 'Standard wrap.' },
       { name: 'Error summary', description: 'Appears above the form after a failed submit, linking to each bad field.', responsive: 'Full width.' },
-      { name: 'Form sections', description: 'Fieldsets with legends.', responsive: 'Single column throughout. Related short fields share label/hint/control/feedback tracks through sk-field-row.' },
+      { name: 'Form sections', description: 'Group fields with legends. For searchable options prefer Combobox for one choice and Multi-select for many. See the form-choices pattern.', responsive: 'Use a single column. Related short fields share label, hint, control and feedback tracks through sk-field-row.' },
       { name: 'Action bar', description: 'Save and cancel.', responsive: 'Sticks to the bottom on long forms.' },
     ],
     components: ['page-header', 'fieldset', 'form-field', 'text-field', 'select', 'checkbox', 'alert', 'button', 'stack'],
@@ -365,14 +382,14 @@ export const layouts: LayoutRecipe[] = [
       </div>
     </div>
 
-    <form class="sk-stack sk-stack--gap-32" novalidate>
+    <form class="sk-stack sk-stack--gap-32" method="post" action="/projects">
       <fieldset class="sk-fieldset sk-fieldset--section">
         <legend class="sk-fieldset__legend">Project details</legend>
         <div class="sk-fieldset__body">
           <div class="sk-field">
             <label class="sk-field__label" for="project-name">Project name</label>
             <p class="sk-field__hint" id="project-name-hint">What the team will recognise it by.</p>
-            <input class="sk-input sk-input--mono" id="project-name" name="projectName" type="text"
+            <input class="sk-input sk-input--mono" id="project-name" name="projectName" required type="text"
                    placeholder="Website redesign" aria-describedby="project-name-hint" spellcheck="false" />
           </div>
 
@@ -380,11 +397,11 @@ export const layouts: LayoutRecipe[] = [
           <div class="sk-field-row">
             <div class="sk-field">
               <label class="sk-field__label" for="reminder">Reminder</label>
-              <input class="sk-input sk-field__control" id="reminder" type="text" inputmode="numeric" value="3600" />
+              <input class="sk-input sk-field__control" id="reminder" name="reminder" type="text" inputmode="numeric" value="3600" />
             </div>
             <div class="sk-field">
               <label class="sk-field__label" for="env">Environment</label>
-              <div class="sk-select-wrapper sk-field__control"><select class="sk-select" id="env"> ... </select></div>
+              <div class="sk-select-wrapper sk-field__control"><select class="sk-select" id="env" name="environment"><option>Staging</option><option>Production</option></select></div>
             </div>
           </div>
         </div>
@@ -392,7 +409,7 @@ export const layouts: LayoutRecipe[] = [
 
       <div class="sk-form-page__actions">
         <div class="sk-cluster sk-cluster--end sk-cluster--gap-8">
-          <button type="button" class="sk-button sk-button--secondary">Cancel</button>
+          <a class="sk-button sk-button--secondary" href="/projects">Cancel</a>
           <button type="submit" class="sk-button sk-button--primary">Create project</button>
         </div>
       </div>
@@ -446,19 +463,19 @@ export const layouts: LayoutRecipe[] = [
     darkMode: 'The stepper connector uses border-strong so the steps still read as a sequence on dark; a connector at border-subtle disappears.',
     html: `<main class="sk-app-shell__main" id="main" tabindex="-1">
   <div class="sk-wizard">
-    <nav class="sk-stepper" aria-label="Progress"> ... </nav>
+    <nav class="sk-stepper" aria-label="Progress"><ol><li>Project</li><li aria-current="step">Records</li><li>Review</li></ol></nav>
 
     <div class="sk-wizard__panel">
       <!-- Focus moves here on step change -->
       <h1 class="sk-wizard__heading" id="step-heading" tabindex="-1">Records</h1>
       <p class="sk-wizard__description">Add the first tasks for this project. You can add more later.</p>
-      <form class="sk-stack sk-stack--gap-24"> ... </form>
+      <form id="records" class="sk-stack sk-stack--gap-24" action="/review"><label for="task">Task name</label><input id="task" name="task" class="sk-input" required></form>
     </div>
 
     <div class="sk-wizard__nav">
       <div class="sk-cluster sk-cluster--between sk-cluster--gap-8">
-        <button type="button" class="sk-button sk-button--secondary">Back</button>
-        <button type="button" class="sk-button sk-button--primary">Next: Review</button>
+        <a class="sk-button sk-button--secondary" href="/setup/project">Back</a>
+        <button type="submit" form="records" class="sk-button sk-button--primary">Next: Review</button>
       </div>
     </div>
   </div>
@@ -529,7 +546,7 @@ export const layouts: LayoutRecipe[] = [
                 <label class="sk-switch__label" for="motion">Reduce motion</label>
                 <span class="sk-switch__description" id="motion-desc">Overrides your system setting for this application.</span>
               </span>
-              <input type="checkbox" role="switch" class="sk-switch__input" id="motion" aria-describedby="motion-desc" />
+              <input type="checkbox" role="switch" class="sk-switch__input" id="motion" name="reduceMotion" aria-describedby="motion-desc" />
               <span class="sk-switch__track" aria-hidden="true"><span class="sk-switch__thumb"></span></span>
             </li>
           </ul>
@@ -538,7 +555,7 @@ export const layouts: LayoutRecipe[] = [
         <section class="sk-danger-zone" id="account" aria-labelledby="danger-h" tabindex="-1">
           <h2 class="sk-fieldset__legend" id="danger-h">Delete account</h2>
           <p>Permanently removes your account and every project you own. This cannot be undone.</p>
-          <button type="button" class="sk-button sk-button--danger">Delete account</button>
+          <a class="sk-button sk-button--danger" href="/account/confirm-deletion">Review account deletion</a>
         </section>
       </div>
     </div>
@@ -588,7 +605,7 @@ export const layouts: LayoutRecipe[] = [
     html: `<main class="sk-app-shell__main" id="main" tabindex="-1">
   <div class="sk-app-shell__content">
     <header class="sk-page-header sk-page-header--detail">
-      <nav class="sk-breadcrumbs" aria-label="Breadcrumb"> ... </nav>
+      <nav class="sk-breadcrumbs" aria-label="Breadcrumb"><a class="sk-link" href="/projects">Projects</a></nav>
       <div class="sk-page-header__main">
         <div class="sk-page-header__titles">
           <div class="sk-page-header__title-row">
@@ -601,8 +618,8 @@ export const layouts: LayoutRecipe[] = [
           </div>
         </div>
         <div class="sk-page-header__actions">
-          <button type="button" class="sk-button sk-button--secondary sk-button--sm">Export</button>
-          <button type="button" class="sk-button sk-button--primary sk-button--sm">Add task</button>
+          <a class="sk-button sk-button--secondary sk-button--sm" href="/projects/website-redesign/export" download>Export</a>
+          <a class="sk-button sk-button--primary sk-button--sm" href="/projects/website-redesign/tasks/new">Add task</a>
         </div>
       </div>
       <nav class="sk-tabs sk-tabs--routed" aria-label="Project views">
@@ -615,9 +632,9 @@ export const layouts: LayoutRecipe[] = [
     </header>
 
     <div class="sk-sidebar-layout sk-sidebar-layout--end">
-      <div class="sk-sidebar-layout__content"> ... </div>
+      <div class="sk-sidebar-layout__content"><h2>Progress</h2><p>18 of 34 tasks complete.</p></div>
       <aside class="sk-sidebar-layout__sidebar" aria-label="Project metadata">
-        <dl class="sk-dl"> ... </dl>
+        <dl class="sk-dl"><dt>Owner</dt><dd>Sam</dd><dt>Due</dt><dd>4 August</dd></dl>
       </aside>
     </div>
   </div>
@@ -663,16 +680,18 @@ export const layouts: LayoutRecipe[] = [
           </div>
         </div>
 
-        <form class="sk-stack sk-stack--gap-16">
+        <form class="sk-stack sk-stack--gap-16" method="post" action="/sign-in">
           <div class="sk-field">
             <label class="sk-field__label" for="email">Email address</label>
             <input class="sk-input" id="email" name="email" type="email"
-                   autocomplete="username" autofocus />
+                   autocomplete="username" required autofocus />
           </div>
           <div class="sk-field">
             <label class="sk-field__label" for="password">Password</label>
-            <input class="sk-input" id="password" name="password" type="password"
-                   autocomplete="current-password" />
+            <div class="sk-input-group">
+              <input class="sk-input" id="password" name="password" type="password" required autocomplete="current-password" />
+              <button type="button" class="sk-input-group__action" data-sk-password-toggle aria-controls="password" aria-pressed="false">Show password</button>
+            </div>
           </div>
           <button type="submit" class="sk-button sk-button--primary sk-button--lg sk-button--full-width">
             Sign in
@@ -739,7 +758,7 @@ export const layouts: LayoutRecipe[] = [
     ],
     darkMode: 'Syntax highlighting maps onto the audited chart palette so it inherits verified per-theme contrast. Comments use text-tertiary, which is still held to 4.5:1 despite being low-emphasis by design.',
     html: `<div class="sk-app-shell__body">
-  <nav class="sk-side-nav sk-side-nav--drawer" aria-label="Documentation sections"> ... </nav>
+  <nav class="sk-side-nav sk-side-nav--drawer" aria-label="Documentation sections"><a class="sk-side-nav__item" href="/records" aria-current="page">Managing records</a></nav>
 
   <main class="sk-app-shell__main" id="main" tabindex="-1">
     <div class="sk-app-shell__content">
@@ -747,9 +766,10 @@ export const layouts: LayoutRecipe[] = [
         <article class="sk-sidebar-layout__content sk-prose">
           <h1>Managing records</h1>
           <p class="sk-lead">Tasks are the units of work inside a project.</p>
-          <h2>Record types</h2>
-          <p>…</p>
-          <figure class="sk-code-block"> ... </figure>
+          <h2 id="record-types">Record types</h2>
+          <p>Use a task for work with an owner and a deadline.</p>
+          <figure class="sk-code-block"><pre><code>type = "task"</code></pre></figure>
+          <h2 id="reminder">Reminders</h2><p>Choose when to remind the owner.</p>
         </article>
 
         <nav class="sk-sidebar-layout__sidebar" aria-label="On this page">

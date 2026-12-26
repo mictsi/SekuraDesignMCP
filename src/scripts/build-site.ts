@@ -12,6 +12,7 @@
 import { copyFileSync, existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { projectPeopleFields } from '../data/components/form-choices.js';
 import { components } from '../data/components/index.js';
 import { componentManifest } from '../data/components/contracts.js';
 import { foundations } from '../data/foundations.js';
@@ -26,6 +27,8 @@ import {
   resetDemoIds,
   type ShellContext,
 } from '../site/shell.js';
+import { gridLabPage } from '../site/grid-tools.js';
+import { workflowLabPage } from '../site/workflows.js';
 import { formLabPage } from '../site/form-lab.js';
 import { supportPage, workbenchPage } from '../site/workbench.js';
 import * as pages from '../site/pages.js';
@@ -56,6 +59,8 @@ function buildPaletteIndex(): ShellContext['palette'] {
   for (const p of patterns) {
     entries.push({ file: `patterns.html#${p.id}`, label: p.name, group: 'Patterns' });
   }
+  entries.push({ file: 'content.html#my-your-or-neither', label: 'Copywriting · My, your or neither', group: 'Content & voice' });
+  entries.push({ file: 'form-lab.html#searchable-choices', label: 'Searchable choices · Owner and reviewers', group: 'Examples' });
   for (const l of layouts) {
     entries.push({ file: `recipes.html#${l.id}`, label: l.name, group: 'Layout recipes' });
   }
@@ -94,7 +99,7 @@ const EXAMPLES: ExampleSpec[] = [
   {
     file: 'example-list.html',
     title: 'List page',
-    description: 'Search, filters, sorting, tri-state bulk selection and a typed-confirmation delete.',
+    description: 'Refine results while the filters stay open. Try saved views, sorting and bulk actions.',
   },
   {
     file: 'example-detail.html',
@@ -104,7 +109,7 @@ const EXAMPLES: ExampleSpec[] = [
   {
     file: 'example-form.html',
     title: 'Form page',
-    description: 'Validation on blur and submit, with a focus-managed error summary.',
+    description: 'Search for an owner and reviewers, edit a project and recover from validation errors.',
   },
   {
     file: 'example-states.html',
@@ -179,7 +184,7 @@ function main(): void {
     pages.foundationPage('theming', 'theming.html', 'Theming'),
     pages.tokensPage(),
     pages.componentsIndexPage(),
-    supportPage(), workbenchPage(), formLabPage(),
+    supportPage(), workbenchPage(), formLabPage(), gridLabPage(), workflowLabPage(),
     pages.patternsPage(),
     pages.recipesPage(),
   ];
@@ -196,7 +201,12 @@ function main(): void {
      Generated from EXAMPLES, so it cannot drift from the pages it lists. */
   {
     const page = pages.examplesIndexPage(
-      EXAMPLES.map((e) => ({ file: e.file, title: e.title, description: e.description }))
+      [
+        { file: 'grid-lab.html', title: 'Interactive data grid', description: 'Arrange columns, save filters, edit rows and retry partial failures.' },
+        { file: 'workflows.html', title: 'Product workflows', description: 'Try local drafts, job recovery, AI review and document tools.' },
+        { file: 'form-lab.html', title: 'Forms under real conditions', description: 'Try searchable single and multiple choices. Test validation, conflicts and uncertain writes.' },
+        ...EXAMPLES.map((e) => ({ file: e.file, title: e.title, description: e.description })),
+      ]
     );
     write(page.file, renderDocsPage(page, ctx));
   }
@@ -209,7 +219,7 @@ function main(): void {
       process.exitCode = 1;
       continue;
     }
-    const content = readFileSync(path, 'utf8').trimEnd();
+    const content = readFileSync(path, 'utf8').trimEnd().replace('<!-- project-people -->', projectPeopleFields);
     write(ex.file, renderExamplePage(ex, content, ctx));
   }
 

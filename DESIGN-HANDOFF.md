@@ -1,9 +1,24 @@
-# Sekura 3.2.3 design handoff
+# Sekura 3.3.0 design handoff
 
-Use this guide with the matching 3.2.3 web assets, component manifest and generated
+Use this guide with the matching 3.3.0 web assets, component manifest and generated
 Figma starter. Record the package version in the design file before reviewing or
-sharing changes. This release keeps 71 web component specifications, six native
-React controls and six Figma component sets; these are different coverage levels.
+sharing changes. This release has 103 web components, 13 native React exports and
+13 Figma component sets.
+
+## Review a screen before handing it off
+
+Compare the same screen in Comfortable, Compact and Dense. Match the size
+of neighboring buttons, date fields, search and filters. Align the boxes even
+when a hint wraps. Start the title and action group on the first row and keep
+descriptions underneath. Check the first useful record, selected state,
+active filters and actions at 320px, 390px, desktop and 200% text.
+
+Check keyboard focus alongside selection, errors and pending operations.
+Use the grid lab to verify desktop and card layouts with the same data.
+Use Product workflows to compare an AI draft, recover a failed save, retry
+a job and inspect a revision. The component manifest exposes these checks
+under `implementation.design` on the MCP specification and `design` on
+the static manifest entry. See [the review](SYSTEM-REVIEW-3.3.0.md).
 
 ## Start from the user's task
 
@@ -30,10 +45,10 @@ document actions live in an ordinary disclosure.
 
 | Artifact | Included | Verification boundary |
 |---|---|---|
-| Component specification | 71 components, anatomy, states, accessibility and integration contracts | Stable describes API maturity; check actual implementation and application outcomes. |
+| Component specification | 103 components, anatomy, states, accessibility and integration contracts | Stable describes API maturity; check actual implementation and application outcomes. |
 | Web CSS and behavior bundle | Four themes, three densities, native markup and documented controllers | Automated browser checks cover selected interactions. Human assistive-technology acceptance remains open. |
-| Native React package | Button, TextField, Textarea, Select, Checkbox and Switch | The other framework outputs are editable reference recipes. |
-| Figma starter | The same six control families, 216 variants across theme/density/relevant state | Native editable layers and API-shaped generator tests; actual Figma import and visual review are required. |
+| Native React package | Button, TextField, Textarea, Select, Checkbox, Switch, Table, SideNav, Dialog, Drawer, Badge, Card and Alert | The other framework outputs are editable reference recipes. |
+| Figma starter | The same 13 component families, 468 variants across theme/density/relevant state | Native editable layers and API-shaped generator tests; actual Figma import and visual review are required. |
 | DTCG/token exports | Semantic token aliases, structured DTCG 2025.10 values and documented projections | Read emitted coverage metadata; fluid CSS typography and partial native exports need target-specific decisions. |
 | Documents/Form lab | Working navigation, local persistence and simulated save recovery | Host authentication, authorization, durable storage and merge policy remain application responsibilities. |
 
@@ -75,6 +90,17 @@ interaction for states that the starter does not draw, such as focus and menus.
 The starter does not reproduce browser-native select popups, focus/hover CSS,
 indeterminate checkboxes or full composite widgets. Prototype transitions show a
 state transition; they do not perform a request or establish production behavior.
+
+## Searchable fields, filtering and copy
+
+| Handoff question | Include in the design | Check in the browser |
+|---|---|---|
+| How many records can someone choose? | Combobox for one, Multi-select for many. Label the field and explain the limit before the control. | In the form lab, edit an owner and inspect its ID. Search again while reviewer chips wrap. |
+| What changes when filters change? | Show controls, the open panel, chips, result count and rows as separate elements. Include loading, failure and zero matches. | In Projects, select multiple teams without closing the panel. Keep focus and scroll steady. |
+| Whose content is this? | Use a neutral destination by default, “My” for a personal collection and “your” for direct guidance. Name assigned work and system suggestions explicitly. | Compare My notes, Project highlights and Delete your account across visible and spoken labels. |
+
+MCP exposes the same guidance through the `form-choices` and `search-and-filter`
+patterns and the `content-and-voice` foundation.
 
 ## Editing and feedback decisions
 

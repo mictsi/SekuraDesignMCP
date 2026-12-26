@@ -188,7 +188,7 @@ export const actionComponents: ComponentSpec[] = [
   outline-offset: var(--sk-focus-ring-offset);
 }
 
-.sk-button:active:not(:disabled, [aria-disabled="true"]) {
+.sk-button:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   translate: 0 1px;
 }
 
@@ -212,10 +212,10 @@ export const actionComponents: ComponentSpec[] = [
   background-color: var(--sk-color-action-primary-bg);
   color: var(--sk-color-action-primary-text);
 }
-.sk-button--primary:hover:not(:disabled, [aria-disabled="true"]) {
+.sk-button--primary:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-action-primary-bg-hover);
 }
-.sk-button--primary:active:not(:disabled, [aria-disabled="true"]) {
+.sk-button--primary:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-action-primary-bg-active);
 }
 
@@ -224,11 +224,11 @@ export const actionComponents: ComponentSpec[] = [
   border-color: var(--sk-color-action-secondary-border);
   color: var(--sk-color-action-secondary-text);
 }
-.sk-button--secondary:hover:not(:disabled, [aria-disabled="true"]) {
+.sk-button--secondary:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-action-secondary-bg-hover);
   border-color: var(--sk-color-border-interactive);
 }
-.sk-button--secondary:active:not(:disabled, [aria-disabled="true"]) {
+.sk-button--secondary:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-action-secondary-bg-active);
 }
 
@@ -236,10 +236,10 @@ export const actionComponents: ComponentSpec[] = [
   background-color: transparent;
   color: var(--sk-color-action-ghost-text);
 }
-.sk-button--ghost:hover:not(:disabled, [aria-disabled="true"]) {
+.sk-button--ghost:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-action-ghost-bg-hover);
 }
-.sk-button--ghost:active:not(:disabled, [aria-disabled="true"]) {
+.sk-button--ghost:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-action-ghost-bg-active);
 }
 
@@ -247,10 +247,10 @@ export const actionComponents: ComponentSpec[] = [
   background-color: var(--sk-color-action-danger-bg);
   color: var(--sk-color-action-danger-text);
 }
-.sk-button--danger:hover:not(:disabled, [aria-disabled="true"]) {
+.sk-button--danger:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-action-danger-bg-hover);
 }
-.sk-button--danger:active:not(:disabled, [aria-disabled="true"]) {
+.sk-button--danger:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-action-danger-bg-active);
 }
 
@@ -258,7 +258,7 @@ export const actionComponents: ComponentSpec[] = [
   background-color: transparent;
   color: var(--sk-color-status-danger-text);
 }
-.sk-button--danger-ghost:hover:not(:disabled, [aria-disabled="true"]) {
+.sk-button--danger-ghost:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-status-danger-surface);
 }
 
@@ -266,10 +266,10 @@ export const actionComponents: ComponentSpec[] = [
   background-color: var(--sk-color-action-success-bg);
   color: var(--sk-color-action-success-text);
 }
-.sk-button--success:hover:not(:disabled, [aria-disabled="true"]) {
+.sk-button--success:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-action-success-bg-hover);
 }
-.sk-button--success:active:not(:disabled, [aria-disabled="true"]) {
+.sk-button--success:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
   background-color: var(--sk-color-action-success-bg-active);
 }
 
@@ -342,7 +342,7 @@ export const actionComponents: ComponentSpec[] = [
 /* Windows High Contrast / forced-colours: system colours replace ours entirely.
    We restore the boundary so variants remain distinguishable. */
 @media (forced-colors: active) {
-  .sk-button { border-color: ButtonBorder; forced-color-adjust: none; background-color: ButtonFace; color: ButtonText; }
+  .sk-button { border-color: ButtonBorder; background-color: ButtonFace; color: ButtonText; }
   .sk-button:focus-visible { outline-color: Highlight; }
   .sk-button:disabled, .sk-button[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
 }`,
@@ -433,6 +433,8 @@ export const actionComponents: ComponentSpec[] = [
     ],
     dos: [
       'Give every icon button a tooltip *and* a hidden label. They serve different users.',
+      'With enhance(), use data-sk-toggle-pressed for client-side toggles. Keep the accessible name stable as aria-pressed changes.',
+      'A data-sk-copy-text button copies the text of the element named by aria-controls. Place a role="status" element with data-sk-copy-feedback beside the button.',
       'Use the same glyph for the same action everywhere in the product.',
       'Group related icon buttons in a Button group so their relationship is visible.',
     ],
@@ -442,21 +444,19 @@ export const actionComponents: ComponentSpec[] = [
       'Do not put more than about five icon buttons in a row; past that, use a Menu.',
     ],
     html: `<!-- Standard: hidden label plus tooltip -->
-<button type="button" class="sk-icon-button sk-icon-button--ghost" data-sk-tooltip="Copy record ID">
-  <svg aria-hidden="true" focusable="false" width="20" height="20"><use href="#sk-icon-copy" /></svg>
-  <span class="sk-visually-hidden">Copy record ID</span>
-</button>
+<div class="sk-cluster">
+  <code id="record-id">PRJ-432</code>
+  <button type="button" class="sk-icon-button sk-icon-button--ghost" data-sk-tooltip="Copy record ID" data-sk-copy-text aria-controls="record-id">
+    <svg aria-hidden="true" focusable="false" width="20" height="20"><use href="#sk-icon-copy" /></svg>
+    <span class="sk-visually-hidden">Copy record ID</span>
+  </button>
+  <span role="status" data-sk-copy-feedback></span>
+</div>
 
 <!-- Toggle -->
-<button type="button" class="sk-icon-button sk-icon-button--ghost" aria-pressed="false">
+<button type="button" class="sk-icon-button sk-icon-button--ghost" data-sk-toggle-pressed aria-pressed="false" data-sk-tooltip="Pin this view">
   <svg aria-hidden="true" focusable="false" width="20" height="20"><use href="#sk-icon-pin" /></svg>
   <span class="sk-visually-hidden">Pin this view</span>
-</button>
-
-<!-- Dialog close -->
-<button type="button" class="sk-icon-button sk-icon-button--ghost" data-sk-dialog-close>
-  <svg aria-hidden="true" focusable="false" width="20" height="20"><use href="#sk-icon-close" /></svg>
-  <span class="sk-visually-hidden">Close dialog</span>
 </button>`,
     css: `.sk-icon-button {
   display: inline-flex;
@@ -487,17 +487,19 @@ export const actionComponents: ComponentSpec[] = [
   block-size: 100%;
 }
 
+.sk-icon-button--ghost { background-color: transparent; }
 .sk-icon-button > svg { fill: currentColor; pointer-events: none; }
 
-.sk-icon-button:hover:not(:disabled) { background-color: var(--sk-color-surface-hover); color: var(--sk-color-text-primary); }
-.sk-icon-button:active:not(:disabled) { background-color: var(--sk-color-surface-active); }
+.sk-icon-button:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [aria-pressed="true"]) { background-color: var(--sk-color-surface-hover); color: var(--sk-color-text-primary); }
+.sk-icon-button:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [aria-pressed="true"]) { background-color: var(--sk-color-surface-active); }
 .sk-icon-button:focus-visible {
   outline: var(--sk-focus-ring-width) solid var(--sk-color-focus-ring);
   outline-offset: var(--sk-focus-ring-offset);
 }
-.sk-icon-button:disabled { color: var(--sk-color-text-disabled); cursor: not-allowed; }
+.sk-icon-button[aria-busy="true"] { cursor: progress; }
 
 .sk-icon-button[aria-pressed="true"] {
+  border-color: var(--sk-color-border-brand);
   background-color: var(--sk-color-surface-selected);
   color: var(--sk-color-text-brand);
 }
@@ -507,9 +509,18 @@ export const actionComponents: ComponentSpec[] = [
   background-color: var(--sk-color-action-primary-bg);
   color: var(--sk-color-action-primary-text);
 }
-.sk-icon-button--primary:hover:not(:disabled) { background-color: var(--sk-color-action-primary-bg-hover); color: var(--sk-color-action-primary-text); }
+.sk-icon-button--primary:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [aria-pressed="true"]) { background-color: var(--sk-color-action-primary-bg-hover); color: var(--sk-color-action-primary-text); }
 .sk-icon-button--danger { color: var(--sk-color-status-danger-text); }
-.sk-icon-button--danger:hover:not(:disabled) { background-color: var(--sk-color-status-danger-surface); color: var(--sk-color-status-danger-text); }
+.sk-icon-button--danger:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [aria-pressed="true"]) { background-color: var(--sk-color-status-danger-surface); color: var(--sk-color-status-danger-text); }
+
+.sk-icon-button:is(:disabled, [aria-disabled="true"]) {
+  background-color: transparent;
+  color: var(--sk-color-text-disabled);
+  cursor: not-allowed;
+}
+.sk-icon-button--primary:is(:disabled, [aria-disabled="true"]) {
+  background-color: var(--sk-color-action-disabled-bg);
+}
 
 .sk-icon-button--sm { inline-size: var(--sk-control-height-sm); block-size: var(--sk-control-height-sm); }
 .sk-icon-button--lg { inline-size: var(--sk-control-height-lg); block-size: var(--sk-control-height-lg); }
@@ -521,7 +532,8 @@ export const actionComponents: ComponentSpec[] = [
 
 @media (forced-colors: active) {
   .sk-icon-button { color: ButtonText; }
-  .sk-icon-button[aria-pressed="true"] { background-color: Highlight; color: HighlightText; }
+  .sk-icon-button[aria-pressed="true"] { border-color: Highlight; color: ButtonText; }
+  .sk-icon-button:is(:disabled, [aria-disabled="true"]) { color: GrayText; }
 }`,
     related: ['button', 'tooltip', 'menu', 'button-group'],
   },
@@ -662,7 +674,7 @@ export const actionComponents: ComponentSpec[] = [
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: calc(var(--sk-control-height-md) - var(--sk-space-8));
+  min-block-size: max(1.5rem, calc(var(--sk-control-height-md) - var(--sk-space-8)));
   padding-inline: var(--sk-space-12);
   border: var(--sk-border-width-thick) solid transparent;
   border-radius: var(--sk-radius-md);
@@ -694,7 +706,7 @@ export const actionComponents: ComponentSpec[] = [
 }
 
 @media (forced-colors: active) {
-  .sk-button-group__segment[aria-checked="true"] { background-color: Highlight; color: HighlightText; border-color: Highlight; }
+  .sk-button-group__segment[aria-checked="true"] { color: CanvasText; text-decoration: underline; border-color: Highlight; }
 }`,
     related: ['button', 'split-button', 'tabs', 'radio-group'],
   },
@@ -1136,12 +1148,12 @@ export const actionComponents: ComponentSpec[] = [
     ],
     html: `<div class="sk-toolbar" data-sk-toolbar aria-label="Text formatting">
   <div class="sk-toolbar__group" role="group" aria-label="Style">
-    <button type="button" class="sk-icon-button" aria-pressed="true">
-      <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-edit" /></svg>
+    <button type="button" class="sk-icon-button" data-sk-toggle-pressed aria-pressed="true">
+      <strong aria-hidden="true">B</strong>
       <span class="sk-visually-hidden">Bold</span>
     </button>
-    <button type="button" class="sk-icon-button" aria-pressed="false">
-      <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-copy" /></svg>
+    <button type="button" class="sk-icon-button" data-sk-toggle-pressed aria-pressed="false">
+      <em aria-hidden="true">I</em>
       <span class="sk-visually-hidden">Italic</span>
     </button>
   </div>
@@ -1149,11 +1161,11 @@ export const actionComponents: ComponentSpec[] = [
   <hr class="sk-toolbar__separator" role="separator" aria-orientation="vertical" />
 
   <div class="sk-toolbar__group" role="group" aria-label="Actions">
-    <button type="button" class="sk-icon-button">
+    <a class="sk-icon-button" download="formatting-example.txt" href="data:text/plain,Formatting%20example">
       <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-download" /></svg>
-      <span class="sk-visually-hidden">Export</span>
-    </button>
-    <button type="button" class="sk-icon-button" aria-disabled="true">
+      <span class="sk-visually-hidden">Export example text</span>
+    </a>
+    <button type="button" class="sk-icon-button" aria-disabled="true" data-sk-tooltip="Select text to enable Delete">
       <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-trash" /></svg>
       <span class="sk-visually-hidden">Delete, unavailable until something is selected</span>
     </button>
@@ -1163,8 +1175,8 @@ export const actionComponents: ComponentSpec[] = [
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sk-space-4);
-  padding: var(--sk-space-4);
+  gap: min(var(--sk-space-4), calc(var(--sk-control-padding-block) / 2));
+  padding: min(var(--sk-space-4), calc(var(--sk-control-padding-block) / 2));
   background-color: var(--sk-color-surface-base);
   border: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
   border-radius: var(--sk-radius-md);
@@ -1241,7 +1253,7 @@ export const actionComponents: ComponentSpec[] = [
     ],
     states: [
       { name: 'Rest', description: 'Sunken track, no segment raised.', trigger: 'default' },
-      { name: 'Selected', description: 'Raised surface plus aria-checked="true".', trigger: '[aria-checked="true"]' },
+      { name: 'Selected', description: 'Raised surface, brand border, heavier text and aria-checked="true".', trigger: '[aria-checked="true"]' },
       { name: 'Hover', description: 'Unselected segments take primary text.', trigger: ':hover' },
       { name: 'Focus visible', description: 'Ring on the focused segment.', trigger: ':focus-visible' },
       { name: 'Disabled', description: 'aria-disabled, skipped by arrows.', trigger: '[aria-disabled="true"]' },
@@ -1253,7 +1265,7 @@ export const actionComponents: ComponentSpec[] = [
     ],
     tokensUsed: ['color-surface-sunken', 'color-surface-raised', 'color-text-secondary', 'color-text-primary', 'color-border-subtle', 'color-focus-ring'],
     darkMode:
-      'The track is surface-sunken and the selected segment is surface-raised, so selection is conveyed by *elevation* rather than by hue. That inverts correctly with no second rule: on dark the track goes darker than the page and the selected segment goes lighter, which is exactly the relationship light mode has. A brand tint here would need a separate dark treatment; elevation does not.',
+      'The selected segment has a raised surface, a brand border and heavier text. Its inset focus ring stays distinct from the selection boundary.',
     accessibility: {
       role: 'role="radiogroup" containing role="radio". Not a group of toggle buttons: aria-pressed on several buttons does not tell anyone only one may be on.',
       keyboard: [
@@ -1271,7 +1283,7 @@ export const actionComponents: ComponentSpec[] = [
       wcag: [
         '2.1.1 Keyboard',
         '4.1.2 Name, Role, Value — the radiogroup contract is what conveys "one of these".',
-        '1.4.1 Use of Colour — selection is elevation plus aria-checked, never hue alone.',
+        '1.4.1 Use of Colour — use the border, font weight and aria-checked together.',
         '2.5.8 Target Size',
       ],
       screenReader:
@@ -1305,8 +1317,7 @@ export const actionComponents: ComponentSpec[] = [
   align-items: stretch;
   gap: var(--sk-space-2);
   padding: var(--sk-space-2);
-  /* Sunken track, raised selection. Elevation inverts correctly between themes
-     on its own; a brand tint would need a second dark-mode rule. */
+  max-inline-size: 100%;
   background-color: var(--sk-color-surface-sunken);
   border: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
   border-radius: var(--sk-radius-md);
@@ -1317,27 +1328,30 @@ export const actionComponents: ComponentSpec[] = [
   align-items: center;
   justify-content: center;
   gap: var(--sk-space-4);
-  min-block-size: 1.75rem;
-  padding-inline: var(--sk-space-12);
+  min-block-size: max(1.5rem, calc(var(--sk-control-height-md) - var(--sk-space-8)));
+  padding-inline: var(--sk-control-padding-inline);
   background: none;
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--sk-radius-sm);
   color: var(--sk-color-text-secondary);
   font: inherit;
   font-size: var(--sk-font-size-body-sm);
   font-weight: var(--sk-font-weight-medium);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 .sk-segmented__option:hover { color: var(--sk-color-text-primary); }
 .sk-segmented__option[aria-checked="true"] {
   background-color: var(--sk-color-surface-raised);
   color: var(--sk-color-text-primary);
+  font-weight: var(--sk-font-weight-semibold);
+  border-color: var(--sk-color-border-brand);
   box-shadow: var(--sk-elevation-1);
 }
 .sk-segmented__option:focus-visible {
   outline: var(--sk-focus-ring-width) solid var(--sk-color-focus-ring);
-  outline-offset: calc(var(--sk-focus-ring-offset) * -1);
+  outline-offset: -4px;
 }
 .sk-segmented__option[aria-disabled="true"] { color: var(--sk-color-text-disabled); cursor: not-allowed; }
 .sk-segmented__option svg { fill: currentColor; }
@@ -1351,7 +1365,7 @@ export const actionComponents: ComponentSpec[] = [
 @media (forced-colors: active) {
   .sk-segmented { border-color: CanvasText; }
   /* Elevation is dropped in HCM, so selection has to be repainted. */
-  .sk-segmented__option[aria-checked="true"] { background-color: Highlight; color: HighlightText; }
+  .sk-segmented__option[aria-checked="true"] { border-color: Highlight; text-decoration: underline; }
   .sk-segmented__option[aria-disabled="true"] { color: GrayText; }
 }`,
     related: ['button-group', 'radio-group', 'tabs', 'toolbar'],

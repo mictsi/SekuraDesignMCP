@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { proseCss, resetCss, utilitiesCss } from '../data/base-css.js';
 import { components } from '../data/components/index.js';
 import { componentManifest } from '../data/components/contracts.js';
+import { layouts } from '../data/layouts.js';
 import { exportTokens } from '../lib/exporters.js';
 
 const OUT = join(process.cwd(), 'dist-css');
@@ -37,6 +38,8 @@ for (const c of components) {
   write(join('components', `${c.id}.css`), `/* Sekura — ${c.name} */\n${c.css}\n`);
 }
 
+const recipeStyles = layouts.map(layout => `/* ${layout.name} */\n${layout.css}`).join('\n\n');
+write('layouts.css', recipeStyles);
 const bundle = [
   exportTokens('css'),
   resetCss,
@@ -44,9 +47,10 @@ const bundle = [
   utilitiesCss,
   '@layer sk-components {',
   ...components.map((c) => `\n/* ===== ${c.name} (${c.id}) ===== */\n${c.css}`),
+  recipeStyles,
   '}',
 ].join('\n\n');
 write('sekura.css', bundle);
 write('component-manifest.json', JSON.stringify(componentManifest(components), null, 2));
 
-console.log(`\nWrote ${components.length + 12} files to ${OUT}`);
+console.log(`\nWrote ${components.length + 14} files to ${OUT}`);

@@ -7,6 +7,16 @@ The version in `package.json` is the single source of truth — the server, the
 documentation site, the behaviours bundle and the container tag all derive from
 it, and `npm run check:version` fails the build if a literal drifts back in.
 
+## [3.3.0] — 2026-12-26
+
+- Document searchable form choices, live filtering and ownership in UI copy across the site and MCP. Try the owner and reviewer fields in the form lab and refine project results while the filters stay open.
+- Repair nested theme text and surfaces, focus, selection, progress, disabled controls, terminal copy and syntax colors. Expand the contrast contract to 113 pairs per theme.
+- Align controls, labels, descriptions, actions and feedback. Keep project tables usable on small screens with labelled cards and visible record actions.
+- Add seven grid components and 25 product components, including time-zone scheduling, document tools, background jobs and review of AI-generated drafts.
+- Connect the project examples across pages, add recoverable bulk actions, saved views, sign-in verification and scoped open items.
+- Publish layout CSS, correct component classes and dependencies, expose design guidance through MCP and add migration support for v3.2.x.
+- Expand React and Figma coverage to 13 families. Add browser, contrast, modular CSS and workflow checks to the verification pipeline.
+
 ## [3.2.3] — 2026-12-10
 
 - Update every direct dependency to its latest stable release, including Angular 22.3.3, parse5, Figma typings, React typings, Vue, Svelte, axe-core and Playwright. Refresh transitive dependencies, resolving the cross-spawn Windows injection advisories.

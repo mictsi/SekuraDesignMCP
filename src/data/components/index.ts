@@ -1,3 +1,5 @@
+import { gridComponents } from './grid-tools.js';
+import { productComponents } from './product-tools.js';
 import { workspaceComponents } from './workspace.js';
 import { actionComponents } from './actions.js';
 import { dataDisplayComponents } from './data-display.js';
@@ -18,6 +20,8 @@ export const components: ComponentSpec[] = [
   ...overlayComponents,
   ...layoutComponents,
   ...workspaceComponents,
+  ...gridComponents,
+  ...productComponents,
 ];
 
 for (const component of components) {

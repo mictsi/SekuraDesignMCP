@@ -1,6 +1,6 @@
 {
   "name": "sekura-design-mcp",
-  "version": "3.2.3",
+  "version": "3.3.0",
   "description": "Sekura Design System \u2014 MCP server exposing the complete design, UX, accessibility and dark-mode specification as machine-readable tools.",
   "type": "module",
   "main": "dist/index.js",
@@ -20,7 +20,7 @@
     "emit:css": "node dist/scripts/emit-css.js",
     "smoke": "node dist/scripts/smoke.js",
     "test:errors": "node dist/scripts/test-errors.js",
-    "verify": "npm run build && npm run check:version && npm run check:deps && npm run check:env && npm run test:color && npm run test:urls && npm run audit:contrast && npm run lint:css && npm run smoke && npm run test:errors && npm run test:integration && npm run test:mcp && npm run test:request && npm run test:reliability:server && npm run test:release-policy && npm run build:behaviours && npm run test:compatibility && npm run test:reliability:inputs && npm run test:consumers && npm run test:codegen && npm run test:blazor && npm run test:behaviours && npm run emit:css && npm run site:build && npm run verify:sample && npm run site:publish && npm run test:rtl && npm run test:announce && npm run build:design-kit && npm run build:react && npm run test:browsers && npm run test:design && npm run test:redesign && npm run test:completion && npm run test:navigation && npm run test:reliability:product && npm run test:reliability:form && npm run test:a11y",
+    "verify": "npm run build && npm run check:version && npm run check:deps && npm run check:env && npm run test:color && npm run test:urls && npm run audit:contrast && npm run lint:css && npm run smoke && npm run test:errors && npm run test:integration && npm run test:mcp && npm run test:request && npm run test:reliability:server && npm run test:release-policy && npm run build:behaviours && npm run test:compatibility && npm run test:reliability:inputs && npm run test:consumers && npm run test:codegen && npm run test:blazor && npm run test:behaviours && npm run emit:css && npm run site:build && npm run verify:sample && npm run site:publish && npm run test:rtl && npm run test:announce && npm run build:design-kit && npm run build:react && npm run test:browsers && npm run test:design && npm run test:redesign && npm run test:completion && npm run test:navigation && npm run test:reliability:product && npm run test:reliability:form && npm run test:review && npm run test:a11y",
     "verify:sample": "node dist/scripts/verify-sample.js",
     "site:build": "node dist/scripts/build-site.js",
     "site:publish": "npm run site:build && node dist/scripts/publish-site.js",
@@ -53,7 +53,15 @@
     "test:reliability:product": "node src/scripts/test-reliability-product.mjs",
     "test:reliability:form": "node src/scripts/test-reliability-form.mjs",
     "test:consumers": "node src/scripts/test-consumer-regressions.mjs && node src/scripts/test-angular-consumer.mjs && node src/scripts/test-blazor-consumer.mjs",
-    "test:release-policy": "node src/scripts/test-release-policy.mjs"
+    "test:release-policy": "node src/scripts/test-release-policy.mjs",
+    "test:visual": "node src/scripts/test-visual-states.mjs",
+    "test:choices": "node src/scripts/test-form-choices.mjs",
+    "test:projects": "node src/scripts/test-project-flows.mjs",
+    "test:grid": "node src/scripts/test-grid-lab.mjs",
+    "test:workflows": "node src/scripts/test-product-tools.mjs",
+    "test:react-kit": "node src/scripts/test-react-kit.mjs",
+    "test:dependencies": "node src/scripts/test-dependencies.mjs",
+    "test:review": "npm run test:visual && npm run test:choices && npm run test:projects && npm run test:grid && npm run test:workflows && npm run test:react-kit && npm run test:dependencies"
   },
   "keywords": [
     "mcp",
@@ -109,7 +117,8 @@
     "DEPENDENCIES.md",
     "compatibility",
     "DESIGN-HANDOFF.md",
-    "SYSTEM-REVIEW-3.2.0.md"
+    "SYSTEM-REVIEW-3.2.0.md",
+    "SYSTEM-REVIEW-3.3.0.md"
   ],
   "repository": {
     "type": "git",

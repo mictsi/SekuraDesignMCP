@@ -327,6 +327,7 @@ cmd_build() {
     npm run --silent test:redesign
     npm run --silent test:completion
     npm run --silent test:navigation
+    npm run --silent test:review
   fi
 
   if have_docker; then

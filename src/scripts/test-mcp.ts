@@ -15,6 +15,7 @@ import { VERSION } from '../lib/version.js';
 const migration = readFileSync('MIGRATION.md', 'utf8');
 const baseline = JSON.parse(readFileSync('compatibility/v2-contract.json', 'utf8'));
 const v3Baseline = JSON.parse(readFileSync('compatibility/v3.0-contract.json', 'utf8'));
+const v32Baseline = JSON.parse(readFileSync('compatibility/v3.2-contract.json', 'utf8'));
 const v31Baseline = JSON.parse(readFileSync('compatibility/v3.1-contract.json', 'utf8'));
 const originalCwd = process.cwd();
 process.chdir(tmpdir()); // Packaged resources must not depend on a source checkout cwd.
@@ -27,6 +28,10 @@ try {
   for (const name of ['get_behavior', 'get_migration_guide']) assert.ok(listed.tools.find(t => t.name === name)?.outputSchema, name);
   const pagePrompt = await client.getPrompt({ name: 'build-page', arguments: { description: 'A project list' } });
   assert.match(JSON.stringify(pagePrompt), /Do not render Workspace/);
+  const review = await client.getPrompt({ name: 'review-ui', arguments: { markup: '<form></form>' } });
+  for (const prompt of [pagePrompt, review]) for (const id of ['form-choices', 'search-and-filter', 'content-and-voice']) {
+    assert.ok(JSON.stringify(prompt).includes(id), id);
+  }
   for (const [name, args] of [['get_foundation', { id: 'workspace-design' }], ['get_behavior', { id: 'side-nav' }], ['get_migration_guide', {}]] as const) {
     const guidance = await client.callTool({ name, arguments: args });
     assert.ok(!guidance.isError, name);
@@ -78,14 +83,15 @@ try {
     assert.equal(result.upgradePaths?.length, 1);
     assert.equal(result.upgradePaths?.[0]?.fromVersion, fromVersion);
     assert.equal(result.upgradePaths?.[0]?.toVersion, VERSION);
-    const expectedBaseline = fromVersion.startsWith('3.1') ? v31Baseline : fromVersion.startsWith('3.0') ? v3Baseline : baseline;
+    const expectedBaseline = fromVersion.startsWith('3.2') ? v32Baseline : fromVersion.startsWith('3.1') ? v31Baseline : fromVersion.startsWith('3.0') ? v3Baseline : baseline;
     assert.deepEqual(result.compatibility.baseline, expectedBaseline);
     assert.equal(result.compatibility.sourceCommit, expectedBaseline.sourceCommit);
     const ids = new Set(result.changes.map(change => change.id));
     assert.ok(ids.has('application-identity'), `${fromVersion}: identity cleanup applies to every upgrade source`);
     assert.ok(result.upgradePaths![0]!.steps.some(step => step.includes('Remove inherited Workspace UI labels')), `${fromVersion}: identity cleanup is an explicit upgrade step`);
-    for (const id of reliabilityChanges) assert.ok(ids.has(id), `${fromVersion}: missing ${id}`);
-    for (const id of navigation31Changes) assert.equal(ids.has(id), !fromVersion.startsWith('3.1'), `${fromVersion}: intervening 3.1 change ${id}`);
+    for (const id of ['theme-and-alignment', 'opt-in-actions', 'grid-and-product-workflows', 'searchable-choices', 'live-filtering']) assert.ok(ids.has(id));
+    for (const id of reliabilityChanges) assert.equal(ids.has(id), !fromVersion.startsWith('3.2'), `${fromVersion}: missing ${id}`);
+    for (const id of navigation31Changes) assert.equal(ids.has(id), !/^3\.[12]/.test(fromVersion), `${fromVersion}: intervening 3.1 change ${id}`);
     if (fromVersion.startsWith('3.')) assert.ok(!ids.has('shared-geometry'), `${fromVersion}: v2 geometry is not required`);
     if (fromVersion.startsWith('3.1')) {
       for (const id of ['navigation-hierarchy', 'field-alignment', 'tree-selection']) assert.ok(!ids.has(id), `${fromVersion}: previously adopted ${id}`);
@@ -108,8 +114,21 @@ try {
     assert.ok(!result.isError, id);
     assert.ok(JSON.stringify(result.content).includes(id), id);
   }
+  for (const [name, id, keywords] of [
+    ['get_pattern', 'form-choices', ['data-sk-display-label', 'data-sk-multiple', 'aria-multiselectable', 'sk:combobox:change', 'reviewerIds']],
+    ['get_pattern', 'search-and-filter', ['latest response', 'Clear all', 'filtering-ux/']],
+    ['get_foundation', 'content-and-voice', ['My drafts', 'Suggested reviewers', 'your-vs-my/']],
+  ] as const) {
+    const result = await client.callTool({ name, arguments: { id } });
+    assert.ok(!result.isError, id);
+    for (const keyword of keywords) assert.ok(JSON.stringify(result.content).includes(keyword), keyword);
+  }
   for (const [name, args] of [['get_behavior', { id: 'missing' }], ['get_migration_guide', { componentId: 'missing' }]] as const) assert.equal((await client.callTool({ name, arguments: args })).isError, true);
-  for (const [query, kind, expected] of [['createRangeSlider', 'behavior', 'get_behavior'], ['migration', 'migration', 'get_migration_guide']]) {
+  for (const [query, kind, expected] of [
+    ['createRangeSlider', 'behavior', 'get_behavior'], ['migration', 'migration', 'get_migration_guide'],
+    ['multiselect', 'pattern', 'form-choices'], ['copywriting', 'foundation', 'content-and-voice'],
+    ['decouple filters', 'pattern', 'search-and-filter'],
+  ]) {
     const result = await client.callTool({ name: 'search', arguments: { query, kinds: [kind] } });
     assert.ok(JSON.stringify(result.content).includes(expected!));
   }
@@ -119,6 +138,8 @@ try {
     ['sekura://migration/v3.1', undefined],
     ['sekura://migration/v3.0-to-v3.1', '3.0.0'], // version-check-ignore: resource source version is deliberately historical.
     ['sekura://migration/v3.2', undefined],
+    ['sekura://migration/v3.3', undefined],
+    ['sekura://migration/v3.2-to-v3.3', '3.2.x'],
     ['sekura://migration/v3.0-to-v3.2', '3.0.0'], // version-check-ignore: resource source version is deliberately historical.
     ['sekura://migration/v3.1-to-v3.2', '3.1.0'], // version-check-ignore: resource source version is deliberately historical.
   ]);

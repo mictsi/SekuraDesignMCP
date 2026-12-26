@@ -71,8 +71,8 @@
                 somewhere.
               </p>
               <div class="sk-spinner-region" aria-busy="true">
-                <span class="sk-spinner sk-spinner--lg" role="status"></span>
-                <p class="sk-spinner__label">Checking permissions…</p>
+                <span class="sk-spinner sk-spinner--lg" role="status" aria-labelledby="checking-permissions"></span>
+                <p class="sk-spinner__label" id="checking-permissions">Checking permissions…</p>
               </div>
             </div>
           </article>
@@ -94,7 +94,7 @@
                 <div class="sk-progress__track" role="progressbar"
                      aria-labelledby="import-label"
                      aria-valuenow="3" aria-valuemin="0" aria-valuemax="8"
-                     aria-valuetext="3 of 8 files imported">
+                     aria-valuetext="3 of 8 tasks imported">
                   <div class="sk-progress__fill" style="inline-size: 37.5%"></div>
                 </div>
               </div>
@@ -146,7 +146,7 @@
                 <h4 class="sk-empty-state__heading">No projects match your filters</h4>
                 <p class="sk-empty-state__body">
                   Nothing matches <strong>“roadmap”</strong> in the <strong>Product</strong>
-                  team. Your other 18 projects are still there.
+                  team. Clear the filters to see all projects.
                 </p>
                 <div class="sk-empty-state__actions">
                   <a class="sk-button sk-button--secondary" href="example-list.html">Clear all filters</a>
@@ -199,7 +199,7 @@
                      aria-invalid="true" aria-describedby="err-key-hint err-key-error" />
               <p class="sk-field__error" id="err-key-error">
                 <svg aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-error"></use></svg>
-                <span>Use 2 to 6 capital letters or digits, with no spaces. For example, WEB.</span>
+                <span>Use 2 to 6 capital letters or digits, starting with a letter. For example, WEB.</span>
               </p>
             </div>
           </div>
@@ -222,7 +222,7 @@
               </p>
               <div class="sk-empty-state__actions">
                 <button type="button" class="sk-button sk-button--secondary"
-                        data-sk-demo-toast="Retrying…" data-sk-demo-intent="info">
+                        data-state-retry>
                   <svg class="sk-button__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-refresh"></use></svg>
                   <span class="sk-button__label">Try again</span>
                 </button>
@@ -240,20 +240,20 @@
               reporting it as either is a lie. Give both numbers, and let the user act on
               the failed subset alone.
             </p>
-            <!-- role="alert" IS correct here: the user submitted, and this is the
-                 answer to what they did. Compare the static warning on the
-                 dashboard, which must not announce. -->
-            <div class="sk-alert sk-alert--warning" role="alert">
+            <div class="sk-alert sk-alert--warning" data-state-partial>
               <svg class="sk-alert__icon" aria-hidden="true" focusable="false" width="20" height="20"><use href="#sk-icon-warning"></use></svg>
               <div class="sk-alert__content">
-                <h4 class="sk-alert__title">10 of 12 tasks moved</h4>
+                <h4 class="sk-alert__title" tabindex="-1">10 of 12 tasks moved</h4>
                 <p class="sk-alert__body">
-                  Two tasks stayed where they were because they are blocked by work in
-                  another project. The other ten moved successfully.
+                  Two tasks stayed in their original project because the connection dropped. Retry just those tasks in this local demo.
                 </p>
+                <ul id="failed-tasks" hidden>
+                  <li>Review invoice totals</li>
+                  <li>Check the payment form</li>
+                </ul>
                 <div class="sk-alert__actions">
-                  <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-sk-demo-toast="Two example failures: annual-report.csv and tasks.csv. Try the upload workbench for a complete retry flow.">Show the 2 that failed</button>
-                  <button type="button" class="sk-button sk-button--ghost sk-button--sm" data-sk-demo-toast="No files are queued here. Open the workbench to test upload failure and retry.">Retry those 2</button>
+                  <button type="button" class="sk-button sk-button--secondary sk-button--sm" data-state-failed aria-expanded="false" aria-controls="failed-tasks">Show the 2 that failed</button>
+                  <button type="button" class="sk-button sk-button--ghost sk-button--sm" data-state-retry-failed>Retry those 2</button>
                 </div>
               </div>
             </div>
@@ -277,8 +277,8 @@
               </p>
               <div class="sk-empty-state__actions">
                 <button type="button" class="sk-button sk-button--secondary"
-                        data-sk-demo-toast="Access request sent to Andre Kim." data-sk-demo-intent="success">
-                  Request access
+                        data-state-request>
+                  Preview access request
                 </button>
                 <a class="sk-link" href="example-list.html">Back to projects</a>
               </div>

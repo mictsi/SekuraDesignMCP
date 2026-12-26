@@ -221,6 +221,7 @@ ${bullets(p.antiPatterns)}
 
 ## Components involved
 ${p.components.map((c) => `\`${c}\``).join(', ')}
+${p.reading ? `\nFurther reading · [${p.reading.title}](${p.reading.url})\n` : ''}
 ${p.html ? `\n## Example\n\n\`\`\`html\n${p.html}\n\`\`\`` : ''}`;
 }
 
@@ -300,7 +301,7 @@ Start with \`get_overview\` for the map. Then:
 - \`get_foundation\` — the reasoning (colour, dark mode, responsive layout, accessibility, …)
 - \`get_component\` / \`get_component_code\` — ${components.length} components with reference recipes in ${FRAMEWORKS.length} formats
 - \`get_behavior\` — complete runtime signatures, supporting types, events and lifecycle ownership
-- \`get_migration_guide\` — v2 and v3.0 upgrade paths, behavior changes and compatibility baselines
+- \`get_migration_guide\` — v2 through v3.2 upgrade paths, behavior changes and compatibility baselines
 - \`get_layout\` — full page blueprints
 - \`get_pattern\` — recurring UX problems and their answers
 - \`export_tokens\` — CSS, Tailwind, W3C DTCG, Swift, Android
@@ -368,6 +369,8 @@ Retrieve with \`get_layout({ id })\`.
 ${patterns.map((p) => `- \`${p.id}\` — **${p.name}**: ${p.summary}`).join('\n')}
 
 Retrieve with \`get_pattern({ id })\`.
+
+For searchable choices use \`get_pattern({ id: "form-choices" })\`. For live results use \`get_pattern({ id: "search-and-filter" })\`. For UX copywriting and ownership use \`get_foundation({ id: "content-and-voice" })\`.
 
 ## Themes
 ${THEMES.map((t) => `- \`${t}\` — **${themeInfo[t].label}**: ${themeInfo[t].description}`).join('\n')}
@@ -448,7 +451,7 @@ dark mode — it lists the nine things that break silently.`);
   });
   server.registerTool('get_migration_guide', {
     title: 'Get migration plan and behavior changes',
-    description: 'Upgrade to the current release from v2 or v3.0: full canonical plan, source-specific steps, rollout/rollback guidance, behavior changes, compatibility baseline and optional legacy geometry CSS. componentId filters behavior changes; fromVersion selects the upgrade source while preserving the complete guide.',
+    description: 'Upgrade to the current release from v2 through v3.2 with the full canonical plan, source-specific steps, rollout/rollback guidance, behavior changes, compatibility baseline and optional legacy geometry CSS. componentId filters behavior changes; fromVersion selects the upgrade source while preserving the complete guide.',
     inputSchema: { componentId: z.string().min(1).optional(), fromVersion: z.enum(MIGRATION_SOURCES).optional() }, outputSchema: migrationSchema,
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ componentId, fromVersion }) => {
@@ -1195,7 +1198,9 @@ which artefacts are actually present in this deployment.`);
     ['behaviors', 'sekura://behaviors', 'All public runtime APIs, supporting types and lifecycle contracts.', () => JSON.stringify(behaviorReference(), null, 2)],
     ['migration', 'sekura://migration/v2-to-v3', 'Full migration plan, behavior changes, compatibility baseline and bridge CSS.', () => JSON.stringify(migrationReference(), null, 2)],
     ['migration-3.1-alias', 'sekura://migration/v3.1', 'Compatibility alias for the current migration guide.', () => JSON.stringify(migrationReference(), null, 2)],
-    ['migration-current', 'sekura://migration/v3.2', 'Current migration guide with v2, v3.0 and v3.1 upgrade paths.', () => JSON.stringify(migrationReference(), null, 2)],
+    ['migration-current', 'sekura://migration/v3.3', 'Current upgrade paths, behavior changes and compatibility guidance.', () => JSON.stringify(migrationReference(), null, 2)],
+    ['migration-v3.2-current', 'sekura://migration/v3.2-to-v3.3', 'Upgrade from v3.2 to the current release.', () => JSON.stringify(migrationReference(undefined, '3.2.x'), null, 2)],
+    ['migration-3.2-alias', 'sekura://migration/v3.2', 'Current migration guide with v2, v3.0 and v3.1 upgrade paths.', () => JSON.stringify(migrationReference(), null, 2)],
     ['migration-v3.0-current', 'sekura://migration/v3.0-to-v3.2', 'Upgrade to the current version from v3.0.', () => JSON.stringify(migrationReference(undefined, migrationSource('3.0.0')), null, 2)], // version-check-ignore: historical migration source, not the current product version.
     ['migration-v3.1-current', 'sekura://migration/v3.1-to-v3.2', 'Upgrade to the current version from v3.1.', () => JSON.stringify(migrationReference(undefined, migrationSource('3.1.0')), null, 2)], // version-check-ignore: historical migration source, not the current product version.
     ['migration-v3', 'sekura://migration/v3.0-to-v3.1', 'Upgrade path and compatibility baseline for v3.0 consumers.', () => JSON.stringify(migrationReference(undefined, MIGRATION_SOURCES[1]), null, 2)],
@@ -1291,6 +1296,9 @@ Hard requirements:
 - Use the fixed system layout width for navigation. Do not render navigation width inputs, resize handles or remembered width preferences. Keep mobile drawer and open/close navigation controls.
 - Do not render Workspace, Your workspace or Sekura Workspace as default UI text. Do not add a generic workspace menu group, header, breadcrumb or switcher. Use the application’s actual domain names only where useful, and omit redundant identity captions. Internal component IDs, example URLs and data keys containing workspace are compatibility identifiers, not text to display. Validate labels after navigation and other runtime updates as well as on initial render.
 - Semantic tokens only. No hex values, no primitive tokens, no arbitrary spacing.
+- Follow \`get_pattern({ id: "form-choices" })\`. Prefer Combobox for one searchable value and Multi-select for many. Only a chosen ID counts. Keep previous chips when typing a new query.
+- Follow \`get_pattern({ id: "search-and-filter" })\`. Keep filters mounted and editable. Update results independently, ignore stale responses and retain focus and scroll.
+- Follow \`get_foundation({ id: "content-and-voice" })\`. Prefer plain labels. Use “My” for a personal collection and “your” when addressing the reader. Name shared, assigned or suggested work accurately.
 - Flex-first: horizontal groups wrap, text-bearing flex children get \`min-inline-size: 0\`, widths are \`flex-basis\` not \`width\`.
 - Align peer control borders with matching size/density. For labeled rows use sk-field-row: label, sk-field__hint, sk-field__control, sk-field__support. Put explanatory hints below labels and ABOVE controls; put errors/counters below controls and action-only cells in sk-field-row__actions inside that same row, with multiple actions in one sk-field-row__action-group. Keep chips and view controls separate. Top-align header title/description columns with action groups; header forms use sk-page-header__controls sk-field-row. Centre only unlabeled peers. Keep dropdown indicators visible at rest. No positional alignment patches.
 - Verify aligned top edges and heights within 1 CSS pixel, including long labels, errors, every density, mobile, RTL and enlarged text.
@@ -1327,7 +1335,9 @@ Run \`validate_markup\` on it first, then check by hand for the things a linter 
 - **Keyboard.** Is every interactive element reachable, in a sensible order, with a visible focus ring?
 - **Flex overflow.** Do horizontal groups wrap? Do text-bearing flex children have \`min-inline-size: 0\`?
 - **States.** Are loading, empty and error states present, or only the happy path?
-- **Copy.** Do errors say how to fix? Do buttons name their specific action?
+- **Form choices.** Check form-choices. Does typing narrow the list without committing? Are the submitted IDs correct for one Combobox choice or many Multi-select choices?
+- **Filtering.** Check search-and-filter. Are filters editable with stable focus and scroll while new results load? Can a stale request overwrite a newer query?
+- **Copy.** Check content-and-voice. Do errors explain recovery and buttons name their action? Does each use of “My” or “your” reflect the speaker and actual ownership?
 
 Markup:
 

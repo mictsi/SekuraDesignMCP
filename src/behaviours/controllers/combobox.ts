@@ -49,8 +49,16 @@ export function createCombobox(input: HTMLInputElement, listbox: HTMLElement, op
   let positioner: Positioner | null = null, undismiss: Cleanup | null = null, timer: ReturnType<typeof setTimeout> | undefined;
   const all = () => Array.from(listbox.querySelectorAll<HTMLElement>('[role="option"]'));
   const optionsOf = () => all().filter(el => !el.hidden && el.getAttribute('aria-disabled') !== 'true');
-  const valueOf = (el: HTMLElement) => el.dataset.value ?? el.textContent?.trim() ?? '';
+  const valueOf = (el: HTMLElement) => el.dataset.value ?? labelOf(el);
   const labelOf = (el: HTMLElement) => el.dataset.label ?? el.querySelector('.sk-combobox__option-label')?.textContent?.trim() ?? el.textContent?.trim() ?? '';
+  // Restore only the options hidden by local search. Applications can
+  // independently hide unavailable options.
+  const filtered = new Set<HTMLElement>();
+  function resetMatches(): void {
+    for (const option of filtered) option.hidden = false;
+    filtered.clear();
+    message('');
+  }
   function setActive(index: number): void {
     const list = optionsOf(); activeIndex = index < 0 || !list.length ? -1 : index % list.length;
     input.removeAttribute('aria-activedescendant');
@@ -80,7 +88,7 @@ export function createCombobox(input: HTMLInputElement, listbox: HTMLElement, op
     if (open || destroyed || input.disabled || input.readOnly) return;
     open = true; popup.hidden = false; listbox.hidden = false; listbox.dataset.open = ''; input.setAttribute('aria-expanded', 'true');
     popup.style.inlineSize = `${anchor.getBoundingClientRect().width}px`;
-    positioner = position(popup, anchor, { side: 'bottom', align: 'start', ...options });
+    positioner = position(popup, anchor, { side: 'bottom', align: 'start', fitHeight: true, ...options });
     undismiss = dismissable(popup, { exclude: [input, ...(tokens ? [tokens] : [])], onDismiss: closeList });
     setActive(-1); options.onOpenChange?.(true); emit(input, 'sk:combobox:open');
   }
@@ -95,6 +103,7 @@ export function createCombobox(input: HTMLInputElement, listbox: HTMLElement, op
     const value = valueOf(option), label = labelOf(option);
     if (multiple) { selected.set(value, label); input.value = ''; renderTokens(); }
     else { selected.clear(); selected.set(value, label); input.value = options.displayLabel ? label : value; }
+    resetMatches();
     options.onSelect?.(option, value); emit(input, 'sk:combobox:select', { value }); changed(); closeList();
   }
   function refresh(): void {
@@ -109,7 +118,15 @@ export function createCombobox(input: HTMLInputElement, listbox: HTMLElement, op
     cancel();
     if (!options.loadOptions) {
       if (options.onSearch) options.onSearch(input.value);
-      else for (const option of all()) option.hidden = !labelOf(option).toLowerCase().includes(input.value.trim().toLowerCase());
+      else {
+        const query = input.value.trim().toLowerCase();
+        for (const option of all()) {
+          if (option.hidden && !filtered.has(option)) continue;
+          option.hidden = !labelOf(option).toLowerCase().includes(query);
+          if (option.hidden) filtered.add(option);
+          else filtered.delete(option);
+        }
+      }
       refresh(); return;
     }
     const current = new AbortController(); request = current;
@@ -131,16 +148,26 @@ export function createCombobox(input: HTMLInputElement, listbox: HTMLElement, op
   }
   const offInput = on(input, 'input', () => {
     if (input.disabled || input.readOnly) return;
+    if (!multiple && selected.size) {
+      selected.clear();
+      changed();
+    }
     cancel(); setActive(-1); openList();
     if (options.loadOptions || options.onSearch) { input.setAttribute('aria-busy', 'true'); listbox.setAttribute('aria-busy', 'true'); all().forEach(el => { el.hidden = true; }); message('Searching…'); }
     else { void search(); return; }
     timer = setTimeout(() => { void search(); }, debounce);
   });
+  function reopen(): void {
+    if (open || input.disabled || input.readOnly) return;
+    openList();
+    if (options.loadOptions) void search();
+    else refresh();
+  }
   const offKey = on(input, 'keydown', (event: KeyboardEvent) => {
     if (event.isComposing || input.disabled || input.readOnly) return;
     const list = optionsOf();
-    if (event.key === 'ArrowDown') { event.preventDefault(); if (!open) openList(); else setActive(activeIndex + 1); }
-    else if (event.key === 'ArrowUp') { event.preventDefault(); if (!open) openList(); setActive(activeIndex <= 0 ? list.length - 1 : activeIndex - 1); }
+    if (event.key === 'ArrowDown') { event.preventDefault(); if (!open) reopen(); else setActive(activeIndex + 1); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); if (!open) reopen(); setActive(activeIndex <= 0 ? list.length - 1 : activeIndex - 1); }
     else if ((event.key === 'Home' || event.key === 'End') && open && list.length) { event.preventDefault(); setActive(event.key === 'Home' ? 0 : list.length - 1); }
     else if (event.key === 'Enter') {
       const active = list[activeIndex];
@@ -148,22 +175,27 @@ export function createCombobox(input: HTMLInputElement, listbox: HTMLElement, op
       else if (allowCustom && input.value.trim()) { event.preventDefault(); const node = document.createElement('div'); node.textContent = input.value.trim(); commit(node); }
     } else if (event.key === 'Escape') {
       if (open) { event.preventDefault(); closeList(); }
-      else if (input.value) { event.preventDefault(); input.value = ''; if (!multiple) { selected.clear(); changed(); } emit(input, 'sk:combobox:clear'); }
+      else if (input.value) { event.preventDefault(); input.value = ''; resetMatches(); if (!multiple && selected.size) { selected.clear(); changed(); } emit(input, 'sk:combobox:clear'); }
     } else if (event.key === 'Backspace' && multiple && !input.value && selected.size) { selected.delete([...selected.keys()].at(-1)!); renderTokens(); changed(); }
     else if (event.key === 'Tab' && open) { if (selectOnTab && list[activeIndex]) commit(list[activeIndex]!); else closeList(); }
   });
   const offClick = on(listbox, 'click', (event: MouseEvent) => { const option = (event.target as Element).closest<HTMLElement>('[role="option"]'); if (option && listbox.contains(option)) commit(option); });
   const offPointer = on(listbox, 'pointerdown', (event: PointerEvent) => { if ((event.target as Element).closest('[role="option"]')) event.preventDefault(); });
   const offOver = on(listbox, 'pointermove', (event: PointerEvent) => { const index = optionsOf().indexOf((event.target as Element).closest<HTMLElement>('[role="option"]')!); if (index >= 0 && index !== activeIndex) setActive(index); });
-  const offFocus = on(input, 'focus', () => { openList(); if (options.loadOptions) void search(); else refresh(); });
-  const offReopen = on(input, 'click', () => { if (open || input.disabled || input.readOnly) return; openList(); if (options.loadOptions) void search(); else refresh(); });
+  const offFocus = on(input, 'focus', reopen);
+  const offReopen = on(input, 'click', reopen);
   const offBlur = on(input, 'blur', (event: FocusEvent) => { if (!listbox.contains(event.relatedTarget as Node) && !tokens?.contains(event.relatedTarget as Node)) closeList(); });
   const observer = new MutationObserver(() => { renderTokens(); if (input.disabled || input.readOnly) closeList(); });
   observer.observe(input, { attributes: true, attributeFilter: ['disabled', 'readonly'] });
   const resize = new ResizeObserver(() => { if (open) { popup.style.inlineSize = `${anchor.getBoundingClientRect().width}px`; positioner?.update(); } }); resize.observe(anchor);
-  const offReset = input.form ? on(input.form, 'reset', () => { closeList(); selected.clear(); for (const value of options.values ?? []) selected.set(value, value); renderTokens(); changed(); }) : undefined;
   for (const opt of all()) if (selected.has(valueOf(opt))) selected.set(valueOf(opt), labelOf(opt));
+  const initialSelection = new Map(selected);
+  const offReset = input.form ? on(input.form, 'reset', () => {
+    closeList(); resetMatches(); selected.clear();
+    for (const [value, label] of initialSelection) selected.set(value, label);
+    renderTokens(); changed();
+  }) : undefined;
   renderTokens();
   return { get open() { return open; }, get values() { return [...selected.keys()]; }, openList, closeList, refresh,
-    destroy: combine(() => { destroyed = true; closeList(); observer.disconnect(); resize.disconnect(); tokens?.remove(); popup.before(listbox); popup.remove(); }, offInput, offKey, offClick, offPointer, offOver, offFocus, offReopen, offBlur, offReset) };
+    destroy: combine(() => { destroyed = true; closeList(); resetMatches(); observer.disconnect(); resize.disconnect(); tokens?.remove(); popup.before(listbox); popup.remove(); }, offInput, offKey, offClick, offPointer, offOver, offFocus, offReopen, offBlur, offReset) };
 }

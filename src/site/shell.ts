@@ -40,7 +40,7 @@ export const NAV: NavGroup[] = [
     label: 'Get started',
     items: [
       { file: 'index.html', label: 'Overview' },
-      { file: 'migration.html', label: 'Upgrade to v3.2' },
+      { file: 'migration.html', label: 'Upgrade to v' + VERSION.split('.').slice(0, 2).join('.') },
       { file: 'structure.html', label: 'How it is structured' },
       { file: 'develop.html', label: 'For developers' },
       { file: 'behaviours.html', label: 'Behaviours package' },
@@ -84,6 +84,8 @@ export const NAV: NavGroup[] = [
     items: [
       { file: 'examples.html', label: 'All examples' },
       { file: 'workbench.html', label: 'Component workbench' },
+      { file: 'grid-lab.html', label: 'Interactive data grid' },
+      { file: 'workflows.html', label: 'Product workflows' },
       { file: 'form-lab.html', label: 'Forms under real conditions' },
       { file: 'example-workspace.html', label: 'Documents' },
       { file: 'example-dashboard.html', label: 'Dashboard' },
@@ -369,7 +371,18 @@ function navPath(file: string): string[] {
   return [];
 }
 
-function renderNav(current: string, section = current): string {
+const productNav: NavGroup[] = [
+  { label: 'Navigation', items: [
+    { file: 'example-dashboard.html', label: 'Overview' },
+    { file: 'example-list.html', label: 'Projects', children: [
+      { file: 'example-form.html', label: 'Create project' },
+    ] },
+    { file: 'example-workspace.html', label: 'Documents' },
+    { file: 'example-settings.html', label: 'Settings' },
+  ] },
+];
+
+function renderNav(current: string, section = current, product = false): string {
   const containsCurrent = (item: NavItem): boolean => item.file === current ||
     (item.children?.some(containsCurrent) ?? false);
   function itemsMarkup(items: NavItem[], path: string[]): string {
@@ -387,13 +400,15 @@ function renderNav(current: string, section = current): string {
         <ul class="sk-side-nav__children" id="${childId}" aria-label="${escapeHtml(item.label)} pages"${expanded ? '' : ' hidden'}>${itemsMarkup(item.children, [...path, item.label])}</ul></li>`;
     }).join('\n');
   }
-  const groups = NAV.map(group => {
+  const groups = (product ? productNav : NAV).map(group => {
     const id = `nav-${slugify(group.label)}`;
     return `<h2 class="sk-side-nav__group-label" id="${id}">${escapeHtml(group.label)}</h2>
       <ul class="sk-side-nav__list" aria-labelledby="${id}">${itemsMarkup(group.items, [group.label])}</ul>`;
   }).join('\n');
-  return `<div class="docs-nav__header"><h2 data-sk-drawer-title>Documentation</h2><button class="sk-icon-button" type="button" data-docs-nav-close aria-label="Close navigation">${icon('close')}</button></div>
-    <div class="docs-nav__scroll" data-docs-nav-scroll>${groups}</div>
+  return `<div class="docs-nav__header"><h2 data-sk-drawer-title>${product ? 'Project navigation' : 'Documentation'}</h2><button class="sk-icon-button" type="button" data-docs-nav-close aria-label="Close navigation">${icon('close')}</button></div>
+    <div class="docs-nav__scroll" data-docs-nav-scroll>${groups}
+      ${product ? `<section class="sk-side-nav__open-items docs-product-open" aria-labelledby="open-documents" hidden><h2 class="sk-side-nav__group-label" id="open-documents">Open items</h2><ul class="sk-side-nav__list" aria-labelledby="open-documents"></ul></section>` : ''}
+    </div>
     <details class="docs-nav-preferences"><summary>${icon('settings', 16)}<span>Preferences</span></summary>
       <fieldset class="docs-nav-preferences__theme"><legend>Colour theme</legend>
         <div class="sk-button-group sk-button-group--segmented" role="radiogroup" aria-label="Colour theme">
@@ -440,7 +455,7 @@ function topBar(): string {
     <span class="sk-visually-hidden">Toggle navigation</span>
   </button>
 
-  <a class="sk-top-bar__identity" href="index.html">
+  <a class="sk-top-bar__identity" href="index.html" aria-label="Sekura design system home">
     ${icon('logo', 24, 'sk-top-bar__logo')}
     <span class="sk-top-bar__product">Sekura</span>
   </a>
@@ -620,10 +635,12 @@ ${content}
 </body></html>`;
   }
 
+  const projects = /^example-(dashboard|list|detail|form)\.html$/.test(opts.file);
   return `<!doctype html>
 <html lang="en">
 <head>
 ${head(opts.title, opts.description)}
+${projects ? '<link rel="stylesheet" href="assets/projects.css">' : ''}
 </head>
 
 <body class="sk-app-shell">
@@ -631,12 +648,15 @@ ${head(opts.title, opts.description)}
 
 <a class="sk-skip-link" href="#main">Skip to main content</a>
 
-${banner}
-${topBar()}
+<header class="sk-top-bar sk-top-bar--sticky docs-product-header">
+  <button type="button" class="sk-icon-button sk-top-bar__nav-trigger" data-sk-persistent-nav aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">${icon('menu')}</button>
+  <a class="sk-top-bar__identity" href="example-dashboard.html" aria-label="Local demo overview">${icon('logo', 24, 'sk-top-bar__logo')}<span>Local demo</span></a>
+  <a class="sk-link docs-product-back" href="examples.html">Examples</a>
+</header>
 
 <div class="sk-app-shell__body">
   <nav class="sk-side-nav sk-side-nav--drawer docs-nav" id="primary-nav" aria-label="Primary">
-${renderNav(opts.file)}
+${renderNav(opts.file, opts.file === 'example-detail.html' ? 'example-list.html' : opts.file, true)}
   </nav>
 
   <main class="sk-app-shell__main" id="main" tabindex="-1">
@@ -648,14 +668,15 @@ ${content}
 
 <div class="sk-toast-region" role="status" aria-live="polite" aria-label="Notifications"></div>
 
-${commandPalette(ctx.palette)}
+
 
 <script src="assets/sekura.iife.min.js"></script>
+${projects ? '<script src="assets/projects.js"></script>' : ''}
 <script src="assets/app.js"></script>
 <script src="assets/examples.js"></script>
 <script src="assets/workspace.js"></script>
 <script type="module" src="assets/form-lab.js"></script>
-<script src="assets/docs.js"></script>
+<script src="assets/open-items.js"></script>
 </body>
 </html>
 `;

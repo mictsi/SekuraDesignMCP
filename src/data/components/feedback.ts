@@ -449,7 +449,7 @@ export const feedbackComponents: ComponentSpec[] = [
     ],
     variants: [
       { name: 'Linear', className: 'sk-progress', description: 'Horizontal bar.', use: 'Default.' },
-      { name: 'Circular', className: 'sk-progress--circular', description: 'Ring.', use: 'Compact spaces and inside avatars.' },
+      { name: 'Circular', className: 'sk-progress--circular', description: 'Determinate ring. enhance() derives its percentage from aria-valuenow, aria-valuemin and aria-valuemax. Until enhancement the bar remains linear.', use: 'Compact spaces and inside avatars.' },
       { name: 'Segmented', className: 'sk-progress--segmented', description: 'Discrete blocks.', use: 'Small known counts, such as 3 of 8 records.' },
     ],
     sizes: [
@@ -467,9 +467,9 @@ export const feedbackComponents: ComponentSpec[] = [
       { name: 'max', type: 'number', default: '100', description: 'Maximum.' },
       { name: 'label', type: 'string', required: true, description: 'What is progressing.' },
     ],
-    tokensUsed: ['color-control-track', 'color-control-checked', 'color-status-success-solid', 'color-status-danger-solid', 'radius-full'],
+    tokensUsed: ['color-progress-track', 'color-border-strong', 'color-control-checked', 'color-status-success-solid', 'color-status-danger-solid', 'radius-full'],
     darkMode:
-      'Track and fill must clear 3:1 against the page *and* be distinguishable from each other. In dark mode the track steps to neutral-500 and the fill to cobalt-400. A track that is merely "a bit lighter than the background" disappears entirely on dark, and the bar then appears to float with no scale — which removes the only information a progress bar carries.',
+      'An outline defines the full track against the page. The filled portion must clear 3:1 against the unfilled track in every theme.',
     accessibility: {
       role: 'Native <progress>, or role="progressbar".',
       keyboard: [{ keys: 'n/a', action: 'Not interactive.' }],
@@ -520,9 +520,9 @@ export const feedbackComponents: ComponentSpec[] = [
   inline-size: 100%;
   block-size: 0.5rem;
   border-radius: var(--sk-radius-full);
-  /* Must be visible in its own right: a track that is only slightly lighter than
-     the page vanishes on dark and the bar loses its scale. */
-  background-color: var(--sk-color-control-track);
+  /* The outline defines the scale, the fill contrasts against the track. */
+  outline: 1px solid var(--sk-color-border-strong);
+  background-color: var(--sk-color-progress-track);
   overflow: hidden;
 }
 
@@ -552,9 +552,25 @@ export const feedbackComponents: ComponentSpec[] = [
   flex: 1 1 0;
   block-size: 0.5rem;
   border-radius: var(--sk-radius-xs);
-  background-color: var(--sk-color-control-track);
+  background-color: var(--sk-color-progress-track);
 }
 .sk-progress--segmented .sk-progress__segment[data-filled] { background-color: var(--sk-color-control-checked); }
+
+/* Keep the ordinary linear fill until the percentage is available. */
+.sk-progress--circular { align-items: center; }
+.sk-progress--circular .sk-progress__track[data-sk-progress-ready] {
+  inline-size: 3rem;
+  block-size: 3rem;
+  color: var(--sk-color-control-checked);
+  border: 1px solid var(--sk-color-border-strong);
+  background: conic-gradient(currentColor var(--sk-progress-value), var(--sk-color-progress-track) 0);
+  mask-image: radial-gradient(transparent 46%, black 47%);
+  outline: none;
+}
+.sk-progress--circular .sk-progress__track[data-sk-progress-ready] .sk-progress__fill { display: none; }
+.sk-progress--circular[data-complete] .sk-progress__track[data-sk-progress-ready] { color: var(--sk-color-status-success-solid); }
+.sk-progress--circular[data-error] .sk-progress__track[data-sk-progress-ready] { color: var(--sk-color-status-danger-solid); }
+.sk-progress--circular.sk-progress--sm .sk-progress__track[data-sk-progress-ready] { inline-size: 2rem; block-size: 2rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .sk-progress__fill { transition: none; }
@@ -564,9 +580,15 @@ export const feedbackComponents: ComponentSpec[] = [
    value once HCM discards it, so the track gets an outline and the fill a
    system colour. */
 @media (forced-colors: active) {
-  .sk-progress__track { outline: 1px solid CanvasText; }
-  .sk-progress__fill { background-color: Highlight; }
-  .sk-progress[data-error] .sk-progress__fill { background-color: CanvasText; }
+  .sk-progress__track {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+    --sk-color-progress-track: Canvas;
+    --sk-color-control-checked: Highlight;
+    --sk-color-status-success-solid: Highlight;
+    --sk-color-status-danger-solid: CanvasText;
+    --sk-color-border-strong: CanvasText;
+  }
 }
 `,
     related: ['spinner', 'skeleton', 'file-upload', 'stepper'],
@@ -652,7 +674,7 @@ export const feedbackComponents: ComponentSpec[] = [
 
 .sk-spinner--on-brand { border-color: currentColor; border-block-start-color: transparent; opacity: 0.9; }
 
-.sk-spinner-region {
+.sk-spinner-region, .sk-spinner--centred:not(.sk-spinner) {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -661,6 +683,7 @@ export const feedbackComponents: ComponentSpec[] = [
   min-block-size: 12rem;
   padding: var(--sk-space-32);
 }
+.sk-spinner.sk-spinner--centred { display: block; margin-inline: auto; }
 .sk-spinner__label { margin: 0; color: var(--sk-color-text-secondary); font-size: var(--sk-font-size-body-sm); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -857,7 +880,7 @@ export const feedbackComponents: ComponentSpec[] = [
       'Do not ship a single raster illustration for both themes.',
     ],
     html: `<div class="sk-empty-state sk-empty-state--no-results">
-  <svg class="sk-empty-state__icon" aria-hidden="true" focusable="false" width="48" height="48"><use href="#sk-illus-search" /></svg>
+  <svg class="sk-empty-state__icon" aria-hidden="true" focusable="false" width="48" height="48"><use href="#sk-icon-search" /></svg>
   <h2 class="sk-empty-state__heading">No projects match your filters</h2>
   <p class="sk-empty-state__body">
     No projects match <strong>“roadmap”</strong> in the <strong>Product</strong> team.
@@ -915,6 +938,8 @@ export const feedbackComponents: ComponentSpec[] = [
 .sk-empty-state--compact { padding: var(--sk-space-24) var(--sk-space-16); gap: var(--sk-space-8); }
 .sk-empty-state--compact .sk-empty-state__heading { font-size: var(--sk-font-size-heading-sm); }
 
+.sk-empty-state--first-use .sk-empty-state__icon { color: var(--sk-color-text-brand); }
+.sk-empty-state--no-results .sk-empty-state__icon { color: var(--sk-color-text-secondary); }
 .sk-empty-state--error .sk-empty-state__icon { color: var(--sk-color-status-danger-text); }
 .sk-empty-state--no-access .sk-empty-state__icon { color: var(--sk-color-text-tertiary); }
 @media (forced-colors: active) {
@@ -993,6 +1018,8 @@ export const feedbackComponents: ComponentSpec[] = [
     css: `.sk-status {
   display: inline-flex;
   align-items: baseline;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
   gap: var(--sk-space-6);
   min-inline-size: 0;
   font-size: var(--sk-font-size-body-sm);
@@ -1008,8 +1035,8 @@ export const feedbackComponents: ComponentSpec[] = [
   translate: 0 -0.05em;
 }
 
-.sk-status__label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sk-status__detail { flex: 0 0 auto; color: var(--sk-color-text-tertiary); font-size: var(--sk-font-size-body-xs); }
+.sk-status__label { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
+.sk-status__detail { flex: 0 1 auto; min-inline-size: 0; overflow-wrap: anywhere; color: var(--sk-color-text-tertiary); font-size: var(--sk-font-size-body-xs); }
 
 .sk-status--success .sk-status__dot { background-color: var(--sk-color-status-success-solid); }
 .sk-status--warning .sk-status__dot { background-color: var(--sk-color-status-warning-solid); }
@@ -1033,7 +1060,7 @@ export const feedbackComponents: ComponentSpec[] = [
 }
 
 @media (forced-colors: active) {
-  .sk-status__dot { forced-color-adjust: none; }
+  .sk-status__dot { forced-color-adjust: none; outline: 1px solid CanvasText; }
 }`,
     related: ['badge', 'alert', 'table'],
   },
@@ -1088,9 +1115,9 @@ export const feedbackComponents: ComponentSpec[] = [
       { name: 'valueText', type: 'string', required: true, description: 'Human reading: "7.2 GB of 10 GB". Not a percentage on its own.' },
       { name: 'thresholds', type: '{ warning?: number; critical?: number }', description: 'Where the graded variant changes colour.' },
     ],
-    tokensUsed: ['color-surface-sunken', 'color-action-primary-bg', 'color-status-warning-solid', 'color-status-danger-solid', 'color-text-primary', 'color-text-secondary'],
+    tokensUsed: ['color-progress-track', 'color-border-strong', 'color-action-primary-bg', 'color-status-warning-solid', 'color-status-danger-solid', 'color-text-primary', 'color-text-secondary'],
     darkMode:
-      'The track is surface-sunken, which goes *darker* than the page on dark — a meter is a recess, and treating it as a raised element makes an empty meter look like a filled one. The status fills use the solid steps, which move up their ramps on dark so they stay at 3:1 against the darker track.',
+      'The meter uses the progress track with a strong outline. Each level maintains at least 3:1 against the unfilled portion in every theme.',
     accessibility: {
       role: 'role="meter". Deliberately not role="progressbar" — progress implies a task that will finish, and assistive technology treats them differently.',
       keyboard: [
@@ -1154,10 +1181,11 @@ export const feedbackComponents: ComponentSpec[] = [
 .sk-meter__label { font-size: var(--sk-font-size-body-sm); font-weight: var(--sk-font-weight-medium); color: var(--sk-color-text-primary); }
 .sk-meter__value { font-size: var(--sk-font-size-body-sm); color: var(--sk-color-text-secondary); font-variant-numeric: tabular-nums; }
 
-/* Sunken, not raised. An empty meter must read as an empty channel. */
+/* An outlined track remains visible when the meter is empty. */
 .sk-meter__track {
   block-size: 0.5rem;
-  background-color: var(--sk-color-surface-sunken);
+  background-color: var(--sk-color-progress-track);
+  outline: 1px solid var(--sk-color-border-strong);
   border-radius: var(--sk-radius-full);
   overflow: hidden;
 }
@@ -1173,7 +1201,7 @@ export const feedbackComponents: ComponentSpec[] = [
 .sk-meter__note { margin: 0; font-size: var(--sk-font-size-body-xs); color: var(--sk-color-text-secondary); }
 
 .sk-meter--segmented .sk-meter__track { display: flex; gap: var(--sk-space-2); background: none; overflow: visible; }
-.sk-meter__segment { flex: 1 1 0; block-size: 0.5rem; background-color: var(--sk-color-surface-sunken); border-radius: var(--sk-radius-sm); }
+.sk-meter__segment { flex: 1 1 0; block-size: 0.5rem; background-color: var(--sk-color-progress-track); border-radius: var(--sk-radius-sm); }
 .sk-meter__segment[data-filled] { background-color: var(--sk-color-action-primary-bg); }
 
 .sk-meter--sm .sk-meter__track { block-size: 0.25rem; }
@@ -1181,8 +1209,14 @@ export const feedbackComponents: ComponentSpec[] = [
 @media (forced-colors: active) {
   /* Backgrounds are discarded, so the track needs an outline or the meter
      disappears entirely, and the fill needs a system colour to stay visible. */
-  .sk-meter__track { outline: 1px solid CanvasText; }
-  .sk-meter__fill { background-color: Highlight; }
+  .sk-meter__track {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+    --sk-color-progress-track: Canvas;
+    --sk-color-action-primary-bg: Highlight;
+    --sk-color-status-warning-solid: Highlight;
+    --sk-color-status-danger-solid: CanvasText;
+  }
   .sk-meter__segment { outline: 1px solid CanvasText; }
   .sk-meter__segment[data-filled] { background-color: Highlight; }
 }`,
@@ -1264,7 +1298,7 @@ export const feedbackComponents: ComponentSpec[] = [
       targetSize: 'A cancel control is 24x24 CSS px minimum.',
     },
     content: [
-      'Name what is loading: "Loading your projects", not "Loading" and never "Please wait".',
+      'Name what is loading: "Loading projects", not "Loading" and never "Please wait".',
       'The slow notice acknowledges rather than apologises: "Still working — larger requests take longer." A cheerful message on a long wait reads as mockery.',
       'Never promise a time you cannot keep. "Almost done" that lasts a minute destroys trust in every later estimate.',
     ],
@@ -1282,9 +1316,9 @@ export const feedbackComponents: ComponentSpec[] = [
     ],
     html: `<div class="sk-loading" aria-busy="true">
   <span class="sk-spinner sk-spinner--lg" aria-hidden="true"></span>
-  <p class="sk-loading__label">Loading your projects…</p>
+  <p class="sk-loading__label">Loading projects…</p>
   <!-- One polite announcement, not one per frame. -->
-  <p class="sk-visually-hidden" role="status">Loading your projects</p>
+  <p class="sk-visually-hidden" role="status">Loading projects</p>
 
   <!-- Appears after ~5s. Silence past that point reads as a hang. -->
   <div class="sk-loading__slow" hidden data-slow-notice>
@@ -1329,7 +1363,18 @@ export const feedbackComponents: ComponentSpec[] = [
   z-index: var(--sk-z-dialog);
   background-color: var(--sk-color-surface-scrim);
 }
-.sk-loading--blocking .sk-loading__label { color: var(--sk-color-text-on-inverse); }
+/* A translucent scrim cannot guarantee text contrast over unknown content. */
+.sk-loading--blocking > :is(.sk-loading__label, .sk-loading__slow, .sk-spinner) {
+  background-color: var(--sk-color-surface-raised);
+  color: var(--sk-color-text-primary);
+  border-radius: var(--sk-radius-md);
+  padding: var(--sk-control-padding-block) var(--sk-cell-padding-inline);
+}
+.sk-loading--blocking > .sk-spinner {
+  padding: 0;
+  border-radius: var(--sk-radius-full);
+  box-shadow: 0 0 0 var(--sk-space-6) var(--sk-color-surface-raised);
+}
 
 .sk-loading--sm { min-block-size: 6rem; padding: var(--sk-space-24) var(--sk-space-16); }
 
@@ -1467,6 +1512,9 @@ export const feedbackComponents: ComponentSpec[] = [
 /* Tertiary, not a status colour. A full page of danger red is out of all
    proportion to a mistyped URL. */
 .sk-error-page__icon { color: var(--sk-color-text-tertiary); fill: currentColor; }
+.sk-error-page--not-found .sk-error-page__icon { color: var(--sk-color-text-secondary); }
+.sk-error-page--forbidden .sk-error-page__icon,
+.sk-error-page--offline .sk-error-page__icon { color: var(--sk-color-status-warning-text); }
 .sk-error-page--server .sk-error-page__icon { color: var(--sk-color-status-danger-text); }
 
 .sk-error-page__heading {

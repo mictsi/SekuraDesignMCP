@@ -142,6 +142,9 @@ jobs:
       - name: Design and example regressions
         run: npm run test:design && npm run test:redesign && npm run test:completion && npm run test:navigation
 
+      - name: Check visual states, product workflows and modular packages
+        run: npm run test:review
+
       - name: Product interaction reliability
         # Exercises the generated site in Chromium, Firefox and WebKit.
         run: npm run test:reliability:product
@@ -157,9 +160,7 @@ jobs:
         run: npm run test:rtl
 
       - name: Upload artefacts
-        # Only from the LTS line the container is built on — two identical
-        # uploads would collide on the artefact name.
-        if: always() && matrix.node == 24
+        if: always() && matrix.node == 26
         uses: actions/upload-artifact@v7
         with:
           name: build-output

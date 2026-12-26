@@ -118,7 +118,7 @@ export const navigationComponents: ComponentSpec[] = [
     ],
     tokensUsed: ['color-surface-subtle', 'color-border-subtle', 'color-text-primary', 'z-header', 'elevation-2', 'space-16'],
     darkMode:
-      'The top bar uses surface-subtle, which is *lighter* than the page in dark mode (neutral-900 against neutral-950) and *darker* in light mode (neutral-50 against white). That inversion is deliberate: in both cases the bar separates from the content, but the direction of separation flips. A single hard-coded grey cannot do this, which is the clearest practical argument for semantic tokens.',
+      'The default top bar uses the base surface and a bottom border. The brand variant pairs the solid brand surface with text-on-brand for its title, icons and focus indicators.',
     accessibility: {
       role: '<header> with role="banner". Contains a <nav> for the primary navigation.',
       keyboard: [
@@ -152,44 +152,55 @@ export const navigationComponents: ComponentSpec[] = [
     ],
     html: `<header class="sk-top-bar sk-top-bar--sticky">
   <button type="button" class="sk-icon-button sk-top-bar__nav-trigger"
-          aria-expanded="false" aria-controls="primary-nav">
+          aria-expanded="false" aria-haspopup="menu" aria-controls="top-navigation">
     <svg aria-hidden="true" focusable="false" width="20" height="20"><use href="#sk-icon-menu" /></svg>
     <span class="sk-visually-hidden">Open navigation</span>
   </button>
 
-  <a class="sk-top-bar__identity" href="/" aria-label="Sekura Console home">
-    <svg class="sk-top-bar__logo" aria-hidden="true" focusable="false" width="24" height="24"><use href="#sk-logo" /></svg>
+  <div class="sk-menu" id="top-navigation" role="menu" aria-label="Navigation" hidden>
+    <a class="sk-menu__item" role="menuitem" href="example-dashboard.html">Dashboard</a>
+    <a class="sk-menu__item" role="menuitem" href="example-list.html">Projects</a>
+  </div>
+  <a class="sk-top-bar__identity" href="example-dashboard.html" aria-label="Sekura Console home">
+    <svg class="sk-top-bar__logo" aria-hidden="true" focusable="false" width="24" height="24"><use href="#sk-icon-logo" /></svg>
     <span class="sk-top-bar__product">Sekura Console</span>
   </a>
 
   <span class="sk-badge sk-badge--warning sk-top-bar__environment">Staging</span>
 
-  <form class="sk-search sk-search--sm sk-top-bar__search" role="search"> ... </form>
+  <form class="sk-search sk-search--sm sk-top-bar__search" role="search" action="example-list.html">
+    <svg class="sk-search__icon" aria-hidden="true" focusable="false" width="16" height="16"><use href="#sk-icon-search" /></svg>
+    <input type="search" class="sk-search__input" name="q" aria-label="Search projects" placeholder="Search projects" />
+  </form>
 
   <div class="sk-top-bar__utilities">
-    <button type="button" class="sk-icon-button" data-sk-theme-toggle>
+    <button type="button" class="sk-icon-button" data-sk-theme-cycle>
       <svg aria-hidden="true" focusable="false" width="20" height="20"><use href="#sk-icon-contrast" /></svg>
       <span class="sk-visually-hidden">Change colour theme</span>
     </button>
-    <button type="button" class="sk-icon-button" aria-haspopup="menu" aria-expanded="false">
+    <button type="button" class="sk-icon-button" aria-haspopup="menu" aria-expanded="false" aria-controls="top-notifications">
       <svg aria-hidden="true" focusable="false" width="20" height="20"><use href="#sk-icon-bell" /></svg>
       <span class="sk-visually-hidden">Notifications, 3 unread</span>
     </button>
-    <button type="button" class="sk-top-bar__account" aria-haspopup="menu" aria-expanded="false">
+    <div class="sk-menu" id="top-notifications" role="menu" aria-label="Notifications" hidden>
+      <a class="sk-menu__item" role="menuitem" href="example-dashboard.html">View recent project updates</a>
+    </div>
+    <button type="button" class="sk-top-bar__account" aria-haspopup="menu" aria-expanded="false" aria-controls="top-account">
       <span class="sk-avatar sk-avatar--sm" aria-hidden="true">AK</span>
       <span class="sk-visually-hidden">Account menu for Andre Kim</span>
     </button>
+    <div class="sk-menu" id="top-account" role="menu" aria-label="Account" hidden>
+      <a class="sk-menu__item" role="menuitem" href="example-settings.html">Settings</a>
+    </div>
   </div>
 </header>`,
     css: `.sk-top-bar {
   display: flex;
   align-items: center;
   gap: var(--sk-space-12);
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   min-block-size: var(--sk-layout-header-height);
   padding-inline: var(--sk-space-16);
-  /* Lighter than the page in dark mode, darker in light mode — the separation
-     direction inverts, which a hard-coded grey cannot express. */
   background-color: var(--sk-color-surface-base);
   border-block-end: var(--sk-border-width-hairline) solid var(--sk-color-border-subtle);
   color: var(--sk-color-text-primary);
@@ -203,7 +214,7 @@ export const navigationComponents: ComponentSpec[] = [
 
 .sk-top-bar[data-scrolled] { box-shadow: var(--sk-elevation-2); }
 
-.sk-top-bar { flex-wrap: wrap; container-type: inline-size; }
+.sk-top-bar { container-type: inline-size; }
 @container (max-width: 24rem) {
   .sk-top-bar__product, .sk-top-bar__search { display: none; }
   .sk-top-bar__utilities { flex-wrap: wrap; gap: var(--sk-space-2); }
@@ -261,6 +272,21 @@ export const navigationComponents: ComponentSpec[] = [
   border-block-end-color: transparent;
 }
 .sk-top-bar--brand .sk-top-bar__logo { fill: currentColor; }
+.sk-top-bar--brand :is(.sk-top-bar__identity, .sk-icon-button, .sk-top-bar__account, .sk-top-bar__search) {
+  --sk-color-focus-ring: var(--sk-color-focus-ring-inverse);
+}
+.sk-top-bar--brand .sk-icon-button:not([aria-pressed="true"], :disabled, [aria-disabled="true"]),
+.sk-top-bar--brand .sk-icon-button:hover:not([aria-pressed="true"], :disabled, [aria-disabled="true"]) {
+  color: var(--sk-color-text-on-brand);
+  background-color: transparent;
+}
+.sk-top-bar--brand .sk-icon-button:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--sk-color-text-on-brand);
+}
+.sk-top-bar--brand .sk-icon-button:is(:disabled, [aria-disabled="true"]) {
+  color: var(--sk-color-text-on-brand);
+  border: 1px dashed currentColor;
+}
 
 .sk-top-bar--compact { min-block-size: 3rem; }
 
@@ -340,12 +366,12 @@ export const navigationComponents: ComponentSpec[] = [
       ],
       wcag: ['1.3.1 Info and Relationships.', '2.1.2 No Keyboard Trap — the drawer traps deliberately and Escape always exits.', '2.4.1 Bypass Blocks.', '2.4.8 Location.', '3.2.3 Consistent Navigation.'],
       screenReader: 'Announced as "Primary, navigation, list, N items". The current item adds "current page".',
-      targetSize: 'Items are at least 36px tall, comfortably above the minimum.',
+      targetSize: 'Items follow the small control height and grow to 44px on touch-primary devices.',
     },
     content: [
       'Item labels are nouns naming the destination: "Projects", not "Manage projects".',
       'Group labels categorise: "Operations", "Administration".',
-      'Keep labels to one or two words so they never wrap in the rail.',
+      'Prefer short labels. Allow wrapping for translations, long document names and enlarged text.',
     ],
     dos: [
       'Filter destinations server-side by permission.',
@@ -448,7 +474,7 @@ export const navigationComponents: ComponentSpec[] = [
 .sk-side-nav--collapsed .sk-side-nav__expand { display: inline-flex; }
 .sk-side-nav__expand:hover { background: var(--sk-color-surface-hover); }
 .sk-side-nav__expand:focus-visible { outline: var(--sk-focus-ring-width) solid var(--sk-color-focus-ring); outline-offset: -2px; }
-@media (pointer: coarse) { .sk-side-nav__toggle, .sk-side-nav__expand { min-inline-size: 2.75rem; min-block-size: 2.75rem; } .sk-side-nav__item { min-block-size: 2.75rem; } }
+@media (pointer: coarse) { .sk-side-nav__toggle, .sk-side-nav__expand { min-inline-size: 2.75rem; min-block-size: 2.75rem; } .sk-side-nav .sk-side-nav__item { min-block-size: 2.75rem; } }
 @media (forced-colors: active) { .sk-side-nav__children, .sk-side-nav__open-items { border-color: CanvasText; } .sk-side-nav__toggle { color: ButtonText; } }
 
 .sk-side-nav__group-label {
@@ -467,9 +493,9 @@ export const navigationComponents: ComponentSpec[] = [
   align-items: center;
   gap: var(--sk-space-10);
   min-inline-size: 0;
-  min-block-size: 2rem;
-  padding-inline: var(--sk-space-12);
-  padding-block: var(--sk-space-4);
+  min-block-size: var(--sk-control-height-sm);
+  padding-inline: var(--sk-control-padding-inline);
+  padding-block: min(var(--sk-space-4), calc(var(--sk-control-padding-block) / 2));
   border-radius: var(--sk-radius-md);
   color: var(--sk-color-text-secondary);
   font-size: var(--sk-font-size-body-sm);
@@ -479,7 +505,7 @@ export const navigationComponents: ComponentSpec[] = [
 }
 
 .sk-side-nav__item > svg { flex: 0 0 auto; fill: currentColor; }
-.sk-side-nav__label { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk-side-nav__label { flex: 1 1 auto; min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
 .sk-side-nav__count {
   flex: 0 0 auto;
   font-size: var(--sk-font-size-body-xs);
@@ -545,8 +571,8 @@ export const navigationComponents: ComponentSpec[] = [
    out against Canvas. */
 @media (forced-colors: active) {
   .sk-side-nav { border-inline-end: 1px solid CanvasText; }
-  .sk-side-nav__item:is([aria-current="page"], [aria-current="location"]) { background-color: Highlight; color: HighlightText; }
-  .sk-side-nav__item:is([aria-current="page"], [aria-current="location"])::before { background-color: HighlightText; forced-color-adjust: none; }
+  .sk-side-nav__item:is([aria-current="page"], [aria-current="location"]) { color: CanvasText; text-decoration: underline; }
+  .sk-side-nav__item:is([aria-current="page"], [aria-current="location"])::before { background-color: Highlight; forced-color-adjust: none; }
   .sk-side-nav__item:focus-visible { outline-color: Highlight; }
 }
 `,
@@ -666,9 +692,8 @@ export const navigationComponents: ComponentSpec[] = [
 .sk-breadcrumbs__item > a,
 .sk-breadcrumbs__item > span {
   padding-block: var(--sk-space-4);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
   max-inline-size: 16rem;
 }
 
@@ -820,8 +845,8 @@ export const navigationComponents: ComponentSpec[] = [
   display: inline-flex;
   align-items: center;
   gap: var(--sk-space-8);
-  min-block-size: 2.75rem;
-  padding-inline: var(--sk-space-12);
+  min-block-size: calc(var(--sk-control-height-md) + var(--sk-space-8));
+  padding-inline: var(--sk-control-padding-inline);
   border: none;
   border-block-end: var(--sk-border-width-thick) solid transparent;
   background: transparent;
@@ -879,7 +904,8 @@ export const navigationComponents: ComponentSpec[] = [
   border-color: var(--sk-color-border-default);
 }
 
-.sk-tabs--sm .sk-tabs__tab { min-block-size: 2rem; font-size: var(--sk-font-size-body-sm); }
+.sk-tabs--routed .sk-tabs__tab:hover { text-decoration: underline; }
+.sk-tabs--sm .sk-tabs__tab { min-block-size: var(--sk-control-height-sm); font-size: var(--sk-font-size-body-sm); }
 
 /* The active underline is a border, which survives — but its colour does not,
    so the selected tab has to be re-marked. The enclosed variant relies on a
@@ -934,7 +960,7 @@ export const navigationComponents: ComponentSpec[] = [
       { name: 'siblingCount', type: 'number', default: '1', description: 'Page numbers shown either side of the current page.' },
     ],
     tokensUsed: ['color-surface-selected', 'color-text-brand', 'color-text-secondary', 'color-border-default', 'color-focus-ring', 'radius-md'],
-    darkMode: 'The current page marker again pairs surface-selected with a brand border, for the same reason as side navigation: the dark-mode tint alone does not read. Disabled arrows use text-disabled, which is deliberately exempt from contrast minimums but must still be visibly different from enabled ones — in dark mode that means neutral-600, not a mere opacity reduction, since opacity on a dark surface flattens toward the background too quickly.',
+    darkMode: 'Keep the current page marker visible with a persistent brand border and heavier text. Disabled controls retain legible text and icons and lose their hover treatment.',
     accessibility: {
       role: '<nav aria-label="Pagination"> containing a list of links or buttons.',
       keyboard: [
@@ -985,8 +1011,11 @@ export const navigationComponents: ComponentSpec[] = [
   justify-content: space-between;
   gap: var(--sk-space-12);
   min-inline-size: 0;
-  padding-block: var(--sk-space-12);
+  padding-block: var(--sk-row-padding-block);
 }
+.sk-pagination--simple .sk-pagination__list > li:has(> :is(.sk-pagination__page, .sk-pagination__ellipsis)),
+.sk-pagination--cursor .sk-pagination__list > li:has(> :is(.sk-pagination__page, .sk-pagination__ellipsis)) { display: none; }
+.sk-pagination--cursor .sk-pagination__list { margin-inline-start: auto; }
 
 .sk-pagination--sm .sk-pagination__page,
 .sk-pagination--sm .sk-pagination__control { min-block-size: var(--sk-control-height-sm); padding-block: var(--sk-space-2); }
@@ -1017,8 +1046,8 @@ export const navigationComponents: ComponentSpec[] = [
   align-items: center;
   justify-content: center;
   gap: var(--sk-space-4);
-  min-inline-size: 2rem;
-  min-block-size: 2rem;
+  min-inline-size: var(--sk-control-height-sm);
+  min-block-size: var(--sk-control-height-sm);
   padding-inline: var(--sk-space-8);
   border: var(--sk-border-width-hairline) solid transparent;
   border-radius: var(--sk-radius-md);
@@ -1064,7 +1093,7 @@ export const navigationComponents: ComponentSpec[] = [
 /* The current page is shown by a filled background, which HCM removes — leaving
    ten identical numbers and no way to tell where you are. */
 @media (forced-colors: active) {
-  .sk-pagination__page[aria-current="page"] { background-color: Highlight; color: HighlightText; }
+  .sk-pagination__page[aria-current="page"] { color: CanvasText; text-decoration: underline; }
   .sk-pagination__page:focus-visible,
   .sk-pagination__control:focus-visible { outline-color: Highlight; }
   .sk-pagination__control[aria-disabled="true"] { color: GrayText; }
@@ -1092,7 +1121,7 @@ export const navigationComponents: ComponentSpec[] = [
     variants: [
       { name: 'Horizontal', className: 'sk-stepper', description: 'Left to right, wrapping to vertical when cramped.', use: 'Wide layouts, up to five steps.' },
       { name: 'Vertical', className: 'sk-stepper--vertical', description: 'Top to bottom, with content beside each step.', use: 'Narrow layouts, or steps needing inline content.' },
-      { name: 'Compact', className: 'sk-stepper--compact', description: '"Step 2 of 5" plus a progress bar.', use: 'Very narrow viewports.' },
+      { name: 'Compact', className: 'sk-stepper--compact', description: 'Shows the current label beside numbered steps. Include a labelled progress bar under the list for a numeric summary.', use: 'Very narrow viewports.' },
     ],
     sizes: [{ name: 'Medium', className: '', height: 'auto', typeStyle: 'body-sm', description: 'The only size.' }],
     states: [
@@ -1234,7 +1263,7 @@ a.sk-stepper__link:focus-visible {
 }
 .sk-stepper__indicator > svg { fill: currentColor; }
 
-.sk-stepper__label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk-stepper__label { min-inline-size: 0; overflow-wrap: anywhere; }
 
 .sk-stepper__step[aria-current="step"] .sk-stepper__indicator {
   background-color: var(--sk-color-surface-brand);
@@ -1258,6 +1287,18 @@ a.sk-stepper__link:focus-visible {
   color: var(--sk-color-status-danger-on-solid);
 }
 
+.sk-stepper--compact { display: grid; gap: var(--sk-space-6); }
+.sk-stepper--compact .sk-stepper__list { gap: var(--sk-space-4); }
+.sk-stepper--compact .sk-stepper__step { flex: 1 1 auto; }
+.sk-stepper--compact .sk-stepper__step:not(:last-child)::after { display: none; }
+.sk-stepper--compact .sk-stepper__indicator { inline-size: 1.5rem; block-size: 1.5rem; }
+.sk-stepper--compact .sk-stepper__step:not([aria-current="step"]) .sk-stepper__label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .sk-stepper--vertical .sk-stepper__list { flex-direction: column; align-items: stretch; }
 .sk-stepper--vertical .sk-stepper__step { flex: 0 0 auto; }
 .sk-stepper--vertical .sk-stepper__step:not(:last-child)::after { display: none; }
@@ -1268,7 +1309,7 @@ a.sk-stepper__link:focus-visible {
 @media (forced-colors: active) {
   .sk-stepper__indicator { border: 1px solid CanvasText; }
   .sk-stepper__step[data-complete] .sk-stepper__indicator { background-color: CanvasText; color: Canvas; }
-  .sk-stepper__step[aria-current="step"] .sk-stepper__indicator { background-color: Highlight; color: HighlightText; }
+  .sk-stepper__step[aria-current="step"] .sk-stepper__indicator { color: CanvasText; text-decoration: underline; }
   .sk-stepper__link:focus-visible { outline-color: Highlight; }
 }
 `,
@@ -1303,7 +1344,7 @@ a.sk-stepper__link:focus-visible {
       { name: 'Actions', className: 'sk-menu', description: 'Plain commands.', use: 'Default.' },
       { name: 'Selectable', className: 'sk-menu--selectable', description: 'Checkable items.', use: 'View options, column visibility, sort direction.' },
       { name: 'Submenu', className: 'sk-menu', description: 'One level of related actions; cascades with collision handling on wide screens and uses one panel with Back on narrow screens.', use: 'A compact set of export formats or other closely related commands.' },
-      { name: 'Context', className: 'sk-menu--context', description: 'Opened by right-click or a keyboard context key.', use: 'Data grids. Must duplicate an always-visible path.' },
+      { name: 'Context', className: 'sk-menu--context', description: 'The application calls openMenu() on a contextmenu event or keyboard context key. Keep a visible menu trigger.', use: 'Data grids. Must duplicate an always-visible path.' },
     ],
     sizes: [
       { name: 'Small', className: 'sk-menu--sm', height: '2rem items', typeStyle: 'body-sm', description: 'Dense grids.' },
@@ -1430,9 +1471,9 @@ a.sk-stepper__link:focus-visible {
   gap: var(--sk-space-10);
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: 2.25rem;
+  min-block-size: var(--sk-control-height-md);
   padding-inline: var(--sk-space-10);
-  padding-block: var(--sk-space-6);
+  padding-block: min(var(--sk-space-6), var(--sk-control-padding-block));
   border: none;
   border-radius: var(--sk-radius-sm);
   background: transparent;
@@ -1501,7 +1542,9 @@ a.sk-stepper__link:focus-visible {
   color: var(--sk-color-text-tertiary);
 }
 
-.sk-menu--sm .sk-menu__item { min-block-size: 2rem; }
+.sk-menu--selectable .sk-menu__item[aria-checked="false"]::before { content: ""; flex: 0 0 1rem; }
+.sk-menu--context { max-inline-size: min(24rem, calc(100vw - var(--sk-space-16))); }
+.sk-menu--sm .sk-menu__item { min-block-size: var(--sk-control-height-sm); }
 @media (pointer: coarse) { .sk-menu .sk-menu__item { min-block-size: var(--sk-layout-touch-target); } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1517,8 +1560,8 @@ a.sk-stepper__link:focus-visible {
 @media (forced-colors: active) {
   .sk-menu { border: 1px solid CanvasText; }
   .sk-menu__item:hover,
-  .sk-menu__item:focus-visible { background-color: Highlight; color: HighlightText; }
-  .sk-menu__item[aria-checked="true"]::before { background-color: CanvasText; }
+  .sk-menu__item:focus-visible { color: CanvasText; text-decoration: underline; outline-color: Highlight; }
+  .sk-menu__item[aria-checked="true"]::before { forced-color-adjust: none; background-color: CanvasText; }
   .sk-menu__item[aria-disabled="true"] { color: GrayText; }
   .sk-menu__separator { border-block-start-color: CanvasText; }
 }
@@ -1714,12 +1757,21 @@ a.sk-stepper__link:focus-visible {
   .sk-command-palette__context { grid-column: 2; margin-inline-start: 0; white-space: normal; overflow-wrap: anywhere; }
 }
 
+.sk-command-palette--scoped .sk-command-palette__scope {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  padding: var(--sk-space-2) var(--sk-space-6);
+  color: var(--sk-color-text-brand);
+  background-color: var(--sk-color-surface-selected);
+  border-inline-start: var(--sk-space-4) solid var(--sk-color-border-brand);
+}
 .sk-command-palette__item[data-active] {
   background-color: var(--sk-color-surface-selected);
   position: relative;
 }
 .sk-command-palette__item[data-active]::before { content: ""; position: absolute; inset-inline-start: 0; inset-block: var(--sk-space-4); inline-size: var(--sk-space-4); border-radius: var(--sk-radius-xs); background-color: var(--sk-color-border-brand); }
-@media (forced-colors: active) { .sk-command-palette__item[data-active]::before { background-color: HighlightText; forced-color-adjust: none; } }
+@media (forced-colors: active) { .sk-command-palette__item[data-active]::before { background-color: Highlight; forced-color-adjust: none; } }
 
 
 @media (max-width: 30rem) {
@@ -1730,7 +1782,7 @@ a.sk-stepper__link:focus-visible {
 /* The palette is a floating panel over a scrim, and both are backgrounds. */
 @media (forced-colors: active) {
   .sk-command-palette__panel { border: 1px solid CanvasText; }
-  .sk-command-palette__item[data-active] { background-color: Highlight; color: HighlightText; }
+  .sk-command-palette__item[data-active] { color: CanvasText; text-decoration: underline; }
 }
 `,
     related: ['search-field', 'dialog', 'combobox', 'menu'],
